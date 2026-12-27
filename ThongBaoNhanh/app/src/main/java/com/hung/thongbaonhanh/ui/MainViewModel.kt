@@ -165,42 +165,4 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         KeeperService.start(ctx, "setup_done")
         viewModelScope.launch { if (Shell.available()) Optimizer.applyCore("setup_done") }
     }
-
-
-    // ---- Chan doan ----
-    suspend fun portCheck() = FcmMonitor.portCheck()
-    suspend fun rawDump() = FcmMonitor.freshDump()
-
-    /** Thiet bi da dang ky voi Google chua (GSF Android ID co gia tri). Khong hien gia tri. */
-    suspend fun gsfRegistered(): Boolean? = withContext(Dispatchers.IO) {
-        runCatching {
-            ctx.contentResolver.query(Uri.parse("content://com.google.android.gsf.gservices"), null, null, arrayOf("android_id"), null)?.use { c ->
-                if (c.moveToFirst() && c.columnCount >= 2) !c.getString(1).isNullOrBlank() else false
-            }
-        }.getOrNull()
-    }
-
-    data class GmsPerms(val notGrantedPrivileged: List<String>, val notGrantedRuntime: List<String>)
-
-    suspend fun gmsPermissions(): GmsPerms? = withContext(Dispatchers.IO) {
-        runCatching {
-            val pm = ctx.packageManager
-            val pi = pm.getPackageInfo(Pkg.GMS, PackageManager.GET_PERMISSIONS)
-            val req = pi.requestedPermissions ?: return@runCatching GmsPerms(emptyList(), emptyList())
-            val flags = pi.requestedPermissionsFlags ?: IntArray(req.size)
-            val priv = ArrayList<String>()
-            val runtime = ArrayList<String>()
-            req.forEachIndexed { i, p ->
-                if (flags[i] and android.content.pm.PackageInfo.REQUESTED_PERMISSION_GRANTED != 0) return@forEachIndexed
-                val info = runCatching { pm.getPermissionInfo(p, 0) }.getOrNull() ?: return@forEachIndexed
-                val base = info.protection
-                val privileged = info.protectionFlags and android.content.pm.PermissionInfo.PROTECTION_FLAG_PRIVILEGED != 0
-                when {
-                    base == android.content.pm.PermissionInfo.PROTECTION_DANGEROUS -> runtime += p.substringAfterLast('.')
-                    privileged -> priv += p.removePrefix("android.permission.")
-                }
-            }
-            GmsPerms(priv.sorted(), runtime.sorted())
-        }.getOrNull()
-    }
 }

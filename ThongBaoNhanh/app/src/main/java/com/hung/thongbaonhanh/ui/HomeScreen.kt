@@ -17,8 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -71,7 +69,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(vm: MainViewModel, onSetup: () -> Unit, onDiag: () -> Unit) {
+fun HomeScreen(vm: MainViewModel, onSetup: () -> Unit) {
     val ctx = LocalContext.current
     val entries by vm.entries.collectAsState()
     val loading by vm.loading.collectAsState()
@@ -84,7 +82,6 @@ fun HomeScreen(vm: MainViewModel, onSetup: () -> Unit, onDiag: () -> Unit) {
         TopAppBar(
             title = { Text("Thông báo nhanh") },
             actions = {
-                IconButton(onClick = onDiag) { Icon(Icons.Filled.Info, "Chẩn đoán") }
                 IconButton(onClick = onSetup) { Icon(Icons.Filled.Settings, "Thiết lập") }
             },
         )
@@ -147,7 +144,6 @@ private fun StatusCard(vm: MainViewModel) {
                 key(tick) { Text(if (fcm.since > 0) duration(fcm.since) else "", style = MaterialTheme.typography.bodySmall) }
                 Spacer(Modifier.weight(1f))
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else IconButton(onClick = { vm.checkNow() }, modifier = Modifier.size(28.dp)) { Icon(Icons.Filled.Refresh, "Kiểm tra ngay") }
             }
             if (fcm.lastCheck > 0) key(tick) { Text("Kiểm tra lần cuối: ${ago(fcm.lastCheck)}", style = MaterialTheme.typography.bodySmall) }
             val states by vm.apps.collectAsState()

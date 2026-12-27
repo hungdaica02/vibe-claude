@@ -33,8 +33,7 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = screen != "home" && Prefs.setupDismissed) { screen = "home" }
                 when (screen) {
                     "setup" -> SetupScreen(vm, setup, onDone = { vm.finishSetup(); screen = "home" }, onBack = if (Prefs.setupDismissed) ({ screen = "home" }) else null)
-                    "diag" -> DiagScreen(vm, onBack = { screen = "home" })
-                    else -> HomeScreen(vm, onSetup = { screen = "setup" }, onDiag = { screen = "diag" })
+                    else -> HomeScreen(vm, onSetup = { screen = "setup" })
                 }
             }
         }
