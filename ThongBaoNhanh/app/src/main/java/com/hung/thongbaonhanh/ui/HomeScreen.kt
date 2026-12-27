@@ -79,7 +79,6 @@ fun HomeScreen(vm: MainViewModel, onSetup: () -> Unit, onDiag: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var showAll by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<AppEntry?>(null) }
-    var showMissed by remember { mutableStateOf(false) }
 
     Scaffold(topBar = {
         TopAppBar(
@@ -114,23 +113,16 @@ fun HomeScreen(vm: MainViewModel, onSetup: () -> Unit, onDiag: () -> Unit) {
                 if (loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
                 LazyColumn {
                     items(list, key = { it.pkg }) { e ->
-                        AppRow(e, states[e.pkg], onToggle = { vm.toggle(e.pkg, it) }, onClick = { detail = e })
+                        AppRow(e, states[e.pkg], onToggle = { vm.toggle(e.pkg, it) }, onClick = { detail = e }, onFix = { vm.reapply(e.pkg) })
                         HorizontalDivider()
                     }
                 }
             }
 
-            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { showMissed = true }, modifier = Modifier.weight(1f)) { Text("Bị mất thông báo") }
-                Button(onClick = {
-                    runCatching { ctx.startActivity(android.content.Intent.createChooser(LogBook.exportIntent(ctx), "Xuất log")) }
-                }, modifier = Modifier.weight(1f)) { Text("Xuất log") }
-            }
         }
     }
 
     detail?.let { e -> AppDetailDialog(vm, e, states[e.pkg] ?: AppState(e.pkg)) { detail = null } }
-    if (showMissed) MissedDialog(vm, entries, states) { showMissed = false }
 }
 
 @Composable
@@ -140,7 +132,6 @@ private fun StatusCard(vm: MainViewModel) {
     val busy by vm.busy.collectAsState()
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(30_000); tick++ } }
-    var fast by remember { mutableStateOf(Prefs.fastMode) }
 
     Card(Modifier.fillMaxWidth().padding(12.dp)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -158,21 +149,13 @@ private fun StatusCard(vm: MainViewModel) {
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 else IconButton(onClick = { vm.checkNow() }, modifier = Modifier.size(28.dp)) { Icon(Icons.Filled.Refresh, "Kiểm tra ngay") }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("ADB:", style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.width(8.dp))
-                when {
-                    shell.server -> Chip("Shell nền đang chạy", Green)
-                    shell.adb -> Chip("Đã kết nối ADB", Green)
-                    !shell.paired -> Chip("Chưa ghép nối", Red)
-                    else -> Chip("Chờ Wi-Fi", Amber)
-                }
-            }
             if (fcm.lastCheck > 0) key(tick) { Text("Kiểm tra lần cuối: ${ago(fcm.lastCheck)}", style = MaterialTheme.typography.bodySmall) }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = !fast, onClick = { fast = false; vm.setFast(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Cân bằng") }
-                SegmentedButton(selected = fast, onClick = { fast = true; vm.setFast(true) }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Nhanh tối đa") }
-            }
+            val states by vm.apps.collectAsState()
+            val anyFast = states.values.any { it.enabled && it.fast }
+            Text(
+                "Kiểm tra dự phòng: mỗi ${if (anyFast) "15 phút (có app Nhanh tối đa)" else "30 phút"}. Chọn chế độ cho từng app bằng cách bấm vào app.",
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
@@ -181,7 +164,7 @@ private fun StatusCard(vm: MainViewModel) {
 private fun key(@Suppress("UNUSED_PARAMETER") k: Any, content: @Composable () -> Unit) = androidx.compose.runtime.key(k) { content() }
 
 @Composable
-private fun AppRow(e: AppEntry, s: AppState?, onToggle: (Boolean) -> Unit, onClick: () -> Unit) {
+private fun AppRow(e: AppEntry, s: AppState?, onToggle: (Boolean) -> Unit, onClick: () -> Unit, onFix: () -> Unit) {
     val ctx = LocalContext.current
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
@@ -193,6 +176,7 @@ private fun AppRow(e: AppEntry, s: AppState?, onToggle: (Boolean) -> Unit, onCli
             Text(e.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (s != null && s.enabled) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (s.fast) Chip("Nhanh tối đa", MaterialTheme.colorScheme.tertiary)
                     when (s.status) {
                         AppState.OK -> Chip("Đã tối ưu", Green)
                         AppState.PENDING -> Chip("Đang chờ Wi-Fi", Amber)
@@ -201,8 +185,8 @@ private fun AppRow(e: AppEntry, s: AppState?, onToggle: (Boolean) -> Unit, onCli
                     }
                     if (needsAutostart(s)) {
                         Text(
-                            "Cần bật tự khởi chạy ›", color = Amber, style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.clickable { Vivo.openAutostart(ctx, e.pkg) },
+                            "Chưa bật được tự khởi động · bấm để thử lại", color = Amber, style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.clickable { onFix() },
                         )
                     }
                 }
@@ -214,7 +198,9 @@ private fun AppRow(e: AppEntry, s: AppState?, onToggle: (Boolean) -> Unit, onCli
     }
 }
 
-private fun needsAutostart(s: AppState) = s.enabled && s.autostart != AppState.AUTOSTART_ON && s.autostart != AppState.AUTOSTART_CONFIRMED
+/** Chi bao khi tu dong hoa da thu va that bai (dang cho thi khong bao). */
+private fun needsAutostart(s: AppState) = s.enabled && s.status != AppState.APPLYING && s.autostart != AppState.AUTOSTART_CONFIRMED &&
+    s.steps.any { it.step == Optimizer.S_AUTOSTART && it.result == StepResult.BLOCKED }
 
 @Composable
 private fun AppDetailDialog(vm: MainViewModel, e: AppEntry, s: AppState, onClose: () -> Unit) {
@@ -226,6 +212,17 @@ private fun AppDetailDialog(vm: MainViewModel, e: AppEntry, s: AppState, onClose
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(e.pkg, style = MaterialTheme.typography.bodySmall, color = Gray)
                 if (!s.enabled) Text("Chưa bật tối ưu cho app này.")
+                Text("Chế độ", style = MaterialTheme.typography.titleSmall)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    SegmentedButton(selected = !s.fast, onClick = { vm.setFast(e.pkg, false) }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Cân bằng") }
+                    SegmentedButton(selected = s.fast, onClick = { vm.setFast(e.pkg, true) }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Nhanh tối đa") }
+                }
+                Text(
+                    if (s.fast) "Thêm: cho phép dùng pin ngầm (vivo), giữ mức ưu tiên cao mỗi giờ. Nhanh hơn, tốn pin hơn một chút."
+                    else "Miễn Doze, cho chạy nền, tự khởi động. Pin nền để vivo kiểm soát thông minh.",
+                    style = MaterialTheme.typography.bodySmall, color = Gray,
+                )
+                HorizontalDivider()
                 s.steps.forEach { st ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val (txt, c) = when (st.result) {
@@ -271,7 +268,8 @@ fun stepLabel(step: String) = when (step) {
     Optimizer.S_DATASAVER -> "Miễn Tiết kiệm dữ liệu"
     Optimizer.S_AUTOREVOKE -> "Không tự thu hồi quyền khi ít dùng"
     Optimizer.S_HIBERNATE -> "Không cho ngủ đông"
-    Optimizer.S_AUTOSTART -> "Tự khởi chạy (vivo)"
+    Optimizer.S_AUTOSTART -> "Tự khởi động (vivo)"
+    Optimizer.S_BGPOWER -> "Cho phép dùng pin ngầm (vivo)"
     "pkg" -> "Gói ứng dụng"
     else -> step
 }
@@ -287,47 +285,10 @@ fun stepDetailVi(d: String) = when {
     d == "dat bang lenh" -> "đã đặt bằng lệnh"
     d == "khong tim thay goi" -> "không tìm thấy gói"
     d.startsWith("doc lai:") -> "đọc lại: " + d.removePrefix("doc lai:").trim()
+    d == "cho lan mo app tiep theo" -> "sẽ tự bật khi bạn mở app hoặc bấm Áp dụng lại"
+    d == "khong thay app trong danh sach" -> "không thấy app trong danh sách của vivo, hãy mở màn hình cài đặt"
+    d == "khong mo duoc man hinh tu khoi dong" || d == "khong mo duoc man hinh pin nen" -> "không mở được màn hình cài đặt vivo"
+    d == "khong thay cong tac" -> "không thấy công tắc"
+    d.startsWith("cham xong") -> "đã chạm nhưng đọc lại chưa đúng"
     else -> d
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MissedDialog(vm: MainViewModel, entries: List<AppEntry>, states: Map<String, AppState>, onClose: () -> Unit) {
-    val enabled = entries.filter { states[it.pkg]?.enabled == true }.ifEmpty { entries.filter { it.fcm } }
-    var pick by remember { mutableStateOf(enabled.firstOrNull()) }
-    var expanded by remember { mutableStateOf(false) }
-    val now = SimpleDateFormat("HH:mm", Locale.US).format(Date())
-    var sent by remember { mutableStateOf(now) }
-    var recv by remember { mutableStateOf("") }
-    var done by remember { mutableStateOf(false) }
-
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("Báo bị mất thông báo") },
-        text = {
-            if (done) Text("Đã ghi vào log. Khi xuất log, báo cáo này sẽ đi kèm.")
-            else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                    OutlinedTextField(
-                        value = pick?.label ?: "", onValueChange = {}, readOnly = true, label = { Text("App") },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-                    )
-                    ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                        enabled.forEach { e -> DropdownMenuItem(text = { Text(e.label) }, onClick = { pick = e; expanded = false }) }
-                    }
-                }
-                OutlinedTextField(sent, { sent = it }, label = { Text("Giờ gửi (HH:mm)") }, singleLine = true)
-                OutlinedTextField(recv, { recv = it }, label = { Text("Giờ nhận (để trống nếu không nhận)") }, singleLine = true)
-                Text("Không ghi nội dung tin nhắn hay tên người gửi.", style = MaterialTheme.typography.bodySmall, color = Gray)
-            }
-        },
-        confirmButton = {
-            if (done) TextButton(onClick = onClose) { Text("Đóng") }
-            else TextButton(enabled = pick != null, onClick = {
-                vm.reportMissed(pick!!.pkg, sent.trim(), recv.trim()); done = true
-            }) { Text("Ghi lại") }
-        },
-        dismissButton = { if (!done) TextButton(onClick = onClose) { Text("Huỷ") } },
-    )
 }

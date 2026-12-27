@@ -125,6 +125,8 @@ class KeeperService : Service() {
                 Shell.ensure(reason)
             } else Shell.refreshStatus()
             val haveShell = Shell.available()
+            // Kich ban khoi phuc khi go app: gui lai cho tien trinh nen (bat buoc neu vua khoi dong lai)
+            if (haveShell && Shell.pingServer()) Optimizer.syncRestore(force = !hadShell)
 
             // 2. Hang doi va kiem tra lai cau hinh
             if (haveShell) {
@@ -142,6 +144,8 @@ class KeeperService : Service() {
                     Prefs.lastFingerprint = Build.FINGERPRINT
                 }
             }
+
+            if (haveShell) Optimizer.refreshFastBuckets()
 
             // 3. FCM
             FcmMonitor.check(reason)

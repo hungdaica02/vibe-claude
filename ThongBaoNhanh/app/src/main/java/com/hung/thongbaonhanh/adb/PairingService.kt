@@ -18,7 +18,6 @@ import com.hung.thongbaonhanh.opt.Optimizer
 import com.hung.thongbaonhanh.service.KeeperService
 import com.hung.thongbaonhanh.shell.Shell
 import com.hung.thongbaonhanh.ui.MainActivity
-import io.github.muntashirakon.adb.android.AdbMdns
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,8 +35,7 @@ import kotlinx.coroutines.launch
  */
 class PairingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var mdns: AdbMdns? = null
-    @Volatile private var host: String? = null
+    private var mdns: Mdns? = null
     @Volatile private var port: Int = -1
     private var timeoutJob: Job? = null
 
@@ -52,7 +50,7 @@ class PairingService : Service() {
                 return START_NOT_STICKY
             }
         }
-        ServiceCompat.startForeground(this, NOTIF_ID, build("Đang tìm dịch vụ ghép nối…", "Mở Gỡ lỗi không dây > Ghép nối thiết bị bằng mã ghép nối, rồi bấm Nhập mã ở đây và nhập mã 6 số."), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        ServiceCompat.startForeground(this, NOTIF_ID, build("Đang tìm dịch vụ ghép nối…", "Chạm vào chữ Gỡ lỗi không dây > Ghép nối thiết bị bằng mã ghép nối, rồi bấm Nhập mã ở đây và nhập mã 6 số."), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         _state.value = "Dang tim dich vu ghep noi"
         startDiscovery()
         timeoutJob?.cancel()
@@ -61,10 +59,9 @@ class PairingService : Service() {
     }
 
     private fun startDiscovery() {
-        if (mdns?.isRunning == true) return
-        mdns = AdbMdns(this, AdbMdns.SERVICE_TYPE_TLS_PAIRING) { addr, p ->
-            if (addr != null && p > 0) {
-                host = addr.hostAddress
+        if (mdns != null) return
+        mdns = Mdns(this, Mdns.PAIRING) { p ->
+            if (p != port) {
                 port = p
                 _state.value = "Da thay dich vu ghep noi, nhap ma"
                 notify(build("Đã thấy dịch vụ ghép nối", "Bấm Nhập mã và nhập mã 6 số đang hiện trong Cài đặt."))
@@ -72,22 +69,26 @@ class PairingService : Service() {
         }.also { it.start() }
     }
 
-    private fun handleCode(code: String?) {
-        if (code == null || !Regex("^\\d{6}$").matches(code)) {
+    /** Nhan "123456" hoac "cong ma" (vd. "34437 123456") khi app khong tu tim duoc cong. */
+    private fun handleCode(input: String?) {
+        val nums = Regex("\\d+").findAll(input ?: "").map { it.value }.toList()
+        val code = nums.lastOrNull()?.takeIf { it.length == 6 }
+        val manualPort = if (nums.size >= 2) nums[nums.size - 2].toIntOrNull()?.takeIf { it in 1024..65535 } else null
+        if (code == null) {
             notify(build("Mã không hợp lệ", "Mã ghép nối gồm 6 chữ số. Nhập lại."))
             return
         }
         scope.launch {
-            val h = host
-            val p = port
-            if (h == null || p <= 0) {
-                notify(build("Chưa thấy dịch vụ ghép nối", "Hãy mở hộp thoại 'Ghép nối thiết bị bằng mã ghép nối' trong Gỡ lỗi không dây rồi nhập lại mã."))
+            val p = manualPort ?: port
+            if (p <= 0) {
+                notify(build("Chưa tự tìm được cổng ghép nối", "Nhập lại theo dạng: CỔNG MÃ, ví dụ 34437 123456. Cổng là số sau dấu ':' trong hộp thoại ghép nối."))
                 return@launch
             }
+            LogBook.log("pair_try", "port_src" to if (manualPort != null) "manual" else "mdns")
             notify(build("Đang ghép nối…", "", ongoing = true, withReply = false))
-            val r = Adb.pair(this@PairingService, h, p, code)
+            val r = Adb.pair(this@PairingService, p, code)
             if (r.isFailure) {
-                LogBook.log("pair_fail", "err" to r.exceptionOrNull()?.javaClass?.simpleName)
+                LogBook.log("pair_fail", "err" to r.exceptionOrNull()?.javaClass?.simpleName, "msg" to r.exceptionOrNull()?.message?.take(160))
                 _state.value = "Ghep noi that bai"
                 notify(build("Ghép nối thất bại", "Mã có thể đã hết hạn. Mở lại hộp thoại ghép nối và nhập mã mới."))
                 return@launch
@@ -135,7 +136,7 @@ class PairingService : Service() {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setContentIntent(mainIntent())
         if (withReply) {
-            val ri = RemoteInput.Builder(KEY_CODE).setLabel("Mã ghép nối 6 số").build()
+            val ri = RemoteInput.Builder(KEY_CODE).setLabel("Mã 6 số (hoặc: cổng mã)").build()
             val pi = PendingIntent.getService(
                 this, 1, Intent(this, PairingService::class.java).setAction(ACTION_REPLY),
                 PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,

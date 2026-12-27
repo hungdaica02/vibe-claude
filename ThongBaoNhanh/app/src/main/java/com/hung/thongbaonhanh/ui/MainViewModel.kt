@@ -124,10 +124,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshSetup()
     }
 
-    fun setFast(fast: Boolean) {
-        Prefs.fastMode = fast
-        LogBook.log("mode", "fast" to fast)
-        KeeperService.scheduleAlarm(ctx)
+    fun setFast(pkg: String, fast: Boolean) {
+        viewModelScope.launch {
+            Optimizer.setFast(pkg, fast)
+            KeeperService.scheduleAlarm(ctx)
+        }
     }
 
     fun checkNow() {
@@ -165,23 +166,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { if (Shell.available()) Optimizer.applyCore("setup_done") }
     }
 
-    fun reportMissed(pkg: String, sent: String, received: String) {
-        LogBook.log("missed_report", "pkg" to pkg, "sent" to sent, "received" to received.ifBlank { "khong_nhan" }, *LogBook.context(),
-            "fcm" to FcmMonitor.status.value.state)
-    }
-
-    fun restoreEverything(done: (Boolean) -> Unit) {
-        viewModelScope.launch {
-            _busy.value = true
-            val ok = try { Optimizer.restoreEverything() } finally { _busy.value = false }
-            if (ok) {
-                // Dung dich vu de khong tu ap dung lai; mo lai Thiet lap neu muon dung tiep
-                KeeperService.stop(ctx)
-                Prefs.setupDismissed = false
-            }
-            done(ok)
-        }
-    }
 
     // ---- Chan doan ----
     suspend fun portCheck() = FcmMonitor.portCheck()

@@ -24,29 +24,45 @@ import kotlin.system.exitProcess
  * -> mot dong JSON {"code":int,"out":"..."}.
  */
 object ShellServer {
-    const val PROTOCOL = 2
+    const val PROTOCOL = 4
+    const val RESTORE_FILE = "/data/local/tmp/tbn_restore.sh"
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val port = args.getOrNull(0)?.toIntOrNull() ?: exitProcess(2)
-        val token = System.getenv("TBN_TOKEN")?.takeIf { it.length >= 32 } ?: exitProcess(3)
+        val port = args.getOrNull(0)?.toIntOrNull() ?: run { System.err.println("tbn: thieu cong"); exitProcess(2) }
+        val token = System.getenv("TBN_TOKEN")?.trim()?.takeIf { it.length >= 32 }
+            ?: run { System.err.println("tbn: thieu token (len=${System.getenv("TBN_TOKEN")?.length})"); exitProcess(3) }
+        System.err.println("tbn: start port=$port uid=${android.os.Process.myUid()}")
         val apk = System.getenv("CLASSPATH") ?: ""
+        val pkg = args.getOrNull(1)?.takeIf { Regex("^[a-zA-Z0-9_.]+$").matches(it) } ?: ""
+        apkPath = apk
         val tokenHash = sha(token)
 
         val server = try {
             ServerSocket(port, 16, InetAddress.getByName("127.0.0.1"))
         } catch (e: Exception) {
+            System.err.println("tbn: khong mo duoc cong $port: $e")
             exitProcess(4)
         }
 
-        // Tu thoat khi APK bi go/cap nhat
+        // APK bien mat: cap nhat app -> chi thoat; go app -> tra lai moi cai dat cu, don sach roi thoat
         thread(isDaemon = true, name = "apk-watch") {
             while (true) {
-                Thread.sleep(60_000)
-                if (apk.isNotEmpty() && !File(apk).exists()) {
-                    runCatching { server.close() }
-                    exitProcess(0)
+                Thread.sleep(5_000)
+                if (apk.isEmpty() || File(apk).exists()) continue
+                var installed = pkg.isEmpty()
+                for (i in 0 until 6) { // cho tien trinh cai dat ket thuc
+                    if (!installed && exec("pm path $pkg", 10_000).second.contains("package:")) installed = true
+                    if (installed) break
+                    Thread.sleep(2_000)
                 }
+                if (!installed) {
+                    System.err.println("tbn: app da bi go, khoi phuc cai dat")
+                    if (File(RESTORE_FILE).exists()) exec("sh $RESTORE_FILE", 120_000)
+                    exec("rm -f /data/local/tmp/tbn_*", 5_000)
+                }
+                runCatching { server.close() }
+                exitProcess(0)
             }
         }
 
@@ -56,6 +72,8 @@ object ShellServer {
         }
         exitProcess(0)
     }
+
+    @Volatile private var apkPath = ""
 
     private fun handle(s: Socket, tokenHash: ByteArray) {
         s.use { sock ->
@@ -72,11 +90,18 @@ object ShellServer {
                     "ping" -> reply(
                         sock,
                         JSONObject().put("code", 0).put("uid", android.os.Process.myUid())
-                            .put("pid", android.os.Process.myPid()).put("proto", PROTOCOL),
+                            .put("pid", android.os.Process.myPid()).put("proto", PROTOCOL).put("apk", apkPath),
                     )
                     "exit" -> {
                         reply(sock, JSONObject().put("code", 0))
                         exitProcess(0)
+                    }
+                    "save_restore" -> {
+                        val f = File(RESTORE_FILE)
+                        val tmp = File("$RESTORE_FILE.tmp")
+                        tmp.writeText(req.getString("s"))
+                        val ok = tmp.renameTo(f)
+                        reply(sock, JSONObject().put("code", if (ok) 0 else 1))
                     }
                     "exec" -> {
                         val (code, out) = exec(req.getString("c"), req.optLong("to", 20_000))

@@ -59,8 +59,6 @@ fun DiagScreen(vm: MainViewModel, onBack: () -> Unit) {
     var perms by remember { mutableStateOf<MainViewModel.GmsPerms?>(null) }
     var ports by remember { mutableStateOf<Map<Int, String>?>(null) }
     var dump by remember { mutableStateOf<String?>(null) }
-    var confirmRestore by remember { mutableStateOf(false) }
-    var restoreMsg by remember { mutableStateOf<String?>(null) }
     var core by remember { mutableStateOf(Optimizer.coreSteps()) }
     val info = remember { LogBook.deviceInfo(ctx) }
 
@@ -130,12 +128,6 @@ fun DiagScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
             }
 
-            Section("Gỡ bỏ") {
-                Text("Trả lại toàn bộ cài đặt như cũ cho mọi app và bộ Google (dùng trước khi gỡ app).", style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(enabled = !busy, onClick = { confirmRestore = true }) { Text("Gỡ toàn bộ tối ưu") }
-                restoreMsg?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            }
-
             Section("Log gần đây") {
                 val lines = remember { LogBook.recent(60).reversed() }
                 SelectionContainer {
@@ -160,23 +152,6 @@ fun DiagScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }) { Text("Sao chép") }
             },
             dismissButton = { TextButton(onClick = { dump = null }) { Text("Đóng") } },
-        )
-    }
-    if (confirmRestore) {
-        AlertDialog(
-            onDismissRequest = { confirmRestore = false },
-            title = { Text("Gỡ toàn bộ tối ưu?") },
-            text = { Text("Mọi app sẽ bị tắt tối ưu và cài đặt trở về như trước khi dùng ThongBaoNhanh.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmRestore = false
-                    vm.restoreEverything { ok ->
-                        restoreMsg = if (ok) "Đã trả lại cài đặt cũ." else "Chưa làm được: cần kết nối shell (bật Wi-Fi)."
-                        core = Optimizer.coreSteps()
-                    }
-                }) { Text("Gỡ") }
-            },
-            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Huỷ") } },
         )
     }
 }

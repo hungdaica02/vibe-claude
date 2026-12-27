@@ -52,7 +52,11 @@ fun SetupScreen(vm: MainViewModel, s: SetupState, onDone: () -> Unit, onBack: ((
     val shell by vm.shell.collectAsState()
     val busy by vm.busy.collectAsState()
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) openSafe(ctx, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
+        vm.refreshSetup()
+    }
+    val permsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+        if (res[Manifest.permission.POST_NOTIFICATIONS] == false)
+            openSafe(ctx, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
         vm.refreshSetup()
     }
 
@@ -85,50 +89,42 @@ fun SetupScreen(vm: MainViewModel, s: SetupState, onDone: () -> Unit, onBack: ((
                 }) { Text("Mở cài đặt") }
             }
 
-            Step(2, "Cho phép thông báo cho app này", s.notif,
-                "Cần để nhập mã ghép nối ngay trên thông báo và để chạy nền ổn định.") {
-                Button(onClick = { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Text("Cho phép") }
+            Step(2, "Cho phép thông báo và mạng cục bộ", s.notif,
+                "Cần để app chạy nền ổn định và tìm được dịch vụ gỡ lỗi trên chính máy.") {
+                Button(onClick = {
+                    val perms = mutableListOf(Manifest.permission.POST_NOTIFICATIONS)
+                    if (android.os.Build.VERSION.SDK_INT >= 37) perms += "android.permission.ACCESS_LOCAL_NETWORK"
+                    permsLauncher.launch(perms.toTypedArray())
+                }) { Text("Cho phép") }
             }
 
-            Step(3, "Bật tuỳ chọn nhà phát triển và gỡ lỗi không dây", s.devOptions && s.wirelessDebug,
-                if (!s.devOptions) "Vào Thông tin điện thoại > Thông tin phiên bản, chạm 7 lần vào 'Phiên bản phần mềm' để bật tuỳ chọn nhà phát triển."
-                else "Bật 'Gỡ lỗi không dây' (cần Wi-Fi). Khi máy hỏi, tích 'Luôn cho phép trên mạng này' để sau khi khởi động lại app tự kết nối được.") {
-                if (!s.devOptions) Button(onClick = { openSafe(ctx, Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) }) { Text("Mở thông tin điện thoại") }
-                else Button(onClick = { openWirelessDebugging(ctx) }) { Text("Mở gỡ lỗi không dây") }
-            }
-
-            Step(4, "Ghép nối bằng mã", s.paired && (shell.server || shell.adb),
-                "1. Bấm 'Bắt đầu ghép nối'.\n2. Trong Gỡ lỗi không dây chọn 'Ghép nối thiết bị bằng mã ghép nối'.\n" +
-                    "3. Kéo thanh thông báo xuống, bấm 'Nhập mã' trên thông báo của ThongBaoNhanh, nhập mã 6 số.\n" +
-                    "Không cần ghép nối lại sau này.") {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(enabled = s.notif && s.wirelessDebug, onClick = {
-                            PairingService.start(ctx)
-                            openWirelessDebugging(ctx)
-                        }) { Text("Bắt đầu ghép nối") }
-                        if (s.paired) OutlinedButton(enabled = !busy, onClick = { vm.reconnect() }) { Text(if (busy) "Đang kết nối…" else "Kết nối lại") }
+            // Ket noi khong day chi hien khi app chua co quyen (chua ghep noi); da ghep noi thi an han.
+            if (!s.paired) {
+                Step(3, "Cấp quyền cho app (một lần)", false,
+                    "App cần ghép nối gỡ lỗi không dây với chính máy để tự chỉnh cài đặt.\n" +
+                        "1. Bật 'Gỡ lỗi không dây' (cần Wi-Fi), tích 'Luôn cho phép trên mạng này'.\n" +
+                        "2. Bấm 'Bắt đầu ghép nối', rồi chạm vào CHỮ 'Gỡ lỗi không dây' > 'Ghép nối thiết bị bằng mã ghép nối'.\n" +
+                        "3. Kéo thanh thông báo xuống, mở rộng thông báo của app, bấm 'Nhập mã' và gõ mã 6 số.") {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (!s.devOptions || !s.wirelessDebug) OutlinedButton(onClick = {
+                                if (!s.devOptions) openSafe(ctx, Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) else openWirelessDebugging(ctx)
+                            }) { Text("Mở gỡ lỗi không dây") }
+                            Button(enabled = s.notif, onClick = {
+                                PairingService.start(ctx)
+                                openWirelessDebugging(ctx)
+                            }) { Text("Bắt đầu ghép nối") }
+                        }
+                        if (pairState.isNotBlank()) Text("Trạng thái: ${pairStateVi(pairState)}", style = MaterialTheme.typography.bodySmall)
                     }
-                    if (pairState.isNotBlank()) Text("Trạng thái: ${pairStateVi(pairState)}", style = MaterialTheme.typography.bodySmall)
-                    if (s.paired && !(shell.server || shell.adb) && shell.message.isNotBlank())
-                        Text(shell.message, style = MaterialTheme.typography.bodySmall, color = Amber)
                 }
-            }
-
-            Step(5, "Bật tự khởi chạy và pin nền cho app này", s.selfAutostart,
-                "OriginOS có thể tắt app chạy nền. Bật 'Tự khởi chạy' và cho phép 'Tiêu thụ điện nền cao' cho ThongBaoNhanh, rồi bấm 'Tôi đã bật'.") {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { Vivo.openAutostart(ctx, ctx.packageName) }) { Text("Tự khởi chạy") }
-                        OutlinedButton(onClick = { Vivo.openBackgroundPower(ctx, ctx.packageName) }) { Text("Pin nền") }
-                    }
-                    if (!s.selfAutostart) OutlinedButton(onClick = { vm.confirmSelfAutostart() }) { Text("Tôi đã bật") }
-                }
+            } else if (!(shell.server || shell.adb) && shell.message.isNotBlank()) {
+                Text(shell.message, style = MaterialTheme.typography.bodySmall, color = Amber)
             }
 
             Spacer(Modifier.size(8.dp))
             Button(enabled = s.requiredDone, onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-                Text(if (s.requiredDone) "Xong, vào màn hình chính" else "Hoàn thành bước 1, 2, 4 để tiếp tục")
+                Text(if (s.requiredDone) "Xong, vào màn hình chính" else "Hoàn thành các bước trên để tiếp tục")
             }
         }
     }

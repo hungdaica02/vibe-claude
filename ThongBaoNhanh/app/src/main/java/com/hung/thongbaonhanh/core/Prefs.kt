@@ -32,12 +32,14 @@ data class AppState(
     val originals: Map<String, String> = emptyMap(),
     val autostart: String = AUTOSTART_UNKNOWN,
     val updatedAt: Long = 0,
+    /** true = Nhanh toi da (mac dinh khi bat), false = Can bang. */
+    val fast: Boolean = true,
 ) {
     fun toJson(): String = JSONObject()
         .put("pkg", pkg).put("en", enabled).put("st", status)
         .put("steps", JSONArray().apply { steps.forEach { put(it.toJson()) } })
         .put("orig", JSONObject().apply { originals.forEach { (k, v) -> put(k, v) } })
-        .put("auto", autostart).put("t", updatedAt)
+        .put("auto", autostart).put("t", updatedAt).put("fast", fast)
         .toString()
 
     companion object {
@@ -56,7 +58,7 @@ data class AppState(
             val o = JSONObject(s)
             val steps = o.optJSONArray("steps")?.let { a -> (0 until a.length()).map { StepResult.fromJson(a.getJSONObject(it)) } } ?: emptyList()
             val orig = o.optJSONObject("orig")?.let { j -> j.keys().asSequence().associateWith { j.getString(it) } } ?: emptyMap()
-            AppState(o.getString("pkg"), o.optBoolean("en"), o.optString("st", OFF), steps, orig, o.optString("auto", AUTOSTART_UNKNOWN), o.optLong("t"))
+            AppState(o.getString("pkg"), o.optBoolean("en"), o.optString("st", OFF), steps, orig, o.optString("auto", AUTOSTART_UNKNOWN), o.optLong("t"), o.optBoolean("fast", true))
         }.getOrNull()
     }
 }
@@ -69,6 +71,11 @@ object Prefs {
     fun init(ctx: Context) {
         sp = ctx.getSharedPreferences("tbn", Context.MODE_PRIVATE)
         _apps.value = loadApps()
+        // Mot lan: cong tac bat = Nhanh toi da -> chuyen cac app da luu sang Nhanh toi da
+        if (!sp.getBoolean("mig_fast_default", false)) {
+            _apps.value.values.forEach { saveApp(it.copy(fast = true)) }
+            sp.edit().putBoolean("mig_fast_default", true).apply()
+        }
     }
 
     private fun loadApps(): Map<String, AppState> =
@@ -89,10 +96,13 @@ object Prefs {
     }
 
     // ---- Cau hinh chung ----
-    /** true = Nhanh toi da (kiem tra du phong 15 phut), false = Can bang (30 phut). */
-    var fastMode: Boolean
-        get() = sp.getBoolean("fast", false)
-        set(v) = sp.edit().putBoolean("fast", v).apply()
+    /** Kiem tra du phong 15 phut neu co it nhat mot app dang bat o che do Nhanh toi da, nguoc lai 30 phut. */
+    val fastMode: Boolean
+        get() = _apps.value.values.any { it.enabled && it.fast }
+
+    var lastFastBucket: Long
+        get() = sp.getLong("last_fast_bucket", 0)
+        set(v) = sp.edit().putLong("last_fast_bucket", v).apply()
 
     /** Token xac thuc voi tien trinh shell nen. */
     var serverToken: String?

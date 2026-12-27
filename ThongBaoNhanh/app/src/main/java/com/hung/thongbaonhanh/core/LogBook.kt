@@ -78,7 +78,7 @@ object LogBook {
 
     /** Luu ban dump GcmService gan nhat de chinh bo phan tich FCM (chi nam tren may, khong xuat di). */
     fun saveDump(text: String) {
-        io.execute { runCatching { File(outDir(), "gcm_dump.txt").writeText(tsFmt.format(Date()) + "\n" + text) } }
+        io.execute { runCatching { File(outDir(), "gcm_dump.txt").writeText(tsFmt.format(Date()) + "\n" + text.replace(Regex("DeviceID: *\\d+"), "DeviceID: <an>")) } }
     }
 
     /** Ghi mot su kien. fields: chi gia tri ky thuat (khong noi dung ca nhan). */

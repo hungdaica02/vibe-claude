@@ -64,10 +64,16 @@ object Shell {
         }.getOrNull()
     }
 
+    /** Gui kich ban khoi phuc cho tien trinh nen (chay khi app bi go). */
+    fun saveRestore(script: String): Boolean =
+        request(JSONObject().put("op", "save_restore").put("s", script), 3_000)?.optInt("code", -1) == 0
+
     /** Kiem tra tien trinh shell nen con song va dung la uid shell. */
     fun pingServer(): Boolean {
         val r = request(JSONObject().put("op", "ping"), 3_000)
-        val ok = r != null && r.optInt("code") == 0 && r.optInt("uid") == 2000 && r.optInt("proto") == ShellServer.PROTOCOL
+        // Phai dung ban APK hien tai: sau khi cap nhat app, ban cu se tu thoat -> khoi dong lai ngay
+        val ok = r != null && r.optInt("code") == 0 && r.optInt("uid") == 2000 && r.optInt("proto") == ShellServer.PROTOCOL &&
+            r.optString("apk") == app.applicationInfo.sourceDir
         if (ok) lastPingOk = System.currentTimeMillis()
         return ok
     }
@@ -136,7 +142,7 @@ object Shell {
     /** Tu cap quyen cho chinh app (chi lam qua ADB). */
     private fun selfGrant() {
         val me = app.packageName
-        for (perm in listOf("android.permission.WRITE_SECURE_SETTINGS", "android.permission.DUMP")) {
+        for (perm in listOf("android.permission.WRITE_SECURE_SETTINGS", "android.permission.DUMP", "android.permission.ACCESS_LOCAL_NETWORK")) {
             if (app.checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) continue
             val r = runCatching { Adb.exec(app, "pm grant $me $perm") }.getOrNull()
             LogBook.log("cmd", "c" to "pm grant self ${perm.substringAfterLast('.')}", "res" to if (r?.code == 0) "ok" else "bi_chan", "out" to r?.out?.take(200))
@@ -145,25 +151,36 @@ object Shell {
 
     private fun startServer(): Boolean {
         // Tat ban cu (neu co, vd. sau cap nhat app)
-        request(JSONObject().put("op", "exit"), 2_000)
+        if (request(JSONObject().put("op", "exit"), 2_000) != null) Thread.sleep(800)
         val token = ByteArray(32).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
         val apk = app.applicationInfo.sourceDir
         val port = Prefs.serverPort.takeIf { it > 0 } ?: DEFAULT_PORT
         for (attempt in 0 until 3) {
             val p = if (attempt == 0) port else 40000 + SecureRandom().nextInt(20000)
-            val cmd = "TBN_TOKEN=$token CLASSPATH='$apk' setsid app_process /system/bin --nice-name=tbn_shell " +
-                "${ShellServer::class.java.name} $p </dev/null >/dev/null 2>&1 &"
-            val r = runCatching { Adb.exec(app, cmd, 10_000) }
+            // Token qua file trong Android/data cua app (app khac khong doc duoc, shell doc duoc);
+            // khong dat token tren dong lenh vi adbd ghi cau lenh vao logcat.
+            val tokFile = java.io.File(app.getExternalFilesDir(null), "tbn_token")
+            tokFile.writeText(token)
+            val tokPath = "/sdcard/Android/data/${app.packageName}/files/tbn_token"
+            val cmd = "trap '' HUP; T=\$(cat $tokPath); rm -f $tokPath; TBN_TOKEN=\$T CLASSPATH=$apk nohup setsid app_process /system/bin --nice-name=tbn_shell " +
+                "${ShellServer::class.java.name} $p ${app.packageName} </dev/null >/data/local/tmp/tbn_srv.log 2>&1 &"
+            val r = runCatching { Adb.exec(app, cmd, 8_000, pty = true, holdMs = 3_000) }
             Prefs.serverToken = token
             Prefs.serverPort = p
+            var started = false
             repeat(20) {
+                if (started) return@repeat
                 Thread.sleep(250)
-                if (pingServer()) {
-                    LogBook.log("server_started", "port" to p)
-                    return true
-                }
+                if (pingServer()) started = true
             }
-            LogBook.log("server_start_fail", "port" to p, "err" to (r.exceptionOrNull()?.message ?: r.getOrNull()?.out?.take(200)))
+            tokFile.delete()
+            if (started) {
+                LogBook.log("server_started", "port" to p)
+                return true
+            }
+            val srvLog = runCatching { Adb.exec(app, "cat /data/local/tmp/tbn_srv.log 2>/dev/null | tail -c 600", 5_000).out }.getOrNull()
+            LogBook.log("server_start_fail", "port" to p, "err" to (r.exceptionOrNull()?.message ?: r.getOrNull()?.out?.take(200)),
+                "code" to r.getOrNull()?.code, "srv_log" to srvLog?.take(600))
         }
         return false
     }
@@ -173,6 +190,11 @@ object Shell {
         if (app.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != PackageManager.PERMISSION_GRANTED) return false
         return runCatching {
             val cr = app.contentResolver
+            // OriginOS 7: neu co nay = 0 thi he thong tat go loi khong day ngay sau khi bat (thay tren may that)
+            if (Settings.Global.getInt(cr, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 1) {
+                Settings.Global.putInt(cr, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 1)
+                LogBook.log("dev_settings_enabled_by_app")
+            }
             if (Settings.Global.getInt(cr, "adb_wifi_enabled", 0) != 1) {
                 Settings.Global.putInt(cr, "adb_wifi_enabled", 1)
                 LogBook.log("adb_wifi_enabled_by_app", "dev" to Settings.Global.getInt(cr, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0))

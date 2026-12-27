@@ -81,18 +81,30 @@ object FcmMonitor {
      */
     private fun parse(t: String, via: String): Read {
         if (t.contains("No services match") || t.contains("Can't find service")) return Read(UNKNOWN, via, "khong thay GcmService")
-        val lines = t.lines().map { it.trim() }.filter { it.isNotEmpty() }
-        val discRe = Regex("(?i)\\b(not connected|disconnected|connecting|no connection|connection lost)\\b")
-        val connRe = Regex("(?i)\\b(connected|connection established)\\b")
-        // Uu tien dong co nhac toi mtalk / connection
-        val relevant = lines.filter { Regex("(?i)mtalk|connect").containsMatchIn(it) }
-        relevant.firstOrNull { discRe.containsMatchIn(it) }?.let { return Read(DISCONNECTED, via, it.take(160)) }
-        relevant.firstOrNull { connRe.containsMatchIn(it) && !discRe.containsMatchIn(it) }?.let { return Read(CONNECTED, via, it.take(160)) }
+        // Dinh dang that (GMS tren OriginOS 7): phan "Client:" co dong
+        //   connected=mtalk.google.com/74.125.68.188,port=5228
+        //   streamId=8/7,connects=23,failedLogins=0,lastConnectionDurationS=0
+        //   connectTime=26:30/00:00
+        // Phan sau la lich su su kien (co "Connecting using ..."), KHONG dung de ket luan.
+        val head = t.lineSequence().take(40).map { it.trim() }.toList()
+        val conn = head.firstOrNull { it.startsWith("connected=") }
+        if (conn != null) {
+            val v = conn.removePrefix("connected=").substringBefore(',').trim()
+            val extra = listOfNotNull(
+                head.firstOrNull { it.startsWith("connectTime=") },
+                head.firstOrNull { it.startsWith("streamId=") }?.let { Regex("connects=\\d+,failedLogins=\\d+").find(it)?.value },
+                head.firstOrNull { it.startsWith("Heartbeat:") },
+            ).joinToString(" ")
+            return if (v.isEmpty() || v == "null" || v.startsWith("null")) Read(DISCONNECTED, via, "connected=null $extra".trim())
+            else Read(CONNECTED, via, "${conn.take(80)} $extra".trim())
+        }
+        if (head.any { Regex("(?i)\\b(disconnected|not connected)\\b").containsMatchIn(it) }) return Read(DISCONNECTED, via, "khong co dong connected=")
         return Read(UNKNOWN, via, "khong nhan dang duoc dinh dang")
     }
 
     private suspend fun persistentAlive(): Boolean? =
-        Shell.run("pidof com.google.android.gms.persistent", 5_000)?.let { it.ok && it.out.trim().isNotEmpty() }
+        // OriginOS 7 gop tien trinh persistent vao com.google.android.gms
+        Shell.run("pidof com.google.android.gms.persistent || pidof com.google.android.gms", 5_000)?.let { it.ok && it.out.trim().isNotEmpty() }
 
     private suspend fun sendHeartbeat(reason: String): String {
         val actions = listOf("com.google.android.intent.action.GTALK_HEARTBEAT", "com.google.android.intent.action.MCS_HEARTBEAT")

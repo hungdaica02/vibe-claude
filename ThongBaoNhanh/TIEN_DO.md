@@ -1,6 +1,6 @@
 # ThongBaoNhanh — Tiến độ và hướng dẫn
 
-Cập nhật: 2026-12-27 · Phiên bản: **2026.12.27.2** (versionCode 2)
+Cập nhật: 2026-12-27 · Phiên bản: **2026.12.27.3** (versionCode 3)
 
 Đặc tả đầy đủ: [PROMPT.md](PROMPT.md).
 
@@ -69,6 +69,22 @@ powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 all       # install rồ
 3. Từ máy tính: `curl -d "gui luc $(date +%H:%M:%S)" ntfy.sh/<topic>`
 4. Ghi giờ thông báo hiện trên điện thoại. Làm vài lần, trước và sau khi bật tối ưu cho ntfy.
 5. Tin bị trễ/mất: bấm "Bị mất thông báo" trong app để ghi vào log, rồi "Xuất log".
+
+## 5b. Phát hiện trên máy thật (vivo X300 Pro V2502A, Android 17, OriginOS 7)
+- **Không bật được Gỡ lỗi không dây** khi `development_settings_enabled = 0`, dù Gỡ lỗi USB (`adb_enabled`) vẫn bật.
+  Hệ thống mở cổng TLS rồi tắt sau khoảng 30 ms. Sửa bằng `settings put global development_settings_enabled 1`;
+  từ bản .3 app tự đặt cờ này trước khi bật lại gỡ lỗi không dây.
+- Máy tính đã được cấp quyền qua USB thì `adb connect <ip>:<port>` qua Wi-Fi được luôn, không cần `pair`.
+- `ACCESS_LOCAL_NETWORK` là quyền runtime trên Android 17; thiếu nó thì NsdManager (mDNS) lỗi mã 7. App tự xin và tự cấp.
+- Khởi động shell nền: phải dùng dịch vụ `shell:` (pty), `trap '' HUP; nohup setsid app_process ...`, giữ luồng 3 giây.
+  Token truyền qua file trong `Android/data/<pkg>/files` (adbd ghi câu lệnh vào logcat).
+- Tự khởi chạy / pin nền của vivo: provider đọc được nhưng không ghi được và không phản ánh trạng thái thật;
+  app điều khiển màn hình cài đặt bằng `uiautomator dump` + `input tap` (`VivoAuto.kt`).
+- Trạng thái FCM: đọc dòng `connected=` ở đầu dump GcmService; không có tiến trình `gms.persistent` riêng.
+- **Gỡ app tự trả cài đặt (bản .14):** app gửi kịch bản khôi phục cho shell nền (`/data/local/tmp/tbn_restore.sh`).
+  Khi APK biến mất, shell nền kiểm tra `pm path`: còn gói (cập nhật) thì chỉ thoát; hết gói (gỡ) thì chạy kịch bản,
+  xoá `/data/local/tmp/tbn_*` rồi thoát. Đã thử: cập nhật giữ nguyên cài đặt; gỡ mô phỏng (gói giả) chạy kịch bản.
+  Không trả lại được tự khởi chạy / pin nền của vivo (cần màn hình). Nút "Gỡ bỏ" trong Chẩn đoán đã bỏ.
 
 ## 6. Những gì không làm được khi không root (đã ghi rõ trong app)
 - Không biến GMS thành ứng dụng đặc quyền (priv-app): các quyền đặc quyền GMS bị thiếu chỉ hiển thị, không cấp được.
