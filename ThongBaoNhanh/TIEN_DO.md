@@ -20,15 +20,17 @@ gradlew.bat :app:assembleRelease
 - Không có file khoá thì tự ký bằng debug key.
 - Chỉ đóng gói `arm64-v8a`. minSdk 30, targetSdk 36.
 
-## 2b. Build, cài và lấy log qua Wi-Fi (không cắm cáp)
-Máy tính và điện thoại cùng Wi-Fi, điện thoại bật Gỡ lỗi không dây. Chạy trong thư mục `ThongBaoNhanh`:
+## 2b. Build, cài và lấy log (cắm cáp USB; không có cáp thì qua Wi-Fi)
+Cắm cáp USB (bật Gỡ lỗi USB). Script ưu tiên máy cắm cáp; không có cáp thì tìm qua Wi-Fi.
+Chạy trong thư mục `ThongBaoNhanh`:
 ```
-powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 pair      # chỉ lần đầu (mã 6 số trên điện thoại)
+powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 pair      # chỉ khi dùng Wi-Fi lần đầu (mã 6 số)
 powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 install   # build release + cài đè + mở app
 powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 logs      # kéo log về device-logs\<thời gian>\
 powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 all       # install rồi logs
 ```
-- Script tìm điện thoại bằng mDNS (`adb mdns services`), tự `adb connect`. Lần đầu nó ghi nhớ serial vào
+- Lưu ý: app vẫn cần Gỡ lỗi không dây cho chính nó (bật lại shell nền sau khi khởi động lại máy); app tự bật.
+- Khi không có cáp, script tìm điện thoại bằng mDNS (`adb mdns services`), tự `adb connect`. Lần đầu nó ghi nhớ serial vào
   `tools/.device` (không commit) và cảnh báo nếu lần sau là máy khác.
 - Log của app nằm ở `/sdcard/Android/data/com.hung.thongbaonhanh/files/`:
   `logs/YYYY-MM-DD.jsonl` (sự kiện), `snapshot.json` (trạng thái từng app, kết quả từng bước, FCM, thiết bị),

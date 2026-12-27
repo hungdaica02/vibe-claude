@@ -1,4 +1,4 @@
-<#
+﻿<#
   ThongBaoNhanh - build, cai va keo log qua Wi-Fi (khong can cap).
   May tinh va dien thoai phai cung mang Wi-Fi. Dien thoai bat "Go loi khong day".
 
@@ -52,7 +52,20 @@ function Get-WifiDevice {
     return $null
 }
 
+function Get-UsbDevice {
+    # Thiet bi cam cap USB (serial khong co dang ip:port)
+    $lines = & $Adb devices | Select-Object -Skip 1 | Where-Object { $_ -match '\tdevice$' }
+    foreach ($l in $lines) {
+        $serial = ($l -split '\t')[0]
+        if ($serial -notmatch ':\d+$' -and $serial -notlike '*_adb-tls*') { return $serial }
+    }
+    return $null
+}
+
 function Connect-Phone {
+    # Uu tien cap USB; khong co cap thi dung Wi-Fi
+    $dev = Get-UsbDevice
+    if ($dev) { Write-Host "Ket noi qua cap USB: $dev"; Assert-SameDevice $dev; return $dev }
     $dev = Get-WifiDevice
     if (-not $dev) {
         Write-Host 'Dang tim dien thoai bang mDNS...'
