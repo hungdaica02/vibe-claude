@@ -178,7 +178,7 @@ private fun AppRow(e: AppEntry, s: AppState?, onToggle: (Boolean) -> Unit, onCli
                     when (s.status) {
                         AppState.OK -> Chip("Đã tối ưu", Green)
                         AppState.PENDING -> Chip("Đang chờ quyền", Amber)
-                        AppState.APPLYING -> Chip("Đang áp dụng…", Gray)
+                        AppState.APPLYING -> Chip("Đang tối ưu…", Gray)
                         AppState.ERROR -> Chip("Lỗi", Red)
                     }
                     if (needsAutostart(s)) {

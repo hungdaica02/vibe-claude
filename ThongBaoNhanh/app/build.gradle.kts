@@ -20,8 +20,8 @@ android {
         applicationId = "com.hung.thongbaonhanh"
         minSdk = 30 // ghep noi go loi khong day co tu Android 11
         targetSdk = 36
-        versionCode = 18
-        versionName = "2026.12.27.18"
+        versionCode = 28
+        versionName = "2026.12.27.28"
         ndk { abiFilters += "arm64-v8a" }
     }
 

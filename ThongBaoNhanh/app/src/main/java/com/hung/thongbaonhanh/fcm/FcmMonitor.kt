@@ -126,6 +126,15 @@ object FcmMonitor {
         }
 
         var read = readState()
+        // Mot lan doc loi (dump bi cat / may dang ban) thi doc lai, khong vo tinh bao "Chua ro"
+        if (read.state == UNKNOWN && read.line == "khong nhan dang duoc dinh dang") {
+            kotlinx.coroutines.delay(1500)
+            read = readState()
+            if (read.state == UNKNOWN && Prefs.fcmState != UNKNOWN) {
+                LogBook.log("fcm_read_fail", "reason" to reason, "keep" to Prefs.fcmState)
+                return
+            }
+        }
         val alive = persistentAlive()
         if (alive == false) LogBook.log("gms_persistent_dead", "reason" to reason, *LogBook.context())
 

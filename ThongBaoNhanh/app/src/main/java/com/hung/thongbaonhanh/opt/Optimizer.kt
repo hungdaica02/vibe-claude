@@ -9,7 +9,10 @@ import com.hung.thongbaonhanh.core.Pkg
 import com.hung.thongbaonhanh.core.Prefs
 import com.hung.thongbaonhanh.core.StepResult
 import com.hung.thongbaonhanh.shell.Shell
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
@@ -22,7 +25,7 @@ object Optimizer {
     private lateinit var app: Context
     private val lock = Mutex()
 
-    fun init(ctx: Context) { app = ctx.applicationContext }
+    fun init(ctx: Context) { app = ctx.applicationContext; VivoAuto.init(app) }
 
     // Ten buoc (dung lam khoa cho gia tri cu)
     const val S_DOZE = "doze"
@@ -80,6 +83,14 @@ object Optimizer {
         return m.groupValues[1]
     }
 
+    /** Che do thuc te: che do rieng cua app, neu khong co thi lay "Default mode" cua he thong. */
+    private suspend fun appopEffective(pkg: String, op: String): String? {
+        val r = sh("cmd appops get $pkg $op") ?: return null
+        if (!r.ok) return null
+        Regex("$op: (\\w+)").find(r.out)?.let { return it.groupValues[1] }
+        return Regex("Default mode: (\\w+)").find(r.out)?.groupValues?.get(1) ?: "default"
+    }
+
     private suspend fun bucket(pkg: String): Int? = sh("am get-standby-bucket $pkg")?.takeIf { it.ok }?.out?.trim()?.toIntOrNull()
 
     private suspend fun dataSaverList(): Set<Int>? {
@@ -109,6 +120,7 @@ object Optimizer {
     private suspend fun applyAll(
         pkg: String, originals: Map<String, String>, reapplyBucket: Boolean = true,
         ui: Boolean = false, prevSteps: List<StepResult> = emptyList(), vivoSteps: Set<String> = setOf(S_AUTOSTART, S_BGPOWER),
+        retryBlocked: Boolean = false,
     ): ApplyOutcome? {
         Pkg.require(pkg)
         val c = pkgCtx(pkg) ?: return ApplyOutcome(listOf(StepResult("pkg", StepResult.FAILED, "khong tim thay goi")), originals)
@@ -133,8 +145,13 @@ object Optimizer {
             if (cur == null) { steps += StepResult(step, StepResult.FAILED, "khong doc duoc"); continue }
             orig.putIfAbsent(step, cur)
             if (cur != "allow") sh("cmd appops set $pkg $op allow")
-            val after = appop(pkg, op)
-            steps += if (after == "allow") StepResult(step, StepResult.OK) else StepResult(step, StepResult.BLOCKED, "doc lai: $after")
+            val after = appopEffective(pkg, op)
+            // Chi "ignore"/"deny" moi la bi han che; "default" (vivo giu nguyen voi mot so app) la khong han che
+            steps += when (after) {
+                "allow" -> StepResult(step, StepResult.OK)
+                "default" -> StepResult(step, StepResult.OK, "mac dinh he thong (khong han che)")
+                else -> StepResult(step, StepResult.BLOCKED, "doc lai: $after")
+            }
         }
 
         // 4. Quyen thong bao
@@ -176,7 +193,12 @@ object Optimizer {
             orig.putIfAbsent(S_AUTOREVOKE, cur)
             if (cur != "ignore") sh("cmd appops set $pkg $op ignore")
             val after = appop(pkg, op)
-            steps += if (after == "ignore") StepResult(S_AUTOREVOKE, StepResult.OK) else StepResult(S_AUTOREVOKE, StepResult.BLOCKED, "doc lai: $after")
+            steps += when (after) {
+                "ignore" -> StepResult(S_AUTOREVOKE, StepResult.OK)
+                // He thong khong nhan lenh cho app nay (lenh tra ve thanh cong nhung khong luu); khong anh huong thong bao
+                "default" -> StepResult(S_AUTOREVOKE, StepResult.SKIPPED, "he thong khong ap dung cho app nay")
+                else -> StepResult(S_AUTOREVOKE, StepResult.BLOCKED, "doc lai: $after")
+            }
         }
 
         // 8. Ngu dong
@@ -199,6 +221,8 @@ object Optimizer {
                 continue
             }
             if (prev?.result == StepResult.OK) { steps += prev; continue }
+            // Da thu ma khong duoc: chi thu lai khi nguoi dung bat app / bam dong chu cam (tranh cua so nhay moi lan mo app)
+            if (prev?.result == StepResult.BLOCKED && !retryBlocked) { steps += prev; continue }
             val r = if (step == S_AUTOSTART) VivoAuto.setAutostart(pkg, label, true)
             else VivoAuto.setBgPower(pkg, label, VivoAuto.POWER_ALLOW)
             r.before?.let { orig.putIfAbsent(step, it) }
@@ -285,7 +309,37 @@ object Optimizer {
     }
 
     /** Xu ly mot goi theo trang thai mong muon (enabled). Neu khong co shell: xep hang cho. */
-    suspend fun process(pkg: String, reason: String = "user") = lock.withLock {
+    // Chay tren luong nen (Dispatchers.IO), khong tren luong giao dien: OriginOS hoan cac tac vu
+    // tren luong giao dien cua app dang o duoi nen, lam phan tu dong hoa dung lai cho toi khi
+    // nguoi dung quay lai app (da thay tren may that, ban .27).
+    suspend fun process(pkg: String, reason: String = "user") = withContext(Dispatchers.IO) {
+        try {
+            processImpl(pkg, reason)
+        } finally {
+            withContext(NonCancellable) { backToApp() }
+        }
+        if (reason == "user" || reason == "user_reapply") notifyDone(pkg)
+    }
+
+    /** Bao ngan cho nguoi dung khi bat/tat xong (app da tu quay ve trang chinh). */
+    private fun notifyDone(pkg: String) {
+        val s = Prefs.app(pkg)
+        val label = runCatching { app.packageManager.getApplicationInfo(pkg, 0).loadLabel(app.packageManager).toString() }.getOrDefault(pkg)
+        val vivoFail = s.steps.any { (it.step == S_AUTOSTART || it.step == S_BGPOWER) && it.result == StepResult.BLOCKED }
+        val msg = when {
+            !s.enabled && s.status == AppState.OFF -> "Đã tắt: $label"
+            s.status == AppState.PENDING -> "$label: đang chờ quyền hệ thống"
+            s.status == AppState.ERROR -> "$label: có bước chưa làm được"
+            vivoFail -> "Đã bật $label (chưa bật được tự khởi chạy/pin nền)"
+            s.enabled -> "Đã bật xong: $label"
+            else -> return
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private suspend fun processImpl(pkg: String, reason: String) = lock.withLock {
         val s = Prefs.app(pkg)
         if (!Shell.available()) Shell.ensure("apply:$pkg")
         val ui = uiAllowed(reason)
@@ -303,8 +357,7 @@ object Optimizer {
                 }
             }
             val vivo = if (s.fast) setOf(S_AUTOSTART, S_BGPOWER) else setOf(S_AUTOSTART)
-            val r = applyAll(pkg, orig0, ui = ui, prevSteps = prev0, vivoSteps = vivo)
-            backToApp()
+            val r = applyAll(pkg, orig0, ui = ui, prevSteps = prev0, vivoSteps = vivo, retryBlocked = reason in setOf("user", "user_reapply"))
             if (r == null) {
                 Prefs.saveApp(s.copy(status = AppState.PENDING, updatedAt = System.currentTimeMillis()))
                 LogBook.log("queued", "pkg" to pkg, "op" to "apply", "net" to LogBook.netType(app))
@@ -322,7 +375,6 @@ object Optimizer {
                 return@withLock
             }
             val r = if (ui) restoreAll(pkg, s.originals) else restoreAll(pkg, s.originals - setOf(S_AUTOSTART, S_BGPOWER))
-            backToApp()
             if (r == null) {
                 Prefs.saveApp(s.copy(status = AppState.PENDING, updatedAt = System.currentTimeMillis()))
                 LogBook.log("queued", "pkg" to pkg, "op" to "restore", "net" to LogBook.netType(app))
@@ -363,7 +415,9 @@ object Optimizer {
 
     /** Xu ly hang doi (khi co Wi-Fi / shell tro lai). */
     suspend fun flushPending(reason: String) {
-        val pend = Prefs.apps.value.values.filter { it.status == AppState.PENDING || it.status == AppState.APPLYING }
+        // APPLYING: chi lay lai khi da treo lau (vd. app bi tat giua chung), tranh lam 2 lan khi dang lam do
+        val stale = System.currentTimeMillis() - 5 * 60_000L
+        val pend = Prefs.apps.value.values.filter { it.status == AppState.PENDING || (it.status == AppState.APPLYING && it.updatedAt < stale) }
         if (pend.isEmpty()) return
         if (!Shell.available() && !Shell.ensure("flush:$reason")) return
         pend.forEach { process(it.pkg, "queue:$reason") }
@@ -398,7 +452,9 @@ object Optimizer {
     // ---------------- Bo Google + chinh app nay ----------------
 
     /** Ap dung cho Play services, Google Services Framework, Play Store va chinh app nay. */
-    suspend fun applyCore(reason: String) = lock.withLock {
+    suspend fun applyCore(reason: String) = withContext(Dispatchers.IO) { applyCoreImpl(reason) }
+
+    private suspend fun applyCoreImpl(reason: String) = lock.withLock {
         if (!Shell.available()) return@withLock
         val origAll = Prefs.coreOriginals?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
         val stepsAll = JSONObject()

@@ -1,6 +1,6 @@
 # ThongBaoNhanh — Tiến độ và hướng dẫn
 
-Cập nhật: 2026-12-27 · Phiên bản: **2026.12.27.18** (versionCode 18)
+Cập nhật: 2026-12-27 · Phiên bản: **2026.12.27.28** (versionCode 28)
 
 Đặc tả đầy đủ: [PROMPT.md](PROMPT.md).
 
@@ -110,6 +110,17 @@ powershell -ExecutionPolicy Bypass -File tools\phone.ps1 all       # install r�
   Khi APK biến mất, shell nền kiểm tra `pm path`: còn gói (cập nhật) thì chỉ thoát; hết gói (gỡ) thì chạy kịch bản,
   xoá `/data/local/tmp/tbn_*` rồi thoát. Đã thử: cập nhật giữ nguyên cài đặt; gỡ mô phỏng (gói giả) chạy kịch bản.
   Không trả lại được tự khởi chạy / pin nền của vivo (cần màn hình). Nút "Gỡ bỏ" trong Chẩn đoán đã bỏ.
+
+## 5c. Vấn đề còn mở (dừng ở bản .28, 2026-12-27)
+- **Tự động hoá màn hình vivo (tự khởi chạy, pin nền) chậm và chưa ổn định:** `uiautomator dump` mất 2–40 giây
+  (chờ màn hình đứng yên). Đã bỏ Toast lặp lại (.27) vì làm dump treo. Vivo chặn quyền cửa sổ nổi qua shell.
+- **Bản .28 chuyển xử lý sang luồng nền** (`Dispatchers.IO`): trước đó chạy trên luồng giao diện, OriginOS hoãn
+  khi app ở dưới nền nên đứng yên tới khi người dùng bấm Back. Đã thấy chạy không cần Back, chưa kiểm chứng đủ.
+- Người dùng chạm màn hình lúc đang tự động hoá làm đọc nhầm trang; trang pin nền giờ bắt buộc đúng tên app mới chọn.
+- appops RUN_IN_BACKGROUND/RUN_ANY_IN_BACKGROUND: vivo giữ "default" với một số app (1.1.1.1) — coi là không hạn chế.
+  AUTO_REVOKE không nhận với một số app — đánh dấu "bỏ qua".
+- Chưa thử trọn: xoá app để kiểm tra kịch bản khôi phục (đã mô phỏng được; có một lần thật ở bản .16 chạy đúng).
+- Hàng đợi xử lý một app một lúc; tắt nhiều app liền nhau phải chờ (mỗi app cần mở màn hình vivo để trả tự khởi chạy).
 
 ## 6. Những gì không làm được khi không root (đã ghi rõ trong app)
 - Không biến GMS thành ứng dụng đặc quyền (priv-app): các quyền đặc quyền GMS bị thiếu chỉ hiển thị, không cấp được.

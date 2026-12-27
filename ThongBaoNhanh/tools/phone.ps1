@@ -36,9 +36,10 @@ function Connect-Phone {
 
 # Cap quyen thong bao va khoi dong shell nen cho app (song toi khi khoi dong lai may)
 function Start-AppShell([string]$dev) {
+    $ErrorActionPreference = 'Continue'   # canh bao cua am start (stderr) khong phai loi
     & $Adb -s $dev shell pm grant $Pkg android.permission.POST_NOTIFICATIONS 2>$null
     $start = "/sdcard/Android/data/$Pkg/files/tbn_start.sh"
-    & $Adb -s $dev shell am start -n "$Pkg/.ui.MainActivity" | Out-Null
+    & $Adb -s $dev shell am start -n "$Pkg/.ui.MainActivity" 2>&1 | Out-Null
     for ($i = 0; $i -lt 20; $i++) {
         if ((& $Adb -s $dev shell "[ -f $start ] && echo y") -eq 'y') { break }
         Start-Sleep -Milliseconds 500
@@ -48,7 +49,7 @@ function Start-AppShell([string]$dev) {
     $ps = & $Adb -s $dev shell "ps -A -o NAME | grep tbn_shell"
     if (-not $ps) { throw 'Khong khoi dong duoc shell nen.' }
     # Mo lai app de no thay shell va ap dung ngay
-    & $Adb -s $dev shell am start -n "$Pkg/.ui.MainActivity" | Out-Null
+    & $Adb -s $dev shell am start -n "$Pkg/.ui.MainActivity" 2>&1 | Out-Null
     Write-Host 'Da cap quyen shell. Co the thao cap.'
 }
 
