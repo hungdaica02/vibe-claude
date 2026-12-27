@@ -145,6 +145,8 @@ private fun StatusCard(vm: MainViewModel) {
                 Spacer(Modifier.weight(1f))
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             }
+            if (!shell.server && !Prefs.paired) Text("Chưa có quyền hệ thống: cắm cáp vào máy tính, hoặc ghép nối không dây trong Thiết lập (bánh răng).",
+                style = MaterialTheme.typography.bodySmall, color = Amber)
             if (fcm.lastCheck > 0) key(tick) { Text("Kiểm tra lần cuối: ${ago(fcm.lastCheck)}", style = MaterialTheme.typography.bodySmall) }
             val states by vm.apps.collectAsState()
             val anyFast = states.values.any { it.enabled && it.fast }
@@ -175,7 +177,7 @@ private fun AppRow(e: AppEntry, s: AppState?, onToggle: (Boolean) -> Unit, onCli
                     if (s.fast) Chip("Nhanh tối đa", MaterialTheme.colorScheme.tertiary)
                     when (s.status) {
                         AppState.OK -> Chip("Đã tối ưu", Green)
-                        AppState.PENDING -> Chip("Đang chờ Wi-Fi", Amber)
+                        AppState.PENDING -> Chip("Đang chờ quyền", Amber)
                         AppState.APPLYING -> Chip("Đang áp dụng…", Gray)
                         AppState.ERROR -> Chip("Lỗi", Red)
                     }

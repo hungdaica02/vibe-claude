@@ -266,7 +266,7 @@ object Optimizer {
     /** Co dung man hinh cai dat vivo trong luot vua roi (de dua app ve truoc). */
     @Volatile private var uiUsed = false
 
-    private val UI_REASONS = setOf("user", "user_reapply", "setup_done", "pairing", "user_reconnect", "app_open")
+    private val UI_REASONS = setOf("user", "user_reapply", "setup_done", "pairing", "app_open")
 
     private suspend fun uiAllowed(reason: String) = reason.removePrefix("queue:").removePrefix("verify:") in UI_REASONS && VivoAuto.screenUsable()
 

@@ -1,12 +1,12 @@
 package com.hung.thongbaonhanh.shell
 
 import android.content.Context
+import com.hung.thongbaonhanh.core.LogBook
+import com.hung.thongbaonhanh.core.Prefs
 import android.content.pm.PackageManager
 import android.provider.Settings
 import com.hung.thongbaonhanh.adb.Adb
 import com.hung.thongbaonhanh.adb.AdbConnectResult
-import com.hung.thongbaonhanh.core.LogBook
-import com.hung.thongbaonhanh.core.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,15 +24,13 @@ data class ShellOut(val code: Int, val out: String, val via: String) {
 
 data class ShellStatus(
     val server: Boolean = false,
-    val adb: Boolean = false,
-    val paired: Boolean = false,
     val message: String = "",
 )
 
 /**
  * Lop goi lenh shell cho ca app.
- * Uu tien tien trinh shell nen (song ca khi dung 4G); neu chua co thi dung ket noi ADB truc tiep;
- * khong co gi thi tra null (nguoi goi se xep hang cho Wi-Fi).
+ * Uu tien tien trinh shell nen (uid 2000, song toi khi khoi dong lai may, ke ca khi dung 4G); neu chua co
+ * thi dung ket noi ADB truc tiep (khi da ghep noi khong day); khong co gi thi tra null (xep hang cho).
  */
 object Shell {
     private lateinit var app: Context
@@ -43,7 +41,7 @@ object Shell {
 
     fun init(ctx: Context) {
         app = ctx.applicationContext
-        _status.value = ShellStatus(paired = Prefs.paired)
+        writeStartFiles()
     }
 
     private const val DEFAULT_PORT = 47291
@@ -98,23 +96,28 @@ object Shell {
 
     fun available(): Boolean = serverAlive() || Adb.isConnected(app)
 
+    @Volatile private var lastAdbTry = 0L
+    private val URGENT = setOf("boot", "net_change", "user", "app_open", "pairing", "setup_done", "app_updated")
+
     /**
-     * Dam bao co kenh shell: neu tien trinh nen chet thi ket noi ADB (can Wi-Fi + da ghep noi)
-     * va khoi dong lai. Tra ve true neu co shell.
+     * Dam bao co shell nen. Hai cach lay:
+     *  - Cam cap: may tinh chay files/tbn_start.sh (tools/phone.ps1). App chi can ghi san kich ban.
+     *  - Ghep noi khong day (neu da ghep noi trong app): tu ket noi ADB toi chinh may va chay kich ban do.
      */
     suspend fun ensure(reason: String): Boolean = ensureLock.withLock {
         withContext(Dispatchers.IO) {
-            if (pingServer()) {
-                update(server = true)
-                return@withContext true
-            }
+            if (pingServer()) { update(server = true); return@withContext true }
+            writeStartFiles()
             if (!Prefs.paired) {
-                update(server = false, adb = false, msg = "Chưa ghép nối")
+                update(server = false, msg = "Chưa có quyền hệ thống")
                 return@withContext false
             }
+            val now = System.currentTimeMillis()
+            if (reason !in URGENT && now - lastAdbTry < 120_000) return@withContext Adb.isConnected(app)
+            lastAdbTry = now
             enableWirelessDebugging()
             if (!LogBook.isWifi(app)) {
-                update(server = false, adb = Adb.isConnected(app), msg = "Chờ Wi-Fi để kết nối ADB")
+                update(server = false, msg = "Chờ Wi-Fi")
                 return@withContext Adb.isConnected(app)
             }
             when (val r = Adb.connect(app)) {
@@ -122,19 +125,19 @@ object Shell {
                 is AdbConnectResult.NeedPairing -> {
                     Prefs.paired = false
                     LogBook.log("adb_need_pairing", "reason" to reason)
-                    update(server = false, adb = false, msg = "Cần ghép nối lại (bước 4)")
+                    update(server = false, msg = "Cần ghép nối lại")
                     return@withContext false
                 }
                 is AdbConnectResult.Fail -> {
                     LogBook.log("adb_connect_fail", "reason" to reason, "err" to r.reason, *LogBook.context())
-                    update(server = false, adb = false, msg = "Không kết nối được ADB: ${r.reason}. Kiểm tra Gỡ lỗi không dây đã bật.")
+                    update(server = false, msg = "Không kết nối được gỡ lỗi không dây")
                     return@withContext false
                 }
             }
             LogBook.log("adb_connected", "reason" to reason)
             selfGrant()
-            val started = startServer()
-            update(server = started, adb = true, msg = if (started) "" else "Không khởi động được shell nền, đang dùng ADB trực tiếp")
+            val started = startServerViaAdb()
+            update(server = started, msg = if (started) "" else "Không khởi động được shell nền")
             true
         }
     }
@@ -142,46 +145,21 @@ object Shell {
     /** Tu cap quyen cho chinh app (chi lam qua ADB). */
     private fun selfGrant() {
         val me = app.packageName
-        for (perm in listOf("android.permission.WRITE_SECURE_SETTINGS", "android.permission.DUMP", "android.permission.ACCESS_LOCAL_NETWORK")) {
+        for (perm in listOf("android.permission.WRITE_SECURE_SETTINGS", "android.permission.ACCESS_LOCAL_NETWORK")) {
             if (app.checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) continue
             val r = runCatching { Adb.exec(app, "pm grant $me $perm") }.getOrNull()
             LogBook.log("cmd", "c" to "pm grant self ${perm.substringAfterLast('.')}", "res" to if (r?.code == 0) "ok" else "bi_chan", "out" to r?.out?.take(200))
         }
     }
 
-    private fun startServer(): Boolean {
-        // Tat ban cu (neu co, vd. sau cap nhat app)
-        if (request(JSONObject().put("op", "exit"), 2_000) != null) Thread.sleep(800)
-        val token = ByteArray(32).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
-        val apk = app.applicationInfo.sourceDir
-        val port = Prefs.serverPort.takeIf { it > 0 } ?: DEFAULT_PORT
-        for (attempt in 0 until 3) {
-            val p = if (attempt == 0) port else 40000 + SecureRandom().nextInt(20000)
-            // Token qua file trong Android/data cua app (app khac khong doc duoc, shell doc duoc);
-            // khong dat token tren dong lenh vi adbd ghi cau lenh vao logcat.
-            val tokFile = java.io.File(app.getExternalFilesDir(null), "tbn_token")
-            tokFile.writeText(token)
-            val tokPath = "/sdcard/Android/data/${app.packageName}/files/tbn_token"
-            val cmd = "trap '' HUP; T=\$(cat $tokPath); rm -f $tokPath; TBN_TOKEN=\$T CLASSPATH=$apk nohup setsid app_process /system/bin --nice-name=tbn_shell " +
-                "${ShellServer::class.java.name} $p ${app.packageName} </dev/null >/data/local/tmp/tbn_srv.log 2>&1 &"
-            val r = runCatching { Adb.exec(app, cmd, 8_000, pty = true, holdMs = 3_000) }
-            Prefs.serverToken = token
-            Prefs.serverPort = p
-            var started = false
-            repeat(20) {
-                if (started) return@repeat
-                Thread.sleep(250)
-                if (pingServer()) started = true
-            }
-            tokFile.delete()
-            if (started) {
-                LogBook.log("server_started", "port" to p)
-                return true
-            }
-            val srvLog = runCatching { Adb.exec(app, "cat /data/local/tmp/tbn_srv.log 2>/dev/null | tail -c 600", 5_000).out }.getOrNull()
-            LogBook.log("server_start_fail", "port" to p, "err" to (r.exceptionOrNull()?.message ?: r.getOrNull()?.out?.take(200)),
-                "code" to r.getOrNull()?.code, "srv_log" to srvLog?.take(600))
+    /** Chay files/tbn_start.sh qua ket noi ADB (dich vu shell: co pty; giu luong 3 giay cho tien trinh tach ra). */
+    private fun startServerViaAdb(): Boolean {
+        val r = runCatching { Adb.exec(app, "sh /sdcard/Android/data/${app.packageName}/files/tbn_start.sh", 10_000, pty = true, holdMs = 3_000) }
+        repeat(20) {
+            if (pingServer()) { LogBook.log("server_started", "via" to "adb", "port" to Prefs.serverPort); return true }
+            Thread.sleep(250)
         }
+        LogBook.log("server_start_fail", "via" to "adb", "out" to (r.getOrNull()?.out?.take(400) ?: r.exceptionOrNull()?.message))
         return false
     }
 
@@ -197,25 +175,52 @@ object Shell {
             }
             if (Settings.Global.getInt(cr, "adb_wifi_enabled", 0) != 1) {
                 Settings.Global.putInt(cr, "adb_wifi_enabled", 1)
-                LogBook.log("adb_wifi_enabled_by_app", "dev" to Settings.Global.getInt(cr, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0))
+                LogBook.log("adb_wifi_enabled_by_app")
             }
             true
         }.getOrDefault(false)
     }
 
-    private fun update(server: Boolean, adb: Boolean = Adb.isConnected(app), msg: String = "") {
+    fun markPaired() {
+        Prefs.paired = true
+    }
+
+    /**
+     * Ghi token va kich ban khoi dong vao Android/data/<pkg>/files (chi app nay va shell doc duoc).
+     * Token khong dat tren dong lenh vi adbd ghi cau lenh vao logcat.
+     */
+    fun writeStartFiles() {
+        runCatching {
+            val token = Prefs.serverToken?.takeIf { it.length >= 32 }
+                ?: ByteArray(32).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }.also { Prefs.serverToken = it }
+            val port = Prefs.serverPort.takeIf { it > 0 } ?: DEFAULT_PORT.also { Prefs.serverPort = it }
+            val dir = app.getExternalFilesDir(null) ?: return
+            val pkg = app.packageName
+            val base = "/sdcard/Android/data/$pkg/files"
+            java.io.File(dir, "tbn_token").writeText(token)
+            java.io.File(dir, "tbn_start.sh").writeText(
+                "# ThongBaoNhanh: khoi dong shell nen (qua cap USB tu may tinh, hoac qua ghep noi khong day)\n" +
+                    "APK=\$(pm path $pkg | head -n 1 | sed 's/^package://')\n" +
+                    "[ -z \"\$APK\" ] && { echo 'tbn: chua cai app'; exit 1; }\n" +
+                    "trap '' HUP\n" +
+                    "T=\$(cat $base/tbn_token)\n" +
+                    "TBN_TOKEN=\$T CLASSPATH=\$APK nohup setsid app_process /system/bin --nice-name=tbn_shell " +
+                    "${ShellServer::class.java.name} $port $pkg </dev/null >/data/local/tmp/tbn_srv.log 2>&1 &\n" +
+                    "sleep 2\n" +
+                    "cat /data/local/tmp/tbn_srv.log\n",
+            )
+        }.onFailure { LogBook.log("start_files_fail", "err" to it.message) }
+    }
+
+    private fun update(server: Boolean, msg: String = "") {
         val before = _status.value
-        _status.value = ShellStatus(server, adb, Prefs.paired, msg)
+        _status.value = ShellStatus(server, msg)
         if (before.server && !server) LogBook.log("server_lost", *LogBook.context())
     }
 
     /** Lam moi trang thai hien thi (khong ket noi lai). */
     suspend fun refreshStatus() = withContext(Dispatchers.IO) {
-        update(pingServer(), Adb.isConnected(app), _status.value.message.takeIf { !pingServer() } ?: "")
-    }
-
-    fun markPaired() {
-        Prefs.paired = true
-        _status.value = _status.value.copy(paired = true)
+        val ok = pingServer()
+        update(ok, if (ok) "" else _status.value.message.ifBlank { "Chưa có quyền hệ thống" })
     }
 }

@@ -39,9 +39,10 @@ data class SetupState(
     val devOptions: Boolean = false,
     val wirelessDebug: Boolean = false,
     val paired: Boolean = false,
+    val shellOk: Boolean = false,
     val selfAutostart: Boolean = false,
 ) {
-    val requiredDone get() = gms && notif && paired
+    val requiredDone get() = gms && notif && (paired || shellOk)
 }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -93,14 +94,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshSetup() {
         viewModelScope.launch(Dispatchers.IO) {
-            val cr = ctx.contentResolver
             val gmsOk = runCatching { ctx.packageManager.getApplicationInfo(Pkg.GMS, 0).enabled }.getOrDefault(false)
             val notif = ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            val cr = ctx.contentResolver
             val dev = Settings.Global.getInt(cr, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
             val wd = Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1
-            val selfAuto = Prefs.selfAutostartConfirmed
-            _setup.value = SetupState(gmsOk, notif, dev, wd, Prefs.paired, selfAuto)
             Shell.refreshStatus()
+            _setup.value = SetupState(gmsOk, notif, dev, wd, Prefs.paired, Shell.status.value.server, Prefs.selfAutostartConfirmed)
         }
     }
 
@@ -135,7 +135,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _busy.value = true
             try {
-                if (Prefs.paired) Shell.ensure("user")
+                Shell.ensure("user")
                 Optimizer.flushPending("user")
                 FcmMonitor.check("user")
             } finally {

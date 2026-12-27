@@ -47,7 +47,6 @@ class KeeperService : Service() {
     private val runLock = Mutex()
     private var netDebounce: Job? = null
     private var lastWifi: Boolean? = null
-    private var lastEnsure = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -118,12 +117,7 @@ class KeeperService : Service() {
         try {
             // 1. Shell: neu mat va co Wi-Fi thi ket noi lai (sau reboot, sau khi bi diet)
             val hadShell = Shell.pingServer()
-            val now = System.currentTimeMillis()
-            val urgent = reason in setOf("boot", "net_change", "user", "app_open", "pairing", "setup_done", "app_updated")
-            if (!hadShell && Prefs.paired && (urgent || now - lastEnsure > 120_000)) {
-                lastEnsure = now
-                Shell.ensure(reason)
-            } else Shell.refreshStatus()
+            if (!hadShell) Shell.ensure(reason) else Shell.refreshStatus()
             val haveShell = Shell.available()
             // Kich ban khoi phuc khi go app: gui lai cho tien trinh nen (bat buoc neu vua khoi dong lai)
             if (haveShell && Shell.pingServer()) Optimizer.syncRestore(force = !hadShell)
@@ -131,6 +125,8 @@ class KeeperService : Service() {
             // 2. Hang doi va kiem tra lai cau hinh
             if (haveShell) {
                 Optimizer.flushPending(reason)
+                // Bo Google + chinh app: ap dung lan dau ngay khi co shell (vd. may tinh vua cap qua cap)
+                if (Prefs.coreSteps == null) Optimizer.applyCore(reason)
                 val fpChanged = Prefs.lastFingerprint != Build.FINGERPRINT
                 if (fpChanged) {
                     LogBook.log("system_updated", "from" to Prefs.lastFingerprint, "to" to Build.FINGERPRINT)
@@ -173,7 +169,7 @@ class KeeperService : Service() {
             FcmMonitor.DISCONNECTED -> "FCM: mất kết nối"
             else -> "FCM: chưa rõ"
         }
-        val s = if (Shell.status.value.server) "Shell: OK" else if (Shell.status.value.adb) "Shell: ADB" else "Shell: chờ Wi-Fi"
+        val s = if (Shell.status.value.server) "Shell: OK" else "Shell: chờ quyền"
         return "$f · $s"
     }
 

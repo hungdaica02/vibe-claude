@@ -54,6 +54,10 @@ fun SetupScreen(vm: MainViewModel, s: SetupState, onDone: () -> Unit, onBack: ((
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         vm.refreshSetup()
     }
+    val localNetLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        PairingService.start(ctx)
+        openWirelessDebugging(ctx)
+    }
     val permsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         if (res[Manifest.permission.POST_NOTIFICATIONS] == false)
             openSafe(ctx, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
@@ -89,36 +93,34 @@ fun SetupScreen(vm: MainViewModel, s: SetupState, onDone: () -> Unit, onBack: ((
                 }) { Text("Mở cài đặt") }
             }
 
-            Step(2, "Cho phép thông báo và mạng cục bộ", s.notif,
-                "Cần để app chạy nền ổn định và tìm được dịch vụ gỡ lỗi trên chính máy.") {
-                Button(onClick = {
-                    val perms = mutableListOf(Manifest.permission.POST_NOTIFICATIONS)
-                    if (android.os.Build.VERSION.SDK_INT >= 37) perms += "android.permission.ACCESS_LOCAL_NETWORK"
-                    permsLauncher.launch(perms.toTypedArray())
-                }) { Text("Cho phép") }
+            Step(2, "Cho phép thông báo", s.notif,
+                "Cần để app chạy nền ổn định (thông báo thường trực).") {
+                Button(onClick = { permsLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) }) { Text("Cho phép") }
             }
 
-            // Ket noi khong day chi hien khi app chua co quyen (chua ghep noi); da ghep noi thi an han.
-            if (!s.paired) {
-                Step(3, "Cấp quyền cho app (một lần)", false,
-                    "App cần ghép nối gỡ lỗi không dây với chính máy để tự chỉnh cài đặt.\n" +
-                        "1. Bật 'Gỡ lỗi không dây' (cần Wi-Fi), tích 'Luôn cho phép trên mạng này'.\n" +
-                        "2. Bấm 'Bắt đầu ghép nối', rồi chạm vào CHỮ 'Gỡ lỗi không dây' > 'Ghép nối thiết bị bằng mã ghép nối'.\n" +
-                        "3. Kéo thanh thông báo xuống, mở rộng thông báo của app, bấm 'Nhập mã' và gõ mã 6 số.") {
+            // Chi hien khi chua co quyen he thong: da cap qua cap USB (may tinh) hoac da ghep noi thi an han.
+            if (!s.paired && !shell.server) {
+                Step(3, "Cấp quyền hệ thống (một lần)", false,
+                    "Cách 1: cắm cáp vào máy tính có công cụ của app (không cần làm gì trên điện thoại).\n" +
+                        "Cách 2: tự ghép nối gỡ lỗi không dây với chính máy (không cần máy tính):\n" +
+                        "  1. Bật 'Gỡ lỗi không dây' (cần Wi-Fi), tích 'Luôn cho phép trên mạng này'.\n" +
+                        "  2. Bấm 'Bắt đầu ghép nối', rồi chạm vào CHỮ 'Gỡ lỗi không dây' > 'Ghép nối thiết bị bằng mã ghép nối'.\n" +
+                        "  3. Kéo thanh thông báo xuống, bấm 'Nhập mã' trên thông báo của app và gõ mã 6 số.") {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (!s.devOptions || !s.wirelessDebug) OutlinedButton(onClick = {
                                 if (!s.devOptions) openSafe(ctx, Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) else openWirelessDebugging(ctx)
                             }) { Text("Mở gỡ lỗi không dây") }
                             Button(enabled = s.notif, onClick = {
-                                PairingService.start(ctx)
-                                openWirelessDebugging(ctx)
+                                // Quyen mang cuc bo (Android 17+) chi can de tim cong go loi khong day
+                                if (android.os.Build.VERSION.SDK_INT >= 37) localNetLauncher.launch("android.permission.ACCESS_LOCAL_NETWORK")
+                                else { PairingService.start(ctx); openWirelessDebugging(ctx) }
                             }) { Text("Bắt đầu ghép nối") }
                         }
                         if (pairState.isNotBlank()) Text("Trạng thái: ${pairStateVi(pairState)}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
-            } else if (!(shell.server || shell.adb) && shell.message.isNotBlank()) {
+            } else if (!shell.server && shell.message.isNotBlank()) {
                 Text(shell.message, style = MaterialTheme.typography.bodySmall, color = Amber)
             }
 

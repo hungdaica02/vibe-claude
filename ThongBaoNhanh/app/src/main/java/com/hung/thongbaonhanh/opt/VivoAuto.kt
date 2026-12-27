@@ -4,6 +4,7 @@ import com.hung.thongbaonhanh.core.LogBook
 import com.hung.thongbaonhanh.core.Pkg
 import com.hung.thongbaonhanh.shell.Shell
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -33,9 +34,16 @@ object VivoAuto {
     private val nodeRe = Regex("<node [^>]*?>")
     private fun attr(s: String, name: String) = Regex("$name=\"([^\"]*)\"").find(s)?.groupValues?.get(1) ?: ""
 
+    @Volatile private var lastStep = ""
+    private fun step(s: String) { lastStep = s; android.util.Log.i("TBN", "vivo: $s") }
+
     private suspend fun dump(): List<Node>? {
-        val r = Shell.run("uiautomator dump $DUMP >/dev/null 2>&1; cat $DUMP; rm -f $DUMP", 15_000) ?: return null
-        if (!r.out.contains("<hierarchy")) return null
+        step("dump")
+        val t0 = System.currentTimeMillis()
+        val r0 = Shell.run("uiautomator dump $DUMP >/dev/null 2>&1; cat $DUMP; rm -f $DUMP", 15_000)
+        step("dump xong ${System.currentTimeMillis() - t0}ms code=${r0?.code} len=${r0?.out?.length}")
+        val r = r0 ?: return null
+        if (!r.out.contains("<hierarchy")) { LogBook.log("vivo_dump_fail", "code" to r.code, "out" to r.out.take(200)); return null }
         return nodeRe.findAll(r.out).mapNotNull { m ->
             val s = m.value
             val b = Regex("\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]").find(attr(s, "bounds")) ?: return@mapNotNull null
@@ -50,7 +58,9 @@ object VivoAuto {
 
     private suspend fun open(act: String): Boolean {
         // Mo task moi de danh sach bat dau tu dau
+        step("open $act")
         val r = Shell.run("am start -W -f 0x10008000 -n $act", 10_000)
+        step("open xong code=${r?.code}")
         delay(1200)
         return r != null && r.ok && !r.out.contains("Error")
     }
@@ -68,6 +78,7 @@ object VivoAuto {
             prevSig = sig
             val root = nodes.firstOrNull() ?: return null
             val x = (root.x1 + root.x2) / 2
+            step("swipe $it")
             Shell.run("input swipe $x ${(root.y2 * 0.80).toInt()} $x ${(root.y2 * 0.35).toInt()} 250")
             delay(700)
         }
@@ -79,7 +90,9 @@ object VivoAuto {
     /** Dat tu khoi dong cua app co ten label thanh on/off. before = "on"/"off". */
     suspend fun setAutostart(pkg: String, label: String, on: Boolean): Result = lock.withLock {
         Pkg.require(pkg)
-        val r = try { autostartImpl(label, on) } finally { back(2) }
+        val r = try {
+            withTimeoutOrNull(90_000) { autostartImpl(label, on) } ?: Result(false, null, "qua thoi gian: ${lastStep}")
+        } finally { back(2) }
         LogBook.log("vivo_autostart_ui", "pkg" to pkg, "on" to on, "ok" to r.ok, "before" to r.before, "d" to r.detail)
         r
     }
@@ -107,7 +120,9 @@ object VivoAuto {
     /** Dat che do pin nen. option: mot trong POWER_OPTIONS. before = ten che do cu. */
     suspend fun setBgPower(pkg: String, label: String, option: String): Result = lock.withLock {
         Pkg.require(pkg)
-        val r = try { bgPowerImpl(label, option) } finally { back(2) }
+        val r = try {
+            withTimeoutOrNull(90_000) { bgPowerImpl(label, option) } ?: Result(false, null, "qua thoi gian: ${lastStep}")
+        } finally { back(2) }
         LogBook.log("vivo_bgpower_ui", "pkg" to pkg, "opt" to option, "ok" to r.ok, "before" to r.before, "d" to r.detail)
         r
     }

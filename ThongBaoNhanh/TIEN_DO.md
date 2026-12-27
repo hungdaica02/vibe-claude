@@ -1,6 +1,6 @@
 # ThongBaoNhanh — Tiến độ và hướng dẫn
 
-Cập nhật: 2026-12-27 · Phiên bản: **2026.12.27.3** (versionCode 3)
+Cập nhật: 2026-12-27 · Phiên bản: **2026.12.27.18** (versionCode 18)
 
 Đặc tả đầy đủ: [PROMPT.md](PROMPT.md).
 
@@ -20,18 +20,41 @@ gradlew.bat :app:assembleRelease
 - Không có file khoá thì tự ký bằng debug key.
 - Chỉ đóng gói `arm64-v8a`. minSdk 30, targetSdk 36.
 
-## 2b. Build, cài và lấy log (cắm cáp USB; không có cáp thì qua Wi-Fi)
-Cắm cáp USB (bật Gỡ lỗi USB). Script ưu tiên máy cắm cáp; không có cáp thì tìm qua Wi-Fi.
-Chạy trong thư mục `ThongBaoNhanh`:
+## 2a. Shell là gì, vì sao cần (ghi lại câu hỏi của chủ app)
+**Shell có liên quan tới việc nhận push nhanh hơn không? — CÓ.** Shell (quyền hệ thống, uid 2000) là cốt lõi:
+không có shell thì app không làm được gì để đẩy push đến nhanh hơn.
+
+| Việc app làm | Tác dụng với thông báo | Cần shell? |
+|---|---|---|
+| Whitelist Doze | Tin đến ngay cả khi màn hình tắt lâu | Có |
+| Cho chạy nền (appops) | OriginOS không chặn app xử lý tin | Có |
+| Standby bucket = active | Hệ thống không hạn chế mạng/việc nền của app | Có |
+| Tự khởi chạy + pin nền (vivo) | Tin đến khi app đang tắt hẳn vẫn đánh thức được app | Có (điều khiển màn hình cài đặt qua shell) |
+| Theo dõi FCM + heartbeat khi mất kết nối | Nối lại đường nhận tin của Google sớm hơn | Có |
+| Tối ưu bộ Google (GMS, GSF, Play Store) | Đường FCM ít bị đứt | Có |
+| Dịch vụ nền giữ app sống | App tự kiểm tra định kỳ | Không |
+
+Phần lớn cài đặt (Doze, appops, tự khởi chạy, pin nền) **vẫn giữ sau khi khởi động lại máy**; chỉ bucket,
+theo dõi FCM, bật app mới và tự sửa khi bị reset là cần shell đang sống.
+
+**Hai cách lấy shell (bản .18, app tự nhận):**
+1. **Cắm cáp vào máy tính** (máy của chủ app): `tools\phone.ps1 shell` (hoặc `install`) chạy
+   `files/tbn_start.sh` mà app ghi sẵn. Không cần thao tác trên điện thoại. Shell sống tới khi khởi động lại máy.
+2. **Ghép nối gỡ lỗi không dây trong app** (để đưa APK cho máy khác, không cần máy tính): bước 3 trong Thiết lập,
+   chỉ hiện khi chưa có shell và chưa ghép nối. Quyền "mạng cục bộ" chỉ xin khi bấm "Bắt đầu ghép nối".
+   Đã ghép nối thì sau khi khởi động lại app tự bật gỡ lỗi không dây và tự lấy lại shell.
+
+## 2b. Build, cài và lấy log (cắm cáp USB)
+Cắm cáp USB (bật Gỡ lỗi USB). Chạy trong thư mục `ThongBaoNhanh`:
 ```
-powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 pair      # chỉ khi dùng Wi-Fi lần đầu (mã 6 số)
-powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 install   # build release + cài đè + mở app
-powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 logs      # kéo log về device-logs\<thời gian>\
-powershell -ExecutionPolicy Bypass -File tools\wifi.ps1 all       # install rồi logs
+powershell -ExecutionPolicy Bypass -File tools\phone.ps1 install   # build release + cài đè + cấp quyền shell
+powershell -ExecutionPolicy Bypass -File tools\phone.ps1 shell     # chỉ cấp quyền shell (vd. sau khi khởi động lại máy)
+powershell -ExecutionPolicy Bypass -File tools\phone.ps1 logs      # kéo log về device-logs\<thời gian>\
+powershell -ExecutionPolicy Bypass -File tools\phone.ps1 all       # install rồi logs
 ```
-- Lưu ý: app vẫn cần Gỡ lỗi không dây cho chính nó (bật lại shell nền sau khi khởi động lại máy); app tự bật.
-- Khi không có cáp, script tìm điện thoại bằng mDNS (`adb mdns services`), tự `adb connect`. Lần đầu nó ghi nhớ serial vào
-  `tools/.device` (không commit) và cảnh báo nếu lần sau là máy khác.
+- vivo hỏi xác nhận khi cài qua USB: bấm "Cho phép" trên điện thoại (không bấm thì báo `INSTALL_FAILED_ABORTED`).
+- `install` xoá APK cũ trong `release/`, chỉ giữ bản mới nhất.
+- Script ghi nhớ serial máy vào `tools/.device` (không commit) và cảnh báo nếu lần sau là máy khác.
 - Log của app nằm ở `/sdcard/Android/data/com.hung.thongbaonhanh/files/`:
   `logs/YYYY-MM-DD.jsonl` (sự kiện), `snapshot.json` (trạng thái từng app, kết quả từng bước, FCM, thiết bị),
   `gcm_dump.txt` (dump GcmService để chỉnh bộ phân tích FCM).

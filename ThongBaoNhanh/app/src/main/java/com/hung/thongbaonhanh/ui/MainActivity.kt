@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,10 @@ class MainActivity : ComponentActivity() {
                 var screen by rememberSaveable { mutableStateOf(if (Prefs.setupDismissed) "home" else "setup") }
                 val setup by vm.setup.collectAsState()
                 BackHandler(enabled = screen != "home" && Prefs.setupDismissed) { screen = "home" }
+                // Du dieu kien (may tinh da cap quyen thong bao khi cam cap) thi tu vao man hinh chinh
+                LaunchedEffect(setup.requiredDone) {
+                    if (screen == "setup" && setup.requiredDone && !Prefs.setupDismissed) { vm.finishSetup(); screen = "home" }
+                }
                 when (screen) {
                     "setup" -> SetupScreen(vm, setup, onDone = { vm.finishSetup(); screen = "home" }, onBack = if (Prefs.setupDismissed) ({ screen = "home" }) else null)
                     else -> HomeScreen(vm, onSetup = { screen = "setup" })
@@ -42,7 +47,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.refreshSetup()
-        if (Prefs.setupDismissed && Prefs.paired) KeeperService.start(this, "app_open")
+        if (Prefs.setupDismissed) KeeperService.start(this, "app_open")
     }
 }
 

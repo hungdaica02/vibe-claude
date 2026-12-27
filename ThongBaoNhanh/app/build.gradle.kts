@@ -20,8 +20,8 @@ android {
         applicationId = "com.hung.thongbaonhanh"
         minSdk = 30 // ghep noi go loi khong day co tu Android 11
         targetSdk = 36
-        versionCode = 15
-        versionName = "2026.12.27.15"
+        versionCode = 18
+        versionName = "2026.12.27.18"
         ndk { abiFilters += "arm64-v8a" }
     }
 
@@ -63,6 +63,9 @@ kotlin {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.libadb)
+    implementation(libs.conscrypt)
+    implementation(libs.bcpkix)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -74,8 +77,5 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.kotlinx.coroutines.android)
 
-    implementation(libs.libadb)
-    implementation(libs.conscrypt)
-    implementation(libs.bcpkix)
 }
 
