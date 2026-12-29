@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:task_merge/core/app_state.dart';
 import 'package:task_merge/core/error_log.dart';
 import 'package:task_merge/core/github_api.dart';
+import 'package:task_merge/core/request_gate.dart';
 
 const secondary =
     'You have exceeded a secondary rate limit. Please wait a few minutes.';
@@ -18,11 +19,13 @@ void main() {
   setUp(() {
     dir = Directory.systemTemp.createTempSync('tm_log');
     ErrorLog.directory = dir;
+    RequestGate.second = const Duration(milliseconds: 1);
     log = File('${dir.path}/${ErrorLog.fileName}');
   });
   tearDown(() async {
     await ErrorLog.idle;
     ErrorLog.directory = null;
+    RequestGate.second = const Duration(seconds: 1);
     ErrorLog.maxBytes = 1024 * 1024;
     dir.deleteSync(recursive: true);
   });

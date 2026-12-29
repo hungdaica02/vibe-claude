@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'error_log.dart';
 import 'http_util.dart';
+import 'request_gate.dart';
 
 class RepoConfig {
   RepoConfig(this.owner, this.name, this.base);
@@ -283,8 +284,14 @@ class GithubApi {
     return decodeOrThrow(res, service: 'GitHub');
   }
 
-  /// Gọi [call]; có lỗi thì ghi vào [ErrorLog], kết quả giữ nguyên.
+  /// Gọi [call] qua hàng đợi [RequestGate]; lần nào lỗi thì ghi [ErrorLog].
   Future<http.Response> _logged(
+    String method,
+    Uri uri,
+    Future<http.Response> Function() call,
+  ) => RequestGate.run(() => _callAndLog(method, uri, call));
+
+  Future<http.Response> _callAndLog(
     String method,
     Uri uri,
     Future<http.Response> Function() call,
@@ -519,7 +526,7 @@ class GithubApi {
       final streamed = _client != null
           ? await _client!.send(req).timeout(requestTimeout)
           : await http.Client().send(req).timeout(requestTimeout);
-      return http.Response.fromStream(streamed);
+      return http.Response.fromStream(streamed).timeout(requestTimeout);
     });
   }
 
