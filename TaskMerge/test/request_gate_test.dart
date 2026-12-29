@@ -26,7 +26,7 @@ void main() {
   http.Response blocked(Map<String, String> h) =>
       http.Response(jsonEncode({'message': 'blocked'}), 403, headers: h);
 
-  test('280 lượt từ nhiều GithubApi: tối đa 10 cùng lúc, tự chạy hết', () async {
+  test('280 lượt từ nhiều GithubApi: tối đa 20 cùng lúc, tự chạy hết', () async {
     var now = 0, peak = 0, calls = 0;
     final client = MockClient((_) async {
       calls++;
@@ -40,7 +40,7 @@ void main() {
     ]);
     expect(r, hasLength(280));
     expect(calls, 280);
-    expect(peak, 10);
+    expect(peak, 20);
   });
 
   test('bị chặn giữa chừng: tự chờ, gọi lại, không mất lượt nào', () async {

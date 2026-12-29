@@ -9,7 +9,7 @@ import 'package:http/http.dart' as http;
 class RequestGate {
   RequestGate._();
 
-  static const maxConcurrent = 10;
+  static const maxConcurrent = 20;
   static const maxRetries = 5;
 
   /// Tổng thời gian một lượt gọi được tự chờ, quá thì báo lỗi.
