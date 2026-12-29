@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'github_gate.dart';
 import 'http_util.dart';
 
 class RepoConfig {
@@ -257,9 +258,13 @@ class MergedPR {
 }
 
 class GithubApi {
-  GithubApi(this.token, {http.Client? client}) : _client = client;
+  GithubApi(this.token, {http.Client? client, GithubGate? gate})
+    : _client = client ?? _sharedClient,
+      _gate = gate ?? (client == null ? GithubGate.shared : GithubGate());
+  static final _sharedClient = http.Client();
   final String token;
-  final http.Client? _client;
+  final http.Client _client;
+  final GithubGate _gate;
 
   Map<String, String> get _headers => {
     'Accept': 'application/vnd.github+json',
@@ -271,10 +276,8 @@ class GithubApi {
       Uri.https('api.github.com', path, q);
 
   Future<dynamic> _get(String path, [Map<String, String>? q]) async {
-    final uri = _uri(path, q);
-    final res = _client != null
-        ? await _client!.get(uri, headers: _headers).timeout(requestTimeout)
-        : await http.get(uri, headers: _headers).timeout(requestTimeout);
+    final req = http.Request('GET', _uri(path, q))..headers.addAll(_headers);
+    final res = await _gate.run(_client, req, token);
     return decodeOrThrow(res, service: 'GitHub');
   }
 
@@ -440,10 +443,14 @@ class GithubApi {
   }
 
   /// Nhánh của mình (`<loại>/<handle>/<mô-tả>`) còn commit chưa vào nhánh gốc.
+  ///
+  /// Có [onError]: nhánh nào lỗi thì báo riêng nhánh đó, các nhánh khác vẫn trả
+  /// về; không có thì một nhánh lỗi là cả repo lỗi.
   Future<List<PendingBranch>> pendingBranches(
     RepoConfig repo,
-    String handle,
-  ) async {
+    String handle, {
+    void Function(String branch, Object error)? onError,
+  }) async {
     // Chỉ các loại nhánh harness cho phép (feature/… cũ không tính).
     final pattern = RegExp(
       '^(feat|fix|refactor|chore|docs|perf|test|hotfix|build|ci)/'
@@ -465,8 +472,13 @@ class GithubApi {
     final out = <PendingBranch>[];
     await Future.wait(
       mine.map((branch) async {
-        final b = await pendingBranch(repo, branch);
-        if (b != null) out.add(b);
+        try {
+          final b = await pendingBranch(repo, branch);
+          if (b != null) out.add(b);
+        } catch (e) {
+          if (onError == null) rethrow;
+          onError(branch, e);
+        }
       }),
     );
     out.sort(
@@ -489,10 +501,7 @@ class GithubApi {
     };
     final req = http.Request(method, uri)..headers.addAll(headers);
     if (body != null) req.body = body;
-    final streamed = _client != null
-        ? await _client!.send(req).timeout(requestTimeout)
-        : await http.Client().send(req).timeout(requestTimeout);
-    return http.Response.fromStream(streamed);
+    return _gate.run(_client, req, token);
   }
 
   /// Đổi title/body của PR đang mở (nhánh đã có PR từ trước).
@@ -708,16 +717,18 @@ class GithubApi {
     );
   }
 
-  /// Giờ hạn mức REST được mở lại (gọi /rate_limit không bị tính lượt).
-  Future<DateTime?> rateLimitReset() async {
+  /// Hạn mức REST của tài khoản (gọi /rate_limit không bị tính lượt).
+  Future<({int used, int limit, DateTime reset})?> quota() async {
     try {
       final j = await _get('/rate_limit');
-      final res = j is Map ? j['resources'] : null;
-      final core = res is Map ? res['core'] : null;
-      final reset = core is Map ? core['reset'] : null;
-      return reset is num
-          ? DateTime.fromMillisecondsSinceEpoch(reset.toInt() * 1000)
-          : null;
+      final core = ((j as Map)['resources'] as Map)['core'] as Map;
+      return (
+        used: (core['used'] as num).toInt(),
+        limit: (core['limit'] as num).toInt(),
+        reset: DateTime.fromMillisecondsSinceEpoch(
+          (core['reset'] as num).toInt() * 1000,
+        ),
+      );
     } catch (_) {
       return null;
     }

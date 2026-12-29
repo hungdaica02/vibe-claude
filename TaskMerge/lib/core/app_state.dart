@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'blazeup_api.dart';
 import 'github_api.dart';
+import 'github_gate.dart';
 import 'http_util.dart';
 import 'members.dart';
 import 'store.dart';
@@ -440,38 +441,73 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> refresh() async {
+  /// Phần chưa tải được ở lần quét gần nhất (`branch` null = cả repo).
+  List<({RepoConfig repo, String? branch, Object error})> failedScans = [];
+
+  @visibleForTesting
+  GithubApi Function(String token) githubApi = GithubApi.new;
+
+  /// Quét lại toàn bộ.
+  Future<void> refresh() =>
+      _scan([for (final r in repos) (repo: r, branch: null)], all: true);
+
+  /// Chỉ tải lại phần bị lỗi, giữ nguyên các nhánh đã tải được.
+  Future<void> retryFailed() =>
+      _scan([for (final f in failedScans) (repo: f.repo, branch: f.branch)]);
+
+  Future<void> _scan(
+    List<({RepoConfig repo, String? branch})> parts, {
+    bool all = false,
+  }) async {
     if (!hasGithub || loading) return;
     loading = true;
     errors = [];
     notifyListeners();
-    final gh = GithubApi(effectiveGithubToken);
+    final gh = githubApi(effectiveGithubToken);
     final handle = effectiveHandle;
     final found = <PendingBranch>[];
+    final failed = <({RepoConfig repo, String? branch, Object error})>[];
     await Future.wait(
-      repos.map((repo) async {
+      parts.map((p) async {
+        final branch = p.branch;
         try {
-          found.addAll(await gh.pendingBranches(repo, handle));
+          if (branch != null) {
+            final b = await gh.pendingBranch(p.repo, branch);
+            if (b != null) found.add(b);
+          } else {
+            found.addAll(
+              await gh.pendingBranches(
+                p.repo,
+                handle,
+                onError: (b, e) =>
+                    failed.add((repo: p.repo, branch: b, error: e)),
+              ),
+            );
+          }
         } catch (e) {
-          errors.add('${repo.name}: $e');
+          failed.add((repo: p.repo, branch: branch, error: e));
         }
       }),
     );
-    // Hết hạn mức: 10 repo báo cùng 1 lỗi → gom thành 1 dòng kèm giờ mở lại.
-    if (errors.isNotEmpty &&
-        errors.every((e) => e.toLowerCase().contains('rate limit'))) {
-      final reset = await gh.rateLimitReset();
-      String two(int v) => v.toString().padLeft(2, '0');
-      errors = [
-        'GitHub tạm khoá vì gọi API quá nhiều (5.000 lượt/giờ, dùng chung với '
-            'gh trên máy). ${reset == null ? 'Thử lại sau ít phút.' : 'Mở lại lúc ${two(reset.hour)}:${two(reset.minute)}.'}',
-      ];
-    }
-    found.sort(
-      (a, b) =>
-          (b.lastDate ?? DateTime(0)).compareTo(a.lastDate ?? DateTime(0)),
+    // Giữ bản đang hiện của phần không quét lần này hoặc quét bị lỗi.
+    bool covers(RepoConfig repo, String? branch, PendingBranch b) =>
+        repo.fullName == b.repo.fullName &&
+        repo.base == b.repo.base &&
+        (branch == null || branch == b.branch);
+    final fresh = {for (final b in found) b.key};
+    final kept = branches.where(
+      (b) =>
+          !fresh.contains(b.key) &&
+          (failed.any((f) => covers(f.repo, f.branch, b)) ||
+              (!all && !parts.any((p) => covers(p.repo, p.branch, b)))),
     );
-    branches = found;
+    branches = [...found, ...kept]
+      ..sort(
+        (a, b) =>
+            (b.lastDate ?? DateTime(0)).compareTo(a.lastDate ?? DateTime(0)),
+      );
+    failedScans = failed;
+    errors = _scanErrors(failed);
     // Case 3: nhánh đã merge lần trước nhưng có commit mới → reset để tạo task/PR mới.
     for (final b in found) {
       final rec = records[b.key];
@@ -485,6 +521,18 @@ class AppState extends ChangeNotifier {
     await refreshPrStatus();
     loading = false;
     notifyListeners();
+  }
+
+  /// Bị chặn vì hết lượt thì mọi phần báo cùng một lỗi → gom thành 1 dòng.
+  static List<String> _scanErrors(
+    List<({RepoConfig repo, String? branch, Object error})> failed,
+  ) {
+    final limit = failed.map((f) => f.error).whereType<RateLimitException>();
+    return {
+      if (limit.isNotEmpty) '${limit.first}',
+      for (final f in failed)
+        if (f.error is! RateLimitException) '${f.repo.name}: ${f.error}',
+    }.toList();
   }
 
   // ---------------- Mặc định tạo task ----------------

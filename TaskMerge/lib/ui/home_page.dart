@@ -55,7 +55,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-
   Future<void> _openSettings() async {
     await Navigator.push(
       context,
@@ -179,7 +178,6 @@ class _HomePageState extends State<HomePage> {
     ].join('\n');
   }
 
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -199,9 +197,9 @@ class _HomePageState extends State<HomePage> {
             actions: [
               if (s.hasGithub)
                 TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => SyncPage(state: s)),
-                  ),
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => SyncPage(state: s))),
                   child: const Text('1:1'),
                 ),
               IconButton(
@@ -242,6 +240,15 @@ class _HomePageState extends State<HomePage> {
               if (s.loading) const LinearProgressIndicator(),
               for (final e in s.errors)
                 _Banner(text: e, color: Theme.of(context).colorScheme.error),
+              if (s.failedScans.isNotEmpty && !s.loading)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: FilledButton.icon(
+                    onPressed: s.retryFailed,
+                    icon: const Icon(Icons.build_outlined),
+                    label: const Text('Sửa lỗi: tải tiếp phần còn thiếu'),
+                  ),
+                ),
               Expanded(
                 child: !s.hasGithub
                     ? _Empty(
@@ -253,8 +260,9 @@ class _HomePageState extends State<HomePage> {
                       )
                     : items.isEmpty && !s.loading
                     ? _Empty(
-                        text:
-                            'Không có nhánh nào của ${s.effectiveHandle} đang chờ merge.',
+                        text: s.errors.isNotEmpty
+                            ? 'Chưa tải được danh sách nhánh.'
+                            : 'Không có nhánh nào của ${s.effectiveHandle} đang chờ merge.',
                       )
                     : RefreshIndicator(
                         onRefresh: s.refresh,
@@ -1155,7 +1163,8 @@ String buildWorkReport(List<MergedPR> prs) {
 List<List<MergedPR>> reportBatches(List<MergedPR> prs) {
   final sorted = [...prs]
     ..sort(
-      (a, b) => (a.mergedAt ?? DateTime(0)).compareTo(b.mergedAt ?? DateTime(0)),
+      (a, b) =>
+          (a.mergedAt ?? DateTime(0)).compareTo(b.mergedAt ?? DateTime(0)),
     );
   final out = <List<MergedPR>>[];
   var i = 0;

@@ -63,12 +63,26 @@ class _SettingsPageState extends State<SettingsPage> {
     });
     try {
       final typed = _token.text.trim();
-      final login = await GithubApi(
+      final gh = GithubApi(
         typed.isNotEmpty ? typed : widget.state.ghCliToken,
-      ).login();
+      );
+      // Đọc hạn mức trước: hết lượt thì login() cũng bị chặn.
+      final q = await gh.quota();
+      String two(int v) => v.toString().padLeft(2, '0');
+      final quota = q == null
+          ? ''
+          : '\nTài khoản đã dùng ${q.used}/${q.limit} lượt, '
+                'tính lại lúc ${two(q.reset.hour)}:${two(q.reset.minute)}';
+      final String login;
+      try {
+        login = await gh.login();
+      } catch (e) {
+        throw '$e$quota';
+      }
+      if (!mounted) return;
       setState(() {
         _ok = true;
-        _message = 'OK: token của $login';
+        _message = 'OK: token của $login$quota';
       });
     } catch (e) {
       setState(() {
