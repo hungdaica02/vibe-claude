@@ -440,24 +440,7 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> refresh() => _scan(repos);
-
-  /// Repo tải lỗi ở lần quét gần nhất (có thì mới hiện nút sửa lỗi).
-  List<RepoConfig> failedRepos = [];
-
-  /// Nút sửa lỗi: chỉ quét lại repo bị lỗi, giữ nguyên nhánh của repo khác.
-  Future<void> retryFailed() {
-    final failed = failedRepos.map((r) => r.fullName).toSet();
-    return _scan(
-      failedRepos,
-      keep: branches.where((b) => !failed.contains(b.repo.fullName)).toList(),
-    );
-  }
-
-  Future<void> _scan(
-    List<RepoConfig> targets, {
-    List<PendingBranch> keep = const [],
-  }) async {
+  Future<void> refresh() async {
     if (!hasGithub || loading) return;
     loading = true;
     errors = [];
@@ -465,33 +448,25 @@ class AppState extends ChangeNotifier {
     final gh = GithubApi(effectiveGithubToken);
     final handle = effectiveHandle;
     final found = <PendingBranch>[];
-    final failed = <RepoConfig>[];
     await Future.wait(
-      targets.map((repo) async {
+      repos.map((repo) async {
         try {
           found.addAll(await gh.pendingBranches(repo, handle));
         } catch (e) {
-          failed.add(repo);
           errors.add('${repo.name}: $e');
         }
       }),
     );
-    // Hết hạn mức: 10 repo báo cùng 1 lỗi → gom thành 1 dòng kèm giờ mở lại.
-    if (errors.isNotEmpty &&
+    // GitHub chặn thì repo nào cũng báo cùng 1 lỗi → hiện 1 lần, nguyên văn.
+    if (errors.length > 1 &&
         errors.every((e) => e.toLowerCase().contains('rate limit'))) {
-      final reset = await gh.rateLimitReset();
-      String two(int v) => v.toString().padLeft(2, '0');
-      errors = [
-        'GitHub tạm khoá vì gọi API quá nhiều (5.000 lượt/giờ, dùng chung với '
-            'gh trên máy). ${reset == null ? 'Thử lại sau ít phút.' : 'Mở lại lúc ${two(reset.hour)}:${two(reset.minute)}.'}',
-      ];
+      errors = [errors.first.substring(errors.first.indexOf(': ') + 2)];
     }
-    failedRepos = failed;
-    branches = [...found, ...keep]
-      ..sort(
-        (a, b) =>
-            (b.lastDate ?? DateTime(0)).compareTo(a.lastDate ?? DateTime(0)),
-      );
+    found.sort(
+      (a, b) =>
+          (b.lastDate ?? DateTime(0)).compareTo(a.lastDate ?? DateTime(0)),
+    );
+    branches = found;
     // Case 3: nhánh đã merge lần trước nhưng có commit mới → reset để tạo task/PR mới.
     for (final b in found) {
       final rec = records[b.key];

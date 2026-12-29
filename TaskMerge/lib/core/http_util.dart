@@ -45,7 +45,22 @@ dynamic decodeOrThrow(http.Response res, {String service = ''}) {
       }
     }
   } catch (_) {}
-  throw ApiException(msg, statusCode: res.statusCode);
+  throw ApiException('$msg${_limitNote(res)}', statusCode: res.statusCode);
+}
+
+/// Thời gian chờ do chính GitHub gửi kèm khi chặn; không gửi thì không đoán.
+String _limitNote(http.Response res) {
+  if (res.statusCode != 403 && res.statusCode != 429) return '';
+  final wait = int.tryParse(res.headers['retry-after'] ?? '');
+  if (wait != null) return '\nGitHub yêu cầu chờ $wait giây.';
+  final reset = int.tryParse(res.headers['x-ratelimit-reset'] ?? '');
+  if (res.headers['x-ratelimit-remaining'] == '0' && reset != null) {
+    final at = DateTime.fromMillisecondsSinceEpoch(reset * 1000);
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '\nĐã dùng hết ${res.headers['x-ratelimit-limit'] ?? ''} lượt/giờ, '
+        'mở lại lúc ${two(at.hour)}:${two(at.minute)}.';
+  }
+  return '';
 }
 
 String? str(Object? v) {

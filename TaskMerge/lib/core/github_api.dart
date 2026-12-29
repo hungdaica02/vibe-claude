@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'error_log.dart';
 import 'http_util.dart';
 
 class RepoConfig {
@@ -272,10 +273,35 @@ class GithubApi {
 
   Future<dynamic> _get(String path, [Map<String, String>? q]) async {
     final uri = _uri(path, q);
-    final res = _client != null
-        ? await _client!.get(uri, headers: _headers).timeout(requestTimeout)
-        : await http.get(uri, headers: _headers).timeout(requestTimeout);
+    final res = await _logged(
+      'GET',
+      uri,
+      () => _client != null
+          ? _client!.get(uri, headers: _headers).timeout(requestTimeout)
+          : http.get(uri, headers: _headers).timeout(requestTimeout),
+    );
     return decodeOrThrow(res, service: 'GitHub');
+  }
+
+  /// Gọi [call]; có lỗi thì ghi vào [ErrorLog], kết quả giữ nguyên.
+  Future<http.Response> _logged(
+    String method,
+    Uri uri,
+    Future<http.Response> Function() call,
+  ) async {
+    final http.Response res;
+    try {
+      res = await call();
+    } catch (e) {
+      ErrorLog.failure(method, uri, e);
+      rethrow;
+    }
+    // GraphQL báo lỗi bằng HTTP 200 kèm `errors`.
+    final body = uri.path == '/graphql' ? decodeBody(res) : null;
+    if (res.statusCode >= 400 || (body is Map && body['errors'] != null)) {
+      ErrorLog.response(method, uri, res);
+    }
+    return res;
   }
 
   /// Login GitHub của token (kiểm tra token còn dùng được).
@@ -489,10 +515,12 @@ class GithubApi {
     };
     final req = http.Request(method, uri)..headers.addAll(headers);
     if (body != null) req.body = body;
-    final streamed = _client != null
-        ? await _client!.send(req).timeout(requestTimeout)
-        : await http.Client().send(req).timeout(requestTimeout);
-    return http.Response.fromStream(streamed);
+    return _logged(method, uri, () async {
+      final streamed = _client != null
+          ? await _client!.send(req).timeout(requestTimeout)
+          : await http.Client().send(req).timeout(requestTimeout);
+      return http.Response.fromStream(streamed);
+    });
   }
 
   /// Đổi title/body của PR đang mở (nhánh đã có PR từ trước).
@@ -706,21 +734,6 @@ class GithubApi {
       (a, b) =>
           (b.updatedAt ?? DateTime(0)).compareTo(a.updatedAt ?? DateTime(0)),
     );
-  }
-
-  /// Giờ hạn mức REST được mở lại (gọi /rate_limit không bị tính lượt).
-  Future<DateTime?> rateLimitReset() async {
-    try {
-      final j = await _get('/rate_limit');
-      final res = j is Map ? j['resources'] : null;
-      final core = res is Map ? res['core'] : null;
-      final reset = core is Map ? core['reset'] : null;
-      return reset is num
-          ? DateTime.fromMillisecondsSinceEpoch(reset.toInt() * 1000)
-          : null;
-    } catch (_) {
-      return null;
-    }
   }
 
   /// Approve PR bằng tài khoản GitHub đang đăng nhập.

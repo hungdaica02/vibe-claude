@@ -242,15 +242,6 @@ class _HomePageState extends State<HomePage> {
               if (s.loading) const LinearProgressIndicator(),
               for (final e in s.errors)
                 _Banner(text: e, color: Theme.of(context).colorScheme.error),
-              if (s.failedRepos.isNotEmpty && !s.loading)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  child: FilledButton.icon(
-                    onPressed: s.retryFailed,
-                    icon: const Icon(Icons.build_outlined),
-                    label: const Text('Sửa lỗi: tải lại repo bị lỗi'),
-                  ),
-                ),
               Expanded(
                 child: !s.hasGithub
                     ? _Empty(
