@@ -209,8 +209,13 @@ class ClockWidgetProvider : HomeWidgetProvider() {
 
         var detailKey: String? = null
         if (showWeek) {
-            val cells = weekGrid(today, 0) // luôn tuần hiện tại
-            views.setTextViewText(R.id.widget_week_label, weekLabel(cells))
+            val cells = weekGrid(today, 0) // tuần này + tuần kế (14 ngày)
+            // Widget đủ cao → hiện 2 hàng (2 tuần); thấp → chỉ 1 hàng (tuần này),
+            // hàng 1 tự giãn lấp đầy nên không còn khoảng trắng dư.
+            val show2 = minH >= WEEK2_MIN_H
+            views.setViewVisibility(R.id.week_row2, if (show2) View.VISIBLE else View.GONE)
+            val shown = if (show2) cells else cells.subList(0, 7)
+            views.setTextViewText(R.id.widget_week_label, weekLabel(shown))
             for (i in cells.indices) {
                 paintCell(context, views, WEEK_IDS[i], cells[i], calAll, today, selDate)
             }
@@ -258,8 +263,9 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         base.add(Calendar.DAY_OF_YEAR, wOff * 7)
         // Lùi về Chủ Nhật.
         base.add(Calendar.DAY_OF_YEAR, -(base.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY))
-        val out = ArrayList<Cell>(7)
-        for (i in 0 until 7) {
+        // 2 tuần (tuần này + tuần kế) để lấp khoảng trống widget vừa.
+        val out = ArrayList<Cell>(14)
+        for (i in 0 until 14) {
             out.add(Cell(base.get(Calendar.DAY_OF_MONTH), key(base), false))
             base.add(Calendar.DAY_OF_YEAR, 1)
         }
@@ -418,10 +424,14 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         private const val ACTION_SELECT = "ai.blazeup.chamcong_test.WIDGET_SELECT"
         private const val ACTION_MIDNIGHT = "ai.blazeup.chamcong_test.WIDGET_MIDNIGHT"
         private const val MIDNIGHT_REQ = 99001
+        // Ngưỡng chiều cao (dp) để hiện hàng tuần thứ 2 (tuần kế).
+        private const val WEEK2_MIN_H = 240
 
         private val WEEK_IDS = intArrayOf(
             R.id.week_c0, R.id.week_c1, R.id.week_c2, R.id.week_c3,
-            R.id.week_c4, R.id.week_c5, R.id.week_c6
+            R.id.week_c4, R.id.week_c5, R.id.week_c6,
+            R.id.week_c7, R.id.week_c8, R.id.week_c9, R.id.week_c10,
+            R.id.week_c11, R.id.week_c12, R.id.week_c13
         )
         private val MONTH_ROW_IDS = intArrayOf(
             R.id.m_row0, R.id.m_row1, R.id.m_row2, R.id.m_row3, R.id.m_row4, R.id.m_row5
