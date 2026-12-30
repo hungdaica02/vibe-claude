@@ -1,0 +1,207 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:home_widget/home_widget.dart';
+
+import 'bg_log.dart';
+import 'blazeup_api.dart';
+import 'settings.dart';
+
+/// Tên AppWidgetProvider phía Android.
+const String _kAndroidWidget = 'ClockWidgetProvider';
+
+String _hhmm(DateTime? x) => x == null
+    ? ''
+    : '${x.hour.toString().padLeft(2, '0')}:${x.minute.toString().padLeft(2, '0')}';
+
+String _worked(int? minutes) {
+  if (minutes == null || minutes <= 0) return '';
+  final h = minutes ~/ 60;
+  final m = minutes % 60;
+  if (h > 0 && m > 0) return '${h}h ${m}m';
+  if (h > 0) return '${h}h';
+  return '${m}m';
+}
+
+String _todayStr() {
+  final n = DateTime.now();
+  return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
+}
+
+/// Có phải lỗi "đã chạm giới hạn clock trong ngày" không.
+bool isDailyLimit(ClockResult r) {
+  if (r.ok) return false;
+  final msg = '${r.summary} ${r.rawBody}'.toLowerCase();
+  return msg.contains('daily limit') ||
+      msg.contains('clocked in and out') ||
+      msg.contains('limit for your location');
+}
+
+/// Ghi trạng thái hôm nay xuống widget rồi yêu cầu Android vẽ lại.
+/// BE cho clock nhiều lần/ngày (có giới hạn theo địa điểm) nên:
+///  - đang trong ca            → nút Clock Out bật
+///  - ngoài ca, còn lượt       → nút Clock In bật (+ Clock Out mờ)
+///  - hết lượt trong ngày      → 1 nút xám "Đã clock hôm nay" (disable)
+/// Kèm 3 label: giờ clock in, giờ clock out, tổng giờ làm hôm nay.
+Future<void> syncClockWidget(
+  TodayStatus? today, {
+  bool busy = false,
+}) async {
+  try {
+    final limitDate =
+        await HomeWidget.getWidgetData<String>('clock_limit_date');
+    final limitReached = limitDate == _todayStr();
+
+    final clockedIn = today?.clockedIn ?? false;
+    await HomeWidget.saveWidgetData<String>(
+        'clock_status', clockedIn ? 'in' : 'none');
+    await HomeWidget.saveWidgetData<bool>('clock_limit', limitReached);
+    await HomeWidget.saveWidgetData<String>(
+        'clock_in_time', _hhmm(today?.clockInAt));
+    await HomeWidget.saveWidgetData<String>(
+        'clock_out_time', _hhmm(today?.clockOutAt));
+    await HomeWidget.saveWidgetData<String>(
+        'clock_worked', _worked(today?.workedMinutes));
+    await HomeWidget.saveWidgetData<bool>('clock_busy', busy);
+    await HomeWidget.updateWidget(androidName: _kAndroidWidget);
+  } catch (e) {
+    debugPrint('[widget] sync lỗi: $e');
+  }
+}
+
+/// Chỉ bật/tắt cờ "đang xử lý" trên widget.
+Future<void> _setWidgetBusy(bool busy) async {
+  try {
+    await HomeWidget.saveWidgetData<bool>('clock_busy', busy);
+    await HomeWidget.updateWidget(androidName: _kAndroidWidget);
+  } catch (_) {}
+}
+
+/// Đánh dấu đã hết lượt clock trong ngày (hôm nay) — cho cả widget và app.
+Future<void> markClockLimitReached([AppSettings? s]) async {
+  try {
+    await HomeWidget.saveWidgetData<String>('clock_limit_date', _todayStr());
+  } catch (_) {}
+  if (s != null) {
+    s.clockLimitDate = _todayStr();
+    try {
+      await s.save();
+    } catch (_) {}
+  }
+}
+
+/// yyyy-MM-dd hôm nay (dùng để so với clockLimitDate đã lưu).
+String todayKey() => _todayStr();
+
+String _dkey(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// Ký tự trạng thái từ 1 bản ghi thực tế (không xét cuối tuần/tương lai —
+/// phần đó Kotlin tự quyết khi vẽ lưới).
+String _statusCharRaw(DayAttendance d) {
+  switch (d.status) {
+    case 'done':
+      return 'D';
+    case 'missingOut':
+      return 'O';
+    case 'missingIn':
+      return 'I';
+    default:
+      return 'B';
+  }
+}
+
+/// Đồng bộ dữ liệu lịch xuống widget: chỉ lưu MỘT map rộng (ngày→trạng thái)
+/// + ngày hôm nay. Kotlin tự tính lưới tuần/tháng, chọn ngày, điều hướng
+/// offline (không spawn isolate Dart mỗi lần bấm → không treo).
+/// Vẫn dùng chung API `history` như trang Lịch sử trong app (1:1).
+Future<void> syncCalendarData(BlazeupApi api) async {
+  try {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // Vùng đủ rộng để điều hướng vài tháng mà không cần gọi lại BE mỗi lần.
+    final from = today.subtract(const Duration(days: 100));
+    final to = today.add(const Duration(days: 40));
+    final list = await api.history(from, to);
+    final map = <String, dynamic>{};
+    for (final d in list) {
+      map[_dkey(d.date)] = {
+        's': _statusCharRaw(d),
+        'ci': d.clockIn != null ? _hhmm(d.clockIn) : '',
+        'co': d.clockOut != null ? _hhmm(d.clockOut) : '',
+      };
+    }
+    await HomeWidget.saveWidgetData<String>('cal_all', jsonEncode(map));
+    await HomeWidget.saveWidgetData<String>('cal_today', _dkey(today));
+    await HomeWidget.updateWidget(androidName: _kAndroidWidget);
+  } catch (e) {
+    debugPrint('[widget] cal lỗi: $e');
+  }
+}
+
+/// Callback chạy ở isolate nền khi bấm nút trên widget.
+/// URI dạng: chamcong://clock?action=IN|OUT
+@pragma('vm:entry-point')
+Future<void> clockWidgetBackground(Uri? uri) async {
+  if (uri == null) return;
+
+  // Chọn ngày / điều hướng tuần-tháng / nút Hôm nay nay xử lý hẳn trong
+  // Kotlin (offline, không spawn isolate) nên không còn ở đây.
+
+  // Làm mới trạng thái + lịch widget từ BE (không mở app).
+  // Dùng khi widget vừa được thêm hoặc theo alarm định kỳ.
+  if (uri.host == 'refresh') {
+    try {
+      final api = BlazeupApi();
+      await api.restore();
+      if (!api.isLoggedIn) return;
+      TodayStatus? today;
+      try {
+        today = await api.todayStatusFull();
+      } catch (_) {}
+      await syncClockWidget(today, busy: false);
+      await syncCalendarData(api);
+    } catch (e) {
+      debugPrint('[widget] refresh lỗi: $e');
+    }
+    return;
+  }
+
+  final action = uri.queryParameters['action'];
+  if (action != 'IN' && action != 'OUT') return;
+
+  await _setWidgetBusy(true);
+  try {
+    final api = BlazeupApi();
+    await api.restore();
+    if (!api.isLoggedIn) {
+      await _setWidgetBusy(false);
+      return;
+    }
+    final s = AppSettings();
+    await s.load();
+
+    final r = await api.clock(
+      action: action!,
+      lat: s.lat,
+      lng: s.lng,
+      workplace: s.workplace,
+      type: s.type,
+      imageFileKey: s.imageFileKey,
+    );
+    await bgLog(
+        'WIDGET nút $action (app có thể đã kill) → gọi API clock: ok=${r.ok} code=${r.statusCode} "${r.summary}"');
+    if (isDailyLimit(r)) await markClockLimitReached(s);
+
+    // Đọc lại tình trạng hôm nay để cập nhật widget.
+    TodayStatus? today;
+    try {
+      today = await api.todayStatusFull();
+    } catch (_) {}
+    await syncClockWidget(today, busy: false);
+    await syncCalendarData(api); // cập nhật lịch tuần/tháng trên widget
+  } catch (e) {
+    debugPrint('[widget] clock nền lỗi: $e');
+    await _setWidgetBusy(false);
+  }
+}

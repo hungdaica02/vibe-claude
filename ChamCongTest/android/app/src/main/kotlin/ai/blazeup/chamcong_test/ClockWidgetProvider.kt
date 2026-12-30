@@ -1,0 +1,365 @@
+package ai.blazeup.chamcong_test
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.RemoteViews
+import es.antonborri.home_widget.HomeWidgetBackgroundIntent
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
+import es.antonborri.home_widget.HomeWidgetProvider
+import org.json.JSONObject
+import java.util.Calendar
+
+/// Widget chấm công:
+///  - nhỏ : header + 1 nút động (Clock In/Out) + 3 label (giờ in/out/tổng giờ)
+///  - vừa : + lịch TUẦN
+///  - lớn : + lịch THÁNG
+///
+/// Nút Clock gọi API nền (Dart). Chọn ngày / qua lại tuần-tháng / nút Hôm nay
+/// xử lý HẲN trong Kotlin, đọc từ map lịch đã cache (cal_all) — không spawn
+/// isolate Dart mỗi lần bấm nên không bị treo.
+class ClockWidgetProvider : HomeWidgetProvider() {
+
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray,
+        widgetData: SharedPreferences
+    ) {
+        appWidgetIds.forEach { id -> render(context, appWidgetManager, id, widgetData) }
+    }
+
+    // Widget vừa được thêm → kéo trạng thái + lịch mới nhất từ BE ngay.
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        HomeWidgetBackgroundIntent.getBroadcast(
+            context, Uri.parse("chamcong://refresh")
+        ).send()
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        render(context, appWidgetManager, appWidgetId, prefs(context))
+    }
+
+    // Chọn ngày: xử lý offline trong Kotlin (không điều hướng tháng khác).
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_SELECT) {
+            val d = intent.getStringExtra("date") ?: return
+            prefs(context).edit().putString("sel_date", d).apply()
+            renderAll(context)
+        }
+    }
+
+    private fun renderAll(context: Context) {
+        val mgr = AppWidgetManager.getInstance(context)
+        val ids = mgr.getAppWidgetIds(ComponentName(context, ClockWidgetProvider::class.java))
+        val data = prefs(context)
+        ids.forEach { id -> render(context, mgr, id, data) }
+    }
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
+
+    private fun render(
+        context: Context,
+        mgr: AppWidgetManager,
+        id: Int,
+        data: SharedPreferences
+    ) {
+        val views = RemoteViews(context.packageName, R.layout.clock_widget)
+
+        val status = data.getString("clock_status", "none") ?: "none"
+        val busy = data.getBoolean("clock_busy", false)
+        val limit = data.getBoolean("clock_limit", false)
+        val inTime = data.getString("clock_in_time", "") ?: ""
+        val outTime = data.getString("clock_out_time", "") ?: ""
+        val worked = data.getString("clock_worked", "") ?: ""
+
+        // Header mở app.
+        views.setOnClickPendingIntent(
+            R.id.widget_header,
+            HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
+        )
+
+        // ----- 1 nút động giống trong app -----
+        if (limit) {
+            views.setViewVisibility(R.id.widget_button, View.GONE)
+            views.setViewVisibility(R.id.widget_btn_done, View.VISIBLE)
+        } else {
+            views.setViewVisibility(R.id.widget_button, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_btn_done, View.GONE)
+            val clockedIn = status == "in"
+            val action = if (clockedIn) "OUT" else "IN"
+            views.setTextViewText(
+                R.id.widget_button,
+                if (busy) "..." else if (clockedIn) "Clock Out" else "Clock In"
+            )
+            views.setInt(
+                R.id.widget_button, "setBackgroundResource",
+                if (clockedIn) R.drawable.widget_btn_orange else R.drawable.widget_btn_green
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_button,
+                if (busy) null
+                else HomeWidgetBackgroundIntent.getBroadcast(
+                    context, Uri.parse("chamcong://clock?action=$action")
+                )
+            )
+        }
+
+        // ----- Label giờ in/out + tổng giờ -----
+        views.setTextViewText(
+            R.id.widget_in_label, if (inTime.isNotEmpty()) "In $inTime" else "In --:--"
+        )
+        views.setTextViewText(
+            R.id.widget_out_label, if (outTime.isNotEmpty()) "Out $outTime" else "Out --:--"
+        )
+        if (worked.isNotEmpty()) {
+            views.setViewVisibility(R.id.widget_worked, View.VISIBLE)
+            views.setTextViewText(R.id.widget_worked, "Tổng: $worked")
+        } else {
+            views.setViewVisibility(R.id.widget_worked, View.GONE)
+        }
+
+        // ----- Chọn hiển thị lịch theo chiều cao -----
+        val minH = mgr.getAppWidgetOptions(id)
+            .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+        val showMonth = minH >= 300
+        val showWeek = !showMonth && minH >= 180
+
+        views.setViewVisibility(R.id.widget_week, if (showWeek) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_month, if (showMonth) View.VISIBLE else View.GONE)
+
+        val calAll = parseObj(data.getString("cal_all", "") ?: "")
+        // Luôn lấy "hôm nay" theo đồng hồ máy → qua nửa đêm là tính ngày mới
+        // ngay lần vẽ kế (không phụ thuộc cal_today đã lưu).
+        val today = todayKey()
+        var selDate = data.getString("sel_date", "") ?: ""
+        if (selDate.isEmpty()) selDate = today // mặc định chọn hôm nay
+
+        var detailKey: String? = null
+        if (showWeek) {
+            val cells = weekGrid(today, 0) // luôn tuần hiện tại
+            views.setTextViewText(R.id.widget_week_label, weekLabel(cells))
+            for (i in cells.indices) {
+                paintCell(context, views, WEEK_IDS[i], cells[i], calAll, today, selDate)
+            }
+            detailKey = selDate
+        }
+        if (showMonth) {
+            val cells = monthGrid(today, 0) // luôn tháng hiện tại
+            views.setTextViewText(R.id.widget_month_label, monthLabel(today, 0))
+            for (i in cells.indices) {
+                paintCell(context, views, MONTH_IDS[i], cells[i], calAll, today, selDate)
+            }
+            // Ẩn dòng không chứa ngày nào của tháng (để tháng gọn ≤5 dòng,
+            // ô to dễ nhìn), chỉ hiện các dòng có ngày trong tháng.
+            for (r in 0 until 6) {
+                val hasIn = (0 until 7).any { c -> !cells[r * 7 + c].outside }
+                views.setViewVisibility(
+                    MONTH_ROW_IDS[r], if (hasIn) View.VISIBLE else View.GONE
+                )
+            }
+            detailKey = selDate
+        }
+
+        // Chi tiết ngày đã chọn: chỉ giờ In / Out, đủ→xanh, thiếu→đỏ, đậm.
+        if (detailKey != null) {
+            views.setViewVisibility(R.id.widget_day_detail, View.VISIBLE)
+            views.setTextViewText(R.id.widget_day_detail, dayDetail(detailKey, calAll))
+            val sc = statusChar(detailKey, calAll, today, false)
+            views.setTextColor(
+                R.id.widget_day_detail,
+                if (sc == "D") 0xFF2E9E4F.toInt() else 0xFFE53935.toInt()
+            )
+        } else {
+            views.setViewVisibility(R.id.widget_day_detail, View.GONE)
+        }
+
+        mgr.updateAppWidget(id, views)
+    }
+
+    // ---------- Lưới lịch (tính trong Kotlin) ----------
+
+    private data class Cell(val day: Int, val key: String, val outside: Boolean)
+
+    private fun weekGrid(todayKey: String, wOff: Int): List<Cell> {
+        val base = cal(todayKey)
+        base.add(Calendar.DAY_OF_YEAR, wOff * 7)
+        // Lùi về Chủ Nhật.
+        base.add(Calendar.DAY_OF_YEAR, -(base.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY))
+        val out = ArrayList<Cell>(7)
+        for (i in 0 until 7) {
+            out.add(Cell(base.get(Calendar.DAY_OF_MONTH), key(base), false))
+            base.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return out
+    }
+
+    private fun monthGrid(todayKey: String, mOff: Int): List<Cell> {
+        val first = cal(todayKey)
+        first.set(Calendar.DAY_OF_MONTH, 1)
+        first.add(Calendar.MONTH, mOff)
+        val month = first.get(Calendar.MONTH)
+        val grid = first.clone() as Calendar
+        grid.add(Calendar.DAY_OF_YEAR, -(grid.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY))
+        val out = ArrayList<Cell>(42)
+        for (i in 0 until 42) {
+            out.add(
+                Cell(
+                    grid.get(Calendar.DAY_OF_MONTH), key(grid),
+                    grid.get(Calendar.MONTH) != month
+                )
+            )
+            grid.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return out
+    }
+
+    private fun weekLabel(cells: List<Cell>): String {
+        if (cells.isEmpty()) return ""
+        fun dm(k: String) = k.split("-").let { if (it.size == 3) "${it[2]}/${it[1]}" else k }
+        return "${dm(cells.first().key)} – ${dm(cells.last().key)}"
+    }
+
+    private fun monthLabel(todayKey: String, mOff: Int): String {
+        val c = cal(todayKey)
+        c.set(Calendar.DAY_OF_MONTH, 1)
+        c.add(Calendar.MONTH, mOff)
+        return "Tháng ${c.get(Calendar.MONTH) + 1}/${c.get(Calendar.YEAR)}"
+    }
+
+    // ---------- Vẽ ô + chi tiết ----------
+
+    private fun paintCell(
+        context: Context,
+        views: RemoteViews,
+        cellId: Int,
+        cell: Cell,
+        calAll: JSONObject?,
+        today: String,
+        selDate: String,
+    ) {
+        views.setTextViewText(cellId, cell.day.toString())
+        val sChar = statusChar(cell.key, calAll, today, cell.outside)
+        views.setTextColor(cellId, statusColor(sChar, cell.outside))
+        val selected = cell.key == selDate
+        views.setInt(
+            cellId, "setBackgroundResource",
+            if (selected) R.drawable.widget_cell_selected else 0
+        )
+        views.setOnClickPendingIntent(cellId, selectIntent(context, cell.key))
+    }
+
+    private fun dayDetail(selDate: String, calAll: JSONObject?): String {
+        val rec = calAll?.optJSONObject(selDate)
+        val ci = rec?.optString("ci", "") ?: ""
+        val co = rec?.optString("co", "") ?: ""
+        val dmy = selDate.split("-").let { if (it.size == 3) "${it[2]}/${it[1]}" else selDate }
+        return "$dmy · In ${if (ci.isNotEmpty()) ci else "--:--"} · Out ${if (co.isNotEmpty()) co else "--:--"}"
+    }
+
+    /// Trạng thái 1 ngày: ưu tiên bản ghi thực; nếu không có thì cuối tuần/
+    /// tương lai = '-', ngày thường đã qua = 'B' (thiếu cả 2).
+    private fun statusChar(
+        key: String,
+        calAll: JSONObject?,
+        today: String,
+        outside: Boolean
+    ): String {
+        val rec = calAll?.optJSONObject(key)
+        if (rec != null) return rec.optString("s", "B")
+        if (isWeekend(key) || key > today) return "-"
+        return "B"
+    }
+
+    private fun statusColor(s: String, outside: Boolean): Int {
+        if (outside) return 0xFFB0BEC5.toInt()
+        return when (s) {
+            "D" -> 0xFF2E9E4F.toInt() // xanh đủ
+            "O" -> 0xFFF57C00.toInt() // cam thiếu out
+            "I" -> 0xFFF9A825.toInt() // vàng thiếu in
+            "B" -> 0xFFE53935.toInt() // đỏ thiếu cả 2
+            else -> 0xFF90A4AE.toInt() // xám (cuối tuần/tương lai)
+        }
+    }
+
+    // ---------- PendingIntent (self-broadcast, xử lý trong onReceive) ----------
+
+    private fun selectIntent(context: Context, dateKey: String): PendingIntent {
+        val intent = Intent(context, ClockWidgetProvider::class.java)
+            .setAction(ACTION_SELECT)
+            .setData(Uri.parse("widget://select/$dateKey"))
+            .putExtra("date", dateKey)
+        return PendingIntent.getBroadcast(
+            context, dateKey.hashCode(), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    // ---------- Tiện ích ngày ----------
+
+    private fun parseObj(json: String): JSONObject? =
+        if (json.isEmpty()) null else try { JSONObject(json) } catch (e: Exception) { null }
+
+    private fun cal(key: String): Calendar {
+        val c = Calendar.getInstance()
+        val p = key.split("-")
+        if (p.size == 3) {
+            val y = p[0].toIntOrNull()
+            val m = p[1].toIntOrNull()
+            val d = p[2].toIntOrNull()
+            if (y != null && m != null && d != null) {
+                c.set(y, m - 1, d, 0, 0, 0)
+                c.set(Calendar.MILLISECOND, 0)
+            }
+        }
+        return c
+    }
+
+    private fun key(c: Calendar): String {
+        val y = c.get(Calendar.YEAR)
+        val m = c.get(Calendar.MONTH) + 1
+        val d = c.get(Calendar.DAY_OF_MONTH)
+        return "%04d-%02d-%02d".format(y, m, d)
+    }
+
+    private fun isWeekend(key: String): Boolean {
+        val dow = cal(key).get(Calendar.DAY_OF_WEEK)
+        return dow == Calendar.SATURDAY || dow == Calendar.SUNDAY
+    }
+
+    private fun todayKey(): String = key(Calendar.getInstance())
+
+    companion object {
+        private const val ACTION_SELECT = "ai.blazeup.chamcong_test.WIDGET_SELECT"
+
+        private val WEEK_IDS = intArrayOf(
+            R.id.week_c0, R.id.week_c1, R.id.week_c2, R.id.week_c3,
+            R.id.week_c4, R.id.week_c5, R.id.week_c6
+        )
+        private val MONTH_ROW_IDS = intArrayOf(
+            R.id.m_row0, R.id.m_row1, R.id.m_row2, R.id.m_row3, R.id.m_row4, R.id.m_row5
+        )
+        private val MONTH_IDS = intArrayOf(
+            R.id.m_0, R.id.m_1, R.id.m_2, R.id.m_3, R.id.m_4, R.id.m_5, R.id.m_6,
+            R.id.m_7, R.id.m_8, R.id.m_9, R.id.m_10, R.id.m_11, R.id.m_12, R.id.m_13,
+            R.id.m_14, R.id.m_15, R.id.m_16, R.id.m_17, R.id.m_18, R.id.m_19, R.id.m_20,
+            R.id.m_21, R.id.m_22, R.id.m_23, R.id.m_24, R.id.m_25, R.id.m_26, R.id.m_27,
+            R.id.m_28, R.id.m_29, R.id.m_30, R.id.m_31, R.id.m_32, R.id.m_33, R.id.m_34,
+            R.id.m_35, R.id.m_36, R.id.m_37, R.id.m_38, R.id.m_39, R.id.m_40, R.id.m_41
+        )
+    }
+}

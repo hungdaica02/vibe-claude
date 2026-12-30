@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vòng tròn cố định (viền, không tô), canh giữa → không bị kéo thành elip. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="center" android:width="30dp" android:height="30dp">
+        <shape android:shape="oval">
+            <solid android:color="#00000000" />
+            <stroke android:width="2dp" android:color="#0D47A1" />
+        </shape>
+    </item>
+</layer-list>

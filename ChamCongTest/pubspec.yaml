@@ -1,0 +1,41 @@
+name: chamcong_test
+description: "App test chấm công BlazeUp (clock in/out) — QC."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.6.0
+  http_parser: ^4.1.2
+  flutter_secure_storage: ^11.2.0
+  image_picker: ^1.1.2
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.9.4
+  flutter_timezone: ^3.0.1
+  geolocator: ^13.0.1
+  geocoding: ^3.0.0
+  path_provider: ^2.1.4
+  mobile_scanner: ^5.2.3
+  table_calendar: ^3.1.2
+  home_widget: ^0.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon.png"
+  adaptive_icon_background: "#1565C0"
+  adaptive_icon_foreground: "assets/icon.png"
+
+flutter:
+  uses-material-design: true
