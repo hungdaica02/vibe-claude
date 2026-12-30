@@ -19,8 +19,11 @@ import 'settings_page.dart';
 /// Màn chính sau khi đăng nhập: 2 nút Clock In / Clock Out kèm đồng hồ.
 /// Params (workplace, type, GPS, comment, ảnh) sửa được ngay trên màn hình.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.state});
+  const HomePage({super.key, required this.state, this.extraActions = const []});
   final AppState state;
+
+  /// Nút thêm vào AppBar (desktop: nút chọn giao diện) — tránh phần tử nổi đè.
+  final List<Widget> extraActions;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -364,6 +367,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       appBar: AppBar(
         title: const Text('Chấm Công'),
         actions: [
+          ...widget.extraActions,
           IconButton(
             tooltip: 'Lịch sử',
             icon: const Icon(Icons.calendar_month_outlined),

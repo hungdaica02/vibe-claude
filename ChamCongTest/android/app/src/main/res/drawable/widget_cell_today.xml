@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vòng tròn TÔ xanh lá nhẹ cho "hôm nay", canh giữa → không bị kéo thành elip. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="center" android:width="30dp" android:height="30dp">
+        <shape android:shape="oval">
+            <solid android:color="#C8E6C9" />
+        </shape>
+    </item>
+</layer-list>

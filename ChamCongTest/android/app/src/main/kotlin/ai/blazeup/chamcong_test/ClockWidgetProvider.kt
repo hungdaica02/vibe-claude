@@ -1,5 +1,6 @@
 package ai.blazeup.chamcong_test
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -33,14 +34,24 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         widgetData: SharedPreferences
     ) {
         appWidgetIds.forEach { id -> render(context, appWidgetManager, id, widgetData) }
+        // Đảm bảo luôn có alarm nửa đêm trong khi widget còn tồn tại.
+        scheduleMidnight(context)
     }
 
-    // Widget vừa được thêm → kéo trạng thái + lịch mới nhất từ BE ngay.
+    // Widget vừa được thêm → kéo trạng thái + lịch mới nhất từ BE ngay,
+    // và đặt 1 lần đánh thức lúc nửa đêm để tự lật ngày.
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         HomeWidgetBackgroundIntent.getBroadcast(
             context, Uri.parse("chamcong://refresh")
         ).send()
+        scheduleMidnight(context)
+    }
+
+    // Widget bị gỡ hết → huỷ alarm nửa đêm.
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        cancelMidnight(context)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -55,11 +66,56 @@ class ClockWidgetProvider : HomeWidgetProvider() {
     // Chọn ngày: xử lý offline trong Kotlin (không điều hướng tháng khác).
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == ACTION_SELECT) {
-            val d = intent.getStringExtra("date") ?: return
-            prefs(context).edit().putString("sel_date", d).apply()
-            renderAll(context)
+        when (intent.action) {
+            ACTION_SELECT -> {
+                val d = intent.getStringExtra("date") ?: return
+                prefs(context).edit().putString("sel_date", d).apply()
+                renderAll(context)
+            }
+            // Sang ngày mới: bỏ ngày đã chọn (mặc định về hôm nay), vẽ lại,
+            // rồi đặt lại alarm cho nửa đêm hôm sau.
+            ACTION_MIDNIGHT -> {
+                prefs(context).edit().remove("sel_date").apply()
+                renderAll(context)
+                scheduleMidnight(context)
+            }
         }
+    }
+
+    // ---------- Alarm nửa đêm (1 lần/ngày, chỉ vẽ lại widget) ----------
+
+    private fun midnightIntent(context: Context): PendingIntent {
+        val intent = Intent(context, ClockWidgetProvider::class.java)
+            .setAction(ACTION_MIDNIGHT)
+        return PendingIntent.getBroadcast(
+            context, MIDNIGHT_REQ, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    /// Đặt 1 lần đánh thức lúc 00:00:05 ngày kế. setAndAllowWhileIdle chạy được
+    /// cả trong Doze, KHÔNG cần quyền exact-alarm, chỉ để lật ngày widget —
+    /// không gọi mạng, không giữ app sống. ~1 lần/ngày nên pin không đáng kể.
+    private fun scheduleMidnight(context: Context) {
+        try {
+            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val c = Calendar.getInstance()
+            c.add(Calendar.DAY_OF_YEAR, 1)
+            c.set(Calendar.HOUR_OF_DAY, 0)
+            c.set(Calendar.MINUTE, 0)
+            c.set(Calendar.SECOND, 5)
+            c.set(Calendar.MILLISECOND, 0)
+            am.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP, c.timeInMillis, midnightIntent(context)
+            )
+        } catch (_: Exception) {}
+    }
+
+    private fun cancelMidnight(context: Context) {
+        try {
+            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            am.cancel(midnightIntent(context))
+        } catch (_: Exception) {}
     }
 
     private fun renderAll(context: Context) {
@@ -87,7 +143,9 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         val outTime = data.getString("clock_out_time", "") ?: ""
         val worked = data.getString("clock_worked", "") ?: ""
 
-        // Header mở app.
+        // Header mở app + hiện ngày hôm nay (theo đồng hồ máy).
+        val todayHdr = todayKey()
+        views.setTextViewText(R.id.widget_header, "Chấm công ngày ${ddmmyyyy(todayHdr)}")
         views.setOnClickPendingIntent(
             R.id.widget_header,
             HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
@@ -254,11 +312,21 @@ class ClockWidgetProvider : HomeWidgetProvider() {
     ) {
         views.setTextViewText(cellId, cell.day.toString())
         val sChar = statusChar(cell.key, calAll, today, cell.outside)
-        views.setTextColor(cellId, statusColor(sChar, cell.outside))
+        val isToday = !cell.outside && cell.key == today
         val selected = cell.key == selDate
+        // Hôm nay: tròn TÔ xanh lá nhẹ (ưu tiên cao nhất) + chữ xanh đậm cho rõ.
+        // Ngày đang chọn (khác hôm nay): tròn chỉ VIỀN 2px, không tô.
         views.setInt(
             cellId, "setBackgroundResource",
-            if (selected) R.drawable.widget_cell_selected else 0
+            when {
+                isToday -> R.drawable.widget_cell_today
+                selected -> R.drawable.widget_cell_selected
+                else -> 0
+            }
+        )
+        views.setTextColor(
+            cellId,
+            if (isToday) 0xFF1B5E20.toInt() else statusColor(sChar, cell.outside)
         )
         views.setOnClickPendingIntent(cellId, selectIntent(context, cell.key))
     }
@@ -343,8 +411,13 @@ class ClockWidgetProvider : HomeWidgetProvider() {
 
     private fun todayKey(): String = key(Calendar.getInstance())
 
+    private fun ddmmyyyy(key: String): String =
+        key.split("-").let { if (it.size == 3) "${it[2]}/${it[1]}/${it[0]}" else key }
+
     companion object {
         private const val ACTION_SELECT = "ai.blazeup.chamcong_test.WIDGET_SELECT"
+        private const val ACTION_MIDNIGHT = "ai.blazeup.chamcong_test.WIDGET_MIDNIGHT"
+        private const val MIDNIGHT_REQ = 99001
 
         private val WEEK_IDS = intArrayOf(
             R.id.week_c0, R.id.week_c1, R.id.week_c2, R.id.week_c3,
