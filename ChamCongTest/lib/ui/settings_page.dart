@@ -6,6 +6,7 @@ import 'package:window_manager/window_manager.dart';
 import '../core/app_state.dart';
 import '../core/notifier.dart';
 import '../core/settings.dart';
+import '../core/widget_sync.dart' show resetClockWidget;
 
 /// Chỉnh khung giờ auto clock in/out và giờ nhắc (local notification).
 class SettingsPage extends StatefulWidget {
@@ -153,6 +154,14 @@ class _SettingsPageState extends State<SettingsPage> {
     );
     if (ok != true) return;
     await widget.state.blazeup.logout();
+    // Xoá cờ "hết lượt clock hôm nay" (local) để không dính trạng thái tài khoản
+    // trước; data thật sẽ lấy lại từ BE sau khi đăng nhập lại.
+    widget.state.settings.clockLimitDate = '';
+    try {
+      await widget.state.settings.save();
+    } catch (_) {}
+    // Xoá sạch dữ liệu widget ngoài (giờ/trạng thái của tài khoản cũ).
+    await resetClockWidget();
     // Desktop: cửa sổ đang ở cỡ widget nhỏ → phóng lại cỡ màn đăng nhập.
     if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
       try {

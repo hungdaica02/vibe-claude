@@ -134,9 +134,12 @@ class _DesktopShellState extends State<DesktopShell> with WindowListener {
     }
   }
 
-  bool get _limitReached =>
-      s.clockLimitDate == todayKey() ||
-      (_today?.completedToday ?? 0) >= kDailyClockLimit;
+  // ƯU TIÊN DATA BE: có data hôm nay → chỉ xét BE (phiên hoàn tất ≥ giới hạn),
+  // bỏ cờ local (tránh dính trạng thái tài khoản/ngày trước). Chưa có data → tạm
+  // dùng cờ local.
+  bool get _limitReached => _today != null
+      ? _today!.completedToday >= kDailyClockLimit
+      : s.clockLimitDate == todayKey();
 
   Future<void> _clock(String action) async {
     if (_busy) return;

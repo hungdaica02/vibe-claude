@@ -3,17 +3,64 @@ import 'package:flutter/material.dart';
 import 'store.dart';
 
 /// Toạ độ mặc định (văn phòng) — nút "default" trên màn hình trả về giá trị này.
-/// Mitalab Tower, đường Cộng Hòa (Tân Bình).
-const double kDefaultLat = 10.8027956;
-const double kDefaultLng = 106.6383091;
+/// PIN campus "Ho Chi Minh 2" (Hoàng Việt) — office CÓ cấu hình geofence radius
+/// trên tenant, nên clock OFFICE mới qua (Mitalab không có radius → bị 400).
+const double kDefaultLat = 10.7974173;
+const double kDefaultLng = 106.6599348;
 
 /// Địa chỉ cố định hiện khi ở chế độ "Mặc định" (khỏi reverse-geocode lệch).
-const String kDefaultAddress = 'Mitalab Tower, Cộng Hòa, Tân Bình';
+const String kDefaultAddress = 'Ho Chi Minh 2 — Hoàng Việt, Tân Bình';
 
 /// Giới hạn số lần clock in+out mỗi ngày của BE (theo địa điểm). Dùng để suy ra
 /// trạng thái "Đã clock hôm nay" TỪ DỮ LIỆU BE (đếm phiên hoàn tất), nên mọi
 /// nền tảng (Android/Windows/widget) đồng nhất với web, không phụ thuộc cờ local.
 const int kDailyClockLimit = 4;
+
+/// Một địa điểm đã lưu để chọn nhanh ở nút "Mặc định" (tên + tenant + lat/long).
+class SavedLocation {
+  SavedLocation({
+    required this.name,
+    this.tenant = '',
+    required this.lat,
+    required this.lng,
+  });
+  String name;
+  String tenant;
+  double lat;
+  double lng;
+
+  Map<String, dynamic> toJson() =>
+      {'name': name, 'tenant': tenant, 'lat': lat, 'lng': lng};
+
+  static SavedLocation? fromJson(dynamic j) {
+    if (j is! Map) return null;
+    final lat = j['lat'], lng = j['lng'];
+    if (lat is! num || lng is! num) return null;
+    return SavedLocation(
+      name: (j['name'] ?? '').toString(),
+      tenant: (j['tenant'] ?? '').toString(),
+      lat: lat.toDouble(),
+      lng: lng.toDouble(),
+    );
+  }
+}
+
+/// Địa điểm DỰNG SẴN (không cho xoá) — 2 office thật lấy từ admin-api/campus.
+/// HCM2 có radius (clock được); Mitalab không có radius (để test đối chiếu).
+List<SavedLocation> kBuiltinLocations() => [
+      SavedLocation(
+          name: 'Ho Chi Minh 2 (Hoàng Việt)',
+          lat: 10.7974173,
+          lng: 106.6599348),
+      SavedLocation(
+          name: 'Mitalab, Ho Chi Minh (Cộng Hòa)',
+          lat: 10.8029312,
+          lng: 106.638081),
+    ];
+
+/// Địa điểm có khớp 1 built-in không (theo toạ độ) — built-in không cho xoá.
+bool isBuiltinLocation(SavedLocation e) => kBuiltinLocations().any((b) =>
+    (b.lat - e.lat).abs() < 1e-6 && (b.lng - e.lng).abs() < 1e-6);
 
 /// Giờ-phút đơn giản (không gắn ngày).
 class Hm {
@@ -79,6 +126,9 @@ class AppSettings {
   //  - 'closeAll' : Clock Out lặp tới khi BE hết phiên mở (dọn sạch 1 lần bấm).
   String clockButtonMode = 'today';
 
+  // Địa điểm NGƯỜI DÙNG tự thêm (built-in luôn hiện sẵn, không lưu ở đây).
+  List<SavedLocation> savedLocations = [];
+
   Map<String, dynamic> toJson() => {
         'clockInStart': clockInStart.toJson(),
         'clockInEnd': clockInEnd.toJson(),
@@ -97,6 +147,7 @@ class AppSettings {
         'imageLocalPath': imageLocalPath,
         'clockLimitDate': clockLimitDate,
         'clockButtonMode': clockButtonMode,
+        'savedLocations': savedLocations.map((e) => e.toJson()).toList(),
       };
 
   void _apply(Map<String, dynamic> m) {
@@ -119,6 +170,14 @@ class AppSettings {
     final mode = m['clockButtonMode'] as String?;
     if (mode == 'be' || mode == 'today' || mode == 'closeAll') {
       clockButtonMode = mode!;
+    }
+    final locs = m['savedLocations'];
+    if (locs is List) {
+      final parsed =
+          locs.map(SavedLocation.fromJson).whereType<SavedLocation>().toList();
+      // Built-in luôn hiện sẵn → bỏ khỏi danh sách tự-thêm nếu trùng (tránh
+      // nhân đôi / tránh "xoá được built-in" do bản cũ từng lưu chúng vào đây).
+      savedLocations = parsed.where((e) => !isBuiltinLocation(e)).toList();
     }
   }
 

@@ -73,10 +73,18 @@ làm theo phần "Chạy trên macOS" là build được.
 - **Đăng xuất**: `BlazeupApi.logout()` xoá token + email + mật khẩu + tenant + phiên đã lưu
   (secure storage). Nút **"Đăng xuất"** ở **cuối trang Cài đặt** (kèm mục Account hiển thị
   email/tenant đang đăng nhập). Trên **desktop**, sau khi logout cửa sổ **phóng lại cỡ login
-  440×720 + center + title "Chấm Công"**, rồi về `LoginPage`.
+  440×720 + center + title "Chấm Công"**, rồi về `LoginPage`. Logout còn **xoá cờ local
+  `clockLimitDate`** + gọi **`resetClockWidget()`** (xoá giờ/trạng thái/lịch của widget ngoài)
+  để **không dính state của tài khoản trước**.
   > **Lưu ý dữ liệu theo máy**: phiên lưu ở **Keychain/Keystore/Credential Locker của từng
   > máy** → **không đồng bộ** giữa Windows/macOS/điện thoại. Nếu desktop hiện **sai tài khoản
   > / không có data**, dùng **Đăng xuất** rồi đăng nhập lại đúng tài khoản.
+- **Ưu tiên data BE cho nút khóa "Đã clock hôm nay"**: khi ĐÃ tải được trạng thái hôm nay từ
+  BE → **chỉ xét BE** (`completedToday >= kDailyClockLimit`), **bỏ qua cờ local**; chỉ khi
+  **chưa có data BE** (offline/chưa tải) mới tạm dùng cờ `clockLimitDate`. Áp dụng **đồng
+  nhất** cho home (`home_page.dart`), desktop (`desktop_shell.dart `_limitReached``), và
+  widget (`widget_sync.dart`). → tránh kẹt trạng thái của **tài khoản/ngày trước**, luôn khớp
+  web. **Lấy mốc ngày theo đồng hồ máy.**
 - **Desktop UI: `lib/ui/desktop_shell.dart`** — `DesktopShell` + enum `DeskView`
   (small/week/month/full), dùng `window_manager` để đổi cỡ cửa sổ. View "full" nhúng lại
   `HomePage` và truyền nút `[ ]` qua tham số `HomePage(extraActions: [...])` để nút nằm
@@ -157,6 +165,8 @@ Nếu muốn cửa sổ nhỏ "nổi" như widget thật: trong `DesktopShell._a
 - [ ] Lịch tuần/tháng: hôm nay tròn xanh, ngày chọn tròn viền, màu trạng thái, chi tiết In/Out.
 - [ ] Trang **Attendance** mở được, đối chiếu BE ↔ Local, bộ chọn 3 chế độ + nút "Chạy … ngay".
 - [ ] **Đăng xuất** ở cuối Cài đặt: về LoginPage, cửa sổ phóng lại cỡ login; đăng nhập lại OK.
+- [ ] **Đổi tài khoản**: logout tài khoản A (đã clock đủ) → login tài khoản B (chưa clock) →
+      nút phải là **Clock In**, data/giờ đúng của B (không kẹt "Đã clock hôm nay" của A).
 - [ ] Kéo/thu nhỏ/đóng cửa sổ bình thường (title bar không bị mất).
 - [ ] Auto: bật switch, tới khung giờ + app đang mở → tự clock; app tắt thì không.
 

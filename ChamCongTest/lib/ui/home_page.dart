@@ -200,6 +200,24 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   bool _locating = false;
 
+  /// Lấy 1 lần vị trí GPS của máy (kiểm quyền + dịch vụ). Throw nếu lỗi.
+  Future<Position> _getPosition() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      throw 'GPS đang tắt, hãy bật Vị trí trên máy';
+    }
+    var perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied) {
+      perm = await Geolocator.requestPermission();
+    }
+    if (perm == LocationPermission.denied ||
+        perm == LocationPermission.deniedForever) {
+      throw 'Chưa cấp quyền vị trí';
+    }
+    return Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+    );
+  }
+
   /// Lấy GPS hiện tại của máy, điền vào ô lat/lng.
   Future<void> _useCurrentLocation() async {
     if (_locating) return;
@@ -208,22 +226,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       _error = null;
     });
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        throw 'GPS đang tắt, hãy bật Vị trí trên máy';
-      }
-      var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
-      }
-      if (perm == LocationPermission.denied ||
-          perm == LocationPermission.deniedForever) {
-        throw 'Chưa cấp quyền vị trí';
-      }
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-        ),
-      );
+      final pos = await _getPosition();
       if (mounted) {
         setState(() {
           _lat.text = pos.latitude.toString();
@@ -240,15 +243,173 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
-  /// Trả ô lat/lng về toạ độ mặc định (văn phòng).
-  Future<void> _resetLocationDefault() async {
+  /// Đặt ô lat/lng theo 1 địa điểm đã lưu.
+  void _applyLocation(SavedLocation loc) {
     setState(() {
-      _lat.text = kDefaultLat.toString();
-      _lng.text = kDefaultLng.toString();
-      _defaultLoc = true;
+      _lat.text = loc.lat.toString();
+      _lng.text = loc.lng.toString();
+      _defaultLoc = (loc.lat - kDefaultLat).abs() < 1e-6 &&
+          (loc.lng - kDefaultLng).abs() < 1e-6;
     });
-    await _saveParams();
+    _saveParams();
     _updateAddress();
+  }
+
+  /// Lấy GPS hiện tại và THÊM vào danh sách địa điểm với tên "Vị trí hiện tại N".
+  Future<void> _addCurrentAsLocation() async {
+    if (_locating) return;
+    setState(() {
+      _locating = true;
+      _error = null;
+    });
+    try {
+      final pos = await _getPosition();
+      final n = s.savedLocations
+              .where((e) => e.name.startsWith('Vị trí hiện tại'))
+              .length +
+          1;
+      final loc = SavedLocation(
+          name: 'Vị trí hiện tại $n', lat: pos.latitude, lng: pos.longitude);
+      s.savedLocations.add(loc);
+      await s.save();
+      if (mounted) {
+        setState(() {});
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Đã thêm "${loc.name}" vào danh sách')),
+        );
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Lấy vị trí lỗi: $e');
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  /// Hộp thoại nhập tay 1 địa điểm (tên + tenant + lat + long).
+  Future<SavedLocation?> _addManualLocationDialog() async {
+    final name = TextEditingController();
+    final lat = TextEditingController();
+    final lng = TextEditingController();
+    return showDialog<SavedLocation>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Thêm địa điểm'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+                controller: name,
+                decoration: const InputDecoration(labelText: 'Tên')),
+            TextField(
+                controller: lat,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true, signed: true),
+                decoration: const InputDecoration(labelText: 'Lat')),
+            TextField(
+                controller: lng,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true, signed: true),
+                decoration: const InputDecoration(labelText: 'Long')),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Huỷ')),
+          FilledButton(
+            onPressed: () {
+              final la = double.tryParse(lat.text.trim().replaceAll(',', '.'));
+              final ln = double.tryParse(lng.text.trim().replaceAll(',', '.'));
+              if (la == null || ln == null) {
+                ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
+                    content: Text('Lat/Long không hợp lệ')));
+                return;
+              }
+              Navigator.pop(
+                  ctx,
+                  SavedLocation(
+                      name: name.text.trim().isEmpty
+                          ? 'Địa điểm'
+                          : name.text.trim(),
+                      lat: la,
+                      lng: ln));
+            },
+            child: const Text('Thêm'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Nút "Mặc định" → danh sách địa điểm để chọn (+ Thêm / Xoá).
+  Future<void> _pickDefaultLocation() async {
+    final chosen = await showDialog<SavedLocation>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
+          contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          title: const Text('Chọn địa điểm mặc định',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: Builder(builder: (_) {
+              // Built-in (không xoá) hiện trước, rồi tới địa điểm tự thêm (xoá được).
+              final items = <({SavedLocation loc, bool deletable})>[
+                ...kBuiltinLocations().map((e) => (loc: e, deletable: false)),
+                ...s.savedLocations.map((e) => (loc: e, deletable: true)),
+              ];
+              return ListView.builder(
+                shrinkWrap: true,
+                itemCount: items.length,
+                itemBuilder: (_, i) {
+                  final loc = items[i].loc;
+                  final deletable = items[i].deletable;
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(loc.name.isEmpty ? '(không tên)' : loc.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text('${loc.lat}, ${loc.lng}'),
+                    trailing: deletable
+                        ? IconButton(
+                            icon: const Icon(Icons.delete_outline, size: 20),
+                            tooltip: 'Xoá',
+                            onPressed: () async {
+                              setD(() => s.savedLocations.remove(loc));
+                              await s.save();
+                              if (mounted) setState(() {});
+                            },
+                          )
+                        : null,
+                    onTap: () => Navigator.pop(ctx, loc),
+                  );
+                },
+              );
+            }),
+          ),
+          actions: [
+            TextButton.icon(
+              icon: const Icon(Icons.add),
+              label: const Text('Thêm'),
+              onPressed: () async {
+                final added = await _addManualLocationDialog();
+                if (added != null) {
+                  setD(() => s.savedLocations.add(added));
+                  await s.save();
+                  if (mounted) setState(() {});
+                }
+              },
+            ),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Đóng')),
+          ],
+        ),
+      ),
+    );
+    if (chosen != null) _applyLocation(chosen);
   }
 
   /// Bật camera quét QR, lấy giá trị bỏ vào ô params.
@@ -378,11 +539,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ? (_today?.clockedIn ?? false)
         : (_today?.rawClockedIn ?? false);
     final hasToday = _today != null;
-    // Hết lượt clock hôm nay → khóa nút. Suy từ cả cờ local (BE từng trả giới
-    // hạn trên máy này) LẪN dữ liệu BE (số phiên hoàn tất ≥ giới hạn) để đồng
-    // nhất giữa Android/Windows/widget/web.
-    final limitReached = s.clockLimitDate == todayKey() ||
-        (_today?.completedToday ?? 0) >= kDailyClockLimit;
+    // Hết lượt clock hôm nay → khóa nút. ƯU TIÊN DATA BE: đã có dữ liệu hôm nay
+    // thì CHỈ xét BE (số phiên hoàn tất ≥ giới hạn), bỏ qua cờ local — tránh kẹt
+    // trạng thái của tài khoản/ngày trước. Chỉ khi chưa có data BE mới tạm dùng
+    // cờ local. Đồng nhất với web/widget.
+    final limitReached = hasToday
+        ? (_today!.completedToday >= kDailyClockLimit)
+        : (s.clockLimitDate == todayKey());
     // Đang tải trạng thái lần đầu từ API (chưa có dữ liệu) → chưa cho bấm.
     final firstLoad = !hasToday && _loadingToday;
     return Scaffold(
@@ -571,14 +734,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.my_location, size: 18),
-                    label: const Text('Vị trí hiện tại'),
+                    label: const Text('Hiện tại'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                IconButton(
+                  tooltip: 'Thêm vị trí hiện tại vào danh sách',
+                  onPressed: _locating ? null : _addCurrentAsLocation,
+                  icon: const Icon(Icons.add_location_alt_outlined),
+                ),
+                const SizedBox(width: 4),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: _locating ? null : _resetLocationDefault,
-                    icon: const Icon(Icons.restore, size: 18),
+                    onPressed: _locating ? null : _pickDefaultLocation,
+                    icon: const Icon(Icons.list, size: 18),
                     label: const Text('Mặc định'),
                   ),
                 ),

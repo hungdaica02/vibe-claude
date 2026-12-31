@@ -41,9 +41,12 @@ Future<void> syncClockWidget(
   try {
     final limitDate =
         await HomeWidget.getWidgetData<String>('clock_limit_date');
-    // Hết lượt: cờ local HOẶC suy từ BE (phiên hoàn tất ≥ giới hạn) → đồng nhất.
-    final limitReached = limitDate == _todayStr() ||
-        (today?.completedToday ?? 0) >= kDailyClockLimit;
+    // ƯU TIÊN DATA BE: có data hôm nay → chỉ xét BE (phiên hoàn tất ≥ giới hạn),
+    // bỏ qua cờ local (tránh dính trạng thái tài khoản/ngày cũ). Chỉ khi CHƯA có
+    // data BE (offline / chưa tải) mới tạm dùng cờ local.
+    final limitReached = today != null
+        ? today.completedToday >= kDailyClockLimit
+        : limitDate == _todayStr();
 
     // Widget ngoài LUÔN dùng chế độ "Today": chỉ tính phiên mở bắt đầu hôm nay
     // (lọc phiên treo qua đêm). Bộ chọn chế độ be/closeAll chỉ áp cho app.
@@ -105,6 +108,24 @@ Future<void> markClockLimitReached([AppSettings? s]) async {
 
 /// yyyy-MM-dd hôm nay (dùng để so với clockLimitDate đã lưu).
 String todayKey() => _todayStr();
+
+/// Xoá sạch dữ liệu widget khi ĐĂNG XUẤT (tránh widget hiển thị giờ/trạng thái
+/// của tài khoản trước). Reset nút về "Clock In", nhãn giờ trống, bỏ cờ hết lượt.
+Future<void> resetClockWidget() async {
+  try {
+    await HomeWidget.saveWidgetData<String>('clock_status', 'none');
+    await HomeWidget.saveWidgetData<bool>('clock_limit', false);
+    await HomeWidget.saveWidgetData<String>('clock_limit_date', '');
+    await HomeWidget.saveWidgetData<String>('clock_in_time', '');
+    await HomeWidget.saveWidgetData<String>('clock_out_time', '');
+    await HomeWidget.saveWidgetData<String>('clock_closed_min', '0');
+    await HomeWidget.saveWidgetData<String>('clock_open_since', '0');
+    await HomeWidget.saveWidgetData<String>('clock_api_min', '0');
+    await HomeWidget.saveWidgetData<bool>('clock_busy', false);
+    await HomeWidget.saveWidgetData<String>('cal_all', '{}');
+    await HomeWidget.updateWidget(androidName: _kAndroidWidget);
+  } catch (_) {}
+}
 
 String _dkey(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
