@@ -10,6 +10,11 @@ const double kDefaultLng = 106.6383091;
 /// Địa chỉ cố định hiện khi ở chế độ "Mặc định" (khỏi reverse-geocode lệch).
 const String kDefaultAddress = 'Mitalab Tower, Cộng Hòa, Tân Bình';
 
+/// Giới hạn số lần clock in+out mỗi ngày của BE (theo địa điểm). Dùng để suy ra
+/// trạng thái "Đã clock hôm nay" TỪ DỮ LIỆU BE (đếm phiên hoàn tất), nên mọi
+/// nền tảng (Android/Windows/widget) đồng nhất với web, không phụ thuộc cờ local.
+const int kDailyClockLimit = 4;
+
 /// Giờ-phút đơn giản (không gắn ngày).
 class Hm {
   const Hm(this.hour, this.minute);

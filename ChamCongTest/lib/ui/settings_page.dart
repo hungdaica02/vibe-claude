@@ -1,4 +1,7 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../core/app_state.dart';
 import '../core/notifier.dart';
@@ -100,10 +103,68 @@ class _SettingsPageState extends State<SettingsPage> {
                 label: const Text('Áp dụng & đặt lại lịch nhắc'),
               ),
             ),
+            const Divider(),
+            _header(t, 'Tài khoản'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: Text(
+                widget.state.blazeup.email.isEmpty
+                    ? 'Đang đăng nhập'
+                    : 'Đang đăng nhập: ${widget.state.blazeup.email}'
+                        '${widget.state.blazeup.tenantName.isNotEmpty ? ' · ${widget.state.blazeup.tenantName}' : ''}',
+                style: t.textTheme.bodySmall
+                    ?.copyWith(color: t.colorScheme.onSurfaceVariant),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: t.colorScheme.error,
+                  foregroundColor: t.colorScheme.onError,
+                ),
+                onPressed: _logout,
+                icon: const Icon(Icons.logout),
+                label: const Text('Đăng xuất'),
+              ),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _logout() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Đăng xuất?'),
+        content: const Text(
+            'Thoát tài khoản hiện tại để đăng nhập lại. Xoá phiên + mật khẩu đã lưu trên máy này.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Huỷ')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Đăng xuất')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await widget.state.blazeup.logout();
+    // Desktop: cửa sổ đang ở cỡ widget nhỏ → phóng lại cỡ màn đăng nhập.
+    if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+      try {
+        await windowManager.setSize(const Size(440, 720));
+        await windowManager.setTitle('Chấm Công');
+        await windowManager.center();
+      } catch (_) {}
+    }
+    widget.state.changed(); // main rebuild → về LoginPage
+    if (!mounted) return;
+    // Đóng mọi trang đã push (Settings, ...) để lộ root (giờ là LoginPage).
+    Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
   Widget _header(ThemeData t, String text) => Padding(

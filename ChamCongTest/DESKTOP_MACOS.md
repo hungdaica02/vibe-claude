@@ -17,10 +17,16 @@ làm theo phần "Chạy trên macOS" là build được.
 
   | View | Nội dung | Cỡ cửa sổ |
   |------|----------|-----------|
-  | **Widget nhỏ** | 1 nút Clock động + nhãn `In hh:mm`, `Out hh:mm`, (tổng giờ) | 300 × 230 |
-  | **Widget vừa – tuần** | nút Clock + lịch TUẦN (CN→T7) + chi tiết ngày chọn | 400 × 380 |
-  | **Widget lớn – tháng** | nút Clock + lịch THÁNG + chi tiết ngày chọn | 440 × 560 |
-  | **Đầy đủ – mobile** | nguyên trang mobile (clock, params, lịch sử, cài đặt…) | 460 × 700 |
+  | **Widget nhỏ** | 1 nút Clock động + nhãn `In hh:mm`, `Out hh:mm`, nhãn **Tổng** | 300 × 230 |
+  | **Widget vừa – tuần** | nút Clock + nhãn **Tổng** + lịch TUẦN (CN→T7) + chi tiết ngày chọn | 400 × 380 |
+  | **Widget lớn – tháng** | nút Clock + nhãn **Tổng** + lịch THÁNG + chi tiết ngày chọn | 440 × 560 |
+  | **Đầy đủ – mobile** | nguyên trang mobile (clock, params, lịch sử, Attendance, cài đặt…) | 460 × 700 |
+
+- **Nhãn "Tổng"** (cả 3 view widget nhỏ/tuần/tháng): định dạng `Tổng: {local} - {API}`.
+  - **local** (giờ máy): tính từ **giờ vào đầu tiên → giờ ra cuối** trong ngày (hoặc tới
+    hiện tại nếu đang trong ca) — in **đậm + cỡ chữ to hơn**.
+  - **API**: `today.workedMinutes` BE trả — font **thường**. Hai giá trị để **đối chiếu**
+    (BE có thể lệch do lỗi phiên trùng — xem README/Attendance).
 
 - **1 nút Clock động** (giống app mobile & widget Android):
   - chưa in → **Clock In** (xanh lá) · đang trong ca → **Clock Out** (cam)
@@ -54,7 +60,23 @@ làm theo phần "Chạy trên macOS" là build được.
 - Logic & API: `lib/core/` — `BlazeupApi` (login/OTP, `clock`, `todayStatusFull`, `history`),
   `AutoClock`, `AppSettings`, `widget_sync` (chỉ dùng cho widget Android).
 - Mobile UI: `lib/ui/home_page.dart` (trang đầy đủ), `history_page.dart`, `settings_page.dart`,
-  `login_page.dart`, `qr_scan_page.dart`.
+  `login_page.dart`, `qr_scan_page.dart`, **`attendance_page.dart`** (đối chiếu BE ↔ Local).
+- **Trang Attendance** (`attendance_page.dart`): lấy `historyRaw` + `todaySummaryRaw` của BE,
+  so **giờ/tổng BE** với **giờ/tổng Local**, cảnh báo **ngày lỗi** (phiên mở trùng / chồng
+  lấn / treo qua đêm). Có **bộ chọn 3 chế độ nút Clock** đặt **sau nhãn cảnh báo đỏ**:
+  - `today` (mặc định) — chỉ tính phiên mở **bắt đầu hôm nay** (lọc phiên treo qua đêm).
+  - `be` — theo nguyên trạng `currentSession` của BE.
+  - `closeAll` — Clock Out lặp tới khi BE hết phiên mở (`clockOutAll`).
+  - Kèm **1 nút riêng** "Chạy chế độ … ngay" (`_runMode`) chạy chế độ đang chọn tức thì —
+    hàm độc lập với nút Clock ở home/widget.
+  - **Widget ngoài (Android) LUÔN dùng `today`**; bộ chọn be/closeAll chỉ áp cho app/desktop.
+- **Đăng xuất**: `BlazeupApi.logout()` xoá token + email + mật khẩu + tenant + phiên đã lưu
+  (secure storage). Nút **"Đăng xuất"** ở **cuối trang Cài đặt** (kèm mục Account hiển thị
+  email/tenant đang đăng nhập). Trên **desktop**, sau khi logout cửa sổ **phóng lại cỡ login
+  440×720 + center + title "Chấm Công"**, rồi về `LoginPage`.
+  > **Lưu ý dữ liệu theo máy**: phiên lưu ở **Keychain/Keystore/Credential Locker của từng
+  > máy** → **không đồng bộ** giữa Windows/macOS/điện thoại. Nếu desktop hiện **sai tài khoản
+  > / không có data**, dùng **Đăng xuất** rồi đăng nhập lại đúng tài khoản.
 - **Desktop UI: `lib/ui/desktop_shell.dart`** — `DesktopShell` + enum `DeskView`
   (small/week/month/full), dùng `window_manager` để đổi cỡ cửa sổ. View "full" nhúng lại
   `HomePage` và truyền nút `[ ]` qua tham số `HomePage(extraActions: [...])` để nút nằm
@@ -131,7 +153,10 @@ Nếu muốn cửa sổ nhỏ "nổi" như widget thật: trong `DesktopShell._a
 - [ ] Mở app ra **widget nhỏ**, nút `[ ]` đổi đủ 4 view, cửa sổ đổi cỡ đúng.
 - [ ] Nút Clock gọi API thật (IN/OUT), trạng thái + nhãn giờ cập nhật.
 - [ ] Hết lượt trong ngày → nút xám "Đã clock hôm nay".
+- [ ] Nhãn **Tổng** hiện đủ ở cả 3 view (nhỏ/tuần/tháng), local đậm+to, API thường.
 - [ ] Lịch tuần/tháng: hôm nay tròn xanh, ngày chọn tròn viền, màu trạng thái, chi tiết In/Out.
+- [ ] Trang **Attendance** mở được, đối chiếu BE ↔ Local, bộ chọn 3 chế độ + nút "Chạy … ngay".
+- [ ] **Đăng xuất** ở cuối Cài đặt: về LoginPage, cửa sổ phóng lại cỡ login; đăng nhập lại OK.
 - [ ] Kéo/thu nhỏ/đóng cửa sổ bình thường (title bar không bị mất).
 - [ ] Auto: bật switch, tới khung giờ + app đang mở → tự clock; app tắt thì không.
 

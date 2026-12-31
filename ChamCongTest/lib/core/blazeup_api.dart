@@ -175,6 +175,7 @@ class TodayStatus {
     required this.clockedIn,
     required this.clockedToday,
     this.rawClockedIn = false,
+    this.completedToday = 0,
     this.clockInAt,
     this.clockOutAt,
     this.workedMinutes,
@@ -186,6 +187,11 @@ class TodayStatus {
   /// currentSession.status == CLOCKED_IN NGUYÊN BẢN từ BE (còn phiên mở bất kỳ,
   /// kể cả treo qua đêm). Dùng cho chế độ nút "theo BE".
   final bool rawClockedIn;
+
+  /// Số phiên HOÀN TẤT (có cả clock in & out) trong NGÀY HÔM NAY — suy từ
+  /// HISTORY của BE. Dùng để biết đã chạm giới hạn clock/ngày (độc lập với cờ
+  /// local, nên mọi nền tảng — Android/Windows/widget — đồng nhất với web).
+  final int completedToday;
 
   /// Hôm nay đã có ít nhất một lần clock in.
   final bool clockedToday;
@@ -411,6 +417,21 @@ class BlazeupApi {
     }
   }
 
+  /// Đăng xuất: xoá phiên + thông tin đăng nhập khỏi bộ nhớ máy (cả token lẫn
+  /// mật khẩu) để lần sau phải đăng nhập lại. Dùng chung Android/Windows/macOS.
+  Future<void> logout() async {
+    accessToken = '';
+    email = '';
+    _password = '';
+    tenantId = '';
+    tenantName = '';
+    me = null;
+    _pendingEmail = '';
+    _pendingPassword = '';
+    _pendingTenant = null;
+    await Store.delete(_key);
+  }
+
   Future<void> _save() => Store.writeJson(_key, {
         'email': email,
         'password': _password,
@@ -629,20 +650,41 @@ class BlazeupApi {
     final sum = await todaySummary();
     DateTime? inAt = sum.clockInAt;
     DateTime? outAt = sum.clockOutAt;
+    var completedToday = 0;
     try {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
-      final list = await history(today, today);
-      if (list.isNotEmpty) {
-        final d = list.first;
-        if (d.clockIn != null) inAt = d.clockIn;
-        if (d.clockOut != null) outAt = d.clockOut;
+      // Dùng HISTORY THÔ để vừa lấy giờ vào/ra, vừa đếm phiên hoàn tất hôm nay.
+      final recs =
+          await historyRaw(today, today.add(const Duration(days: 1)));
+      DateTime? firstIn, lastOut;
+      for (final r in recs) {
+        if (r.date.year != today.year ||
+            r.date.month != today.month ||
+            r.date.day != today.day) {
+          continue;
+        }
+        for (final s in r.sessions) {
+          final ci = s.clockIn;
+          final co = s.clockOut;
+          if (ci != null && (firstIn == null || ci.isBefore(firstIn))) {
+            firstIn = ci;
+          }
+          if (co != null && (lastOut == null || co.isAfter(lastOut))) {
+            lastOut = co;
+          }
+          // Phiên hoàn tất = có cả in & out.
+          if (ci != null && co != null) completedToday++;
+        }
       }
+      if (firstIn != null) inAt = firstIn;
+      if (lastOut != null) outAt = lastOut;
     } catch (_) {}
     return TodayStatus(
       clockedIn: sum.clockedIn,
       clockedToday: sum.clockedToday,
       rawClockedIn: sum.rawClockedIn,
+      completedToday: completedToday,
       clockInAt: inAt,
       clockOutAt: outAt,
       workedMinutes: sum.workedMinutes,

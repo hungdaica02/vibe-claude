@@ -113,10 +113,15 @@ class _DesktopShellState extends State<DesktopShell> with WindowListener {
 
   Future<void> _refresh() async {
     try {
+      debugPrint('[desktop] refresh: loggedIn=${api.isLoggedIn} '
+          'hasCreds=${api.hasSavedCredentials}');
       final st = await api.todayStatusFull();
       final today = _todayDate();
-      final list =
-          await api.history(today.subtract(const Duration(days: 100)), today.add(const Duration(days: 40)));
+      final list = await api.history(
+          today.subtract(const Duration(days: 100)),
+          today.add(const Duration(days: 40)));
+      debugPrint('[desktop] refresh OK: completedToday=${st.completedToday} '
+          'clockedIn=${st.clockedIn} calDays=${list.length}');
       if (!mounted) return;
       setState(() {
         _today = st;
@@ -124,10 +129,14 @@ class _DesktopShellState extends State<DesktopShell> with WindowListener {
           ..clear()
           ..addEntries(list.map((d) => MapEntry(_dkey(d.date), d)));
       });
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[desktop] refresh LỖI: $e');
+    }
   }
 
-  bool get _limitReached => s.clockLimitDate == todayKey();
+  bool get _limitReached =>
+      s.clockLimitDate == todayKey() ||
+      (_today?.completedToday ?? 0) >= kDailyClockLimit;
 
   Future<void> _clock(String action) async {
     if (_busy) return;
@@ -243,7 +252,6 @@ class _DesktopShellState extends State<DesktopShell> with WindowListener {
     final t = _today;
     final inT = _hhmm(t?.clockInAt);
     final outT = _hhmm(t?.clockOutAt);
-    final worked = _worked(t?.workedMinutes);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -254,12 +262,48 @@ class _DesktopShellState extends State<DesktopShell> with WindowListener {
         const SizedBox(height: 4),
         Text('Out ${outT.isEmpty ? '--:--' : outT}',
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-        if (worked.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text('Tổng: $worked',
-              style: const TextStyle(fontSize: 13, color: Colors.black54)),
-        ],
+        const SizedBox(height: 6),
+        _totalLabel(),
       ],
+    );
+  }
+
+  /// Nhãn "Tổng: {local} - {API}" — local in đậm + to hơn, API font thường.
+  /// Local = giờ vào đầu tiên → giờ ra cuối (hoặc tới hiện tại nếu đang trong
+  /// ca); API = workedMinutes BE trả. Dùng chung cho cả 3 view.
+  Widget _totalLabel() {
+    final t = _today;
+    if (t == null) return const SizedBox.shrink();
+    final inAt = t.clockInAt;
+    final outAt = t.clockOutAt;
+    int localMin = 0;
+    if (inAt != null) {
+      if (t.clockedIn) {
+        localMin = _now.difference(inAt).inMinutes; // đang trong ca → chạy tiếp
+      } else if (outAt != null && outAt.isAfter(inAt)) {
+        localMin = outAt.difference(inAt).inMinutes; // đã ra → cố định
+      }
+    }
+    final apiMin = t.workedMinutes ?? 0;
+    if (localMin <= 0 && apiMin <= 0) return const SizedBox.shrink();
+    final localFmt = _worked(localMin);
+    final apiFmt = _worked(apiMin);
+    return RichText(
+      textAlign: TextAlign.center,
+      text: TextSpan(
+        style: const TextStyle(color: Colors.black54, fontSize: 13),
+        children: [
+          const TextSpan(text: 'Tổng: '),
+          TextSpan(
+            text: localFmt.isEmpty ? '0m' : localFmt,
+            style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: Colors.black87),
+          ),
+          TextSpan(text: ' - ${apiFmt.isEmpty ? '0m' : apiFmt}'),
+        ],
+      ),
     );
   }
 
@@ -297,7 +341,9 @@ class _DesktopShellState extends State<DesktopShell> with WindowListener {
     return Column(
       children: [
         _clockButton(),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
+        _totalLabel(),
+        const SizedBox(height: 8),
         Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
         Row(

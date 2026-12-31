@@ -41,7 +41,9 @@ Future<void> syncClockWidget(
   try {
     final limitDate =
         await HomeWidget.getWidgetData<String>('clock_limit_date');
-    final limitReached = limitDate == _todayStr();
+    // Hết lượt: cờ local HOẶC suy từ BE (phiên hoàn tất ≥ giới hạn) → đồng nhất.
+    final limitReached = limitDate == _todayStr() ||
+        (today?.completedToday ?? 0) >= kDailyClockLimit;
 
     // Widget ngoài LUÔN dùng chế độ "Today": chỉ tính phiên mở bắt đầu hôm nay
     // (lọc phiên treo qua đêm). Bộ chọn chế độ be/closeAll chỉ áp cho app.

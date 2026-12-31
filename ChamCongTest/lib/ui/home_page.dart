@@ -378,8 +378,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ? (_today?.clockedIn ?? false)
         : (_today?.rawClockedIn ?? false);
     final hasToday = _today != null;
-    // Hết lượt clock hôm nay (BE trả giới hạn) → khóa nút.
-    final limitReached = s.clockLimitDate == todayKey();
+    // Hết lượt clock hôm nay → khóa nút. Suy từ cả cờ local (BE từng trả giới
+    // hạn trên máy này) LẪN dữ liệu BE (số phiên hoàn tất ≥ giới hạn) để đồng
+    // nhất giữa Android/Windows/widget/web.
+    final limitReached = s.clockLimitDate == todayKey() ||
+        (_today?.completedToday ?? 0) >= kDailyClockLimit;
     // Đang tải trạng thái lần đầu từ API (chưa có dữ liệu) → chưa cho bấm.
     final firstLoad = !hasToday && _loadingToday;
     return Scaffold(
