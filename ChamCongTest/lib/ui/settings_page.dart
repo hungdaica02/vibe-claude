@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../core/app_state.dart';
+import '../core/auto_clock.dart';
 import '../core/notifier.dart';
 import '../core/settings.dart';
 import '../core/widget_sync.dart' show resetClockWidget;
@@ -154,11 +155,19 @@ class _SettingsPageState extends State<SettingsPage> {
     );
     if (ok != true) return;
     await widget.state.blazeup.logout();
-    // Xoá cờ "hết lượt clock hôm nay" (local) để không dính trạng thái tài khoản
-    // trước; data thật sẽ lấy lại từ BE sau khi đăng nhập lại.
+    // Xoá sạch MỌI data account-scoped còn sót để không dính tài khoản trước:
+    // - cờ "hết lượt clock hôm nay" (local)
+    // - ảnh đã upload (imageFileKey/imageName) của account cũ (sai tenant)
+    // data thật sẽ lấy lại từ BE sau khi đăng nhập lại.
     widget.state.settings.clockLimitDate = '';
+    widget.state.settings.imageFileKey = null;
+    widget.state.settings.imageName = null;
     try {
       await widget.state.settings.save();
+    } catch (_) {}
+    // Xoá trạng thái auto-clock ("đã auto-clock hôm nay") của account cũ.
+    try {
+      await AutoClock.instance.reset();
     } catch (_) {}
     // Xoá sạch dữ liệu widget ngoài (giờ/trạng thái của tài khoản cũ).
     await resetClockWidget();

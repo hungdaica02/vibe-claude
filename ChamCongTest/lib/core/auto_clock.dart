@@ -44,6 +44,18 @@ class AutoClock {
         'outDoneDay': _outDoneDay,
       });
 
+  /// Xoá sạch trạng thái auto-clock (dùng khi logout để không dính
+  /// "đã auto-clock hôm nay" của tài khoản trước).
+  Future<void> reset() async {
+    _dayKey = '';
+    _inTargetMin = 0;
+    _outTargetMin = 0;
+    _inDoneDay = '';
+    _outDoneDay = '';
+    log.clear();
+    await Store.delete(_key);
+  }
+
   String _keyOf(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 

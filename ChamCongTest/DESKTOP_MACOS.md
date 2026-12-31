@@ -73,9 +73,12 @@ làm theo phần "Chạy trên macOS" là build được.
 - **Đăng xuất**: `BlazeupApi.logout()` xoá token + email + mật khẩu + tenant + phiên đã lưu
   (secure storage). Nút **"Đăng xuất"** ở **cuối trang Cài đặt** (kèm mục Account hiển thị
   email/tenant đang đăng nhập). Trên **desktop**, sau khi logout cửa sổ **phóng lại cỡ login
-  440×720 + center + title "Chấm Công"**, rồi về `LoginPage`. Logout còn **xoá cờ local
-  `clockLimitDate`** + gọi **`resetClockWidget()`** (xoá giờ/trạng thái/lịch của widget ngoài)
-  để **không dính state của tài khoản trước**.
+  440×720 + center + title "Chấm Công"**, rồi về `LoginPage`. Logout **dọn sạch MỌI dữ liệu
+  account-scoped** để **không dính state của tài khoản trước**:
+  - **cờ local `clockLimitDate`** (hết lượt clock hôm nay)
+  - **`imageFileKey` + `imageName`** (ảnh đã upload của account cũ — sai tenant)
+  - **`AutoClock.instance.reset()`** (xoá `auto_clock_state`: cờ "đã auto-clock hôm nay" + log)
+  - **`resetClockWidget()`** (xoá giờ/trạng thái/lịch của widget ngoài)
   > **Lưu ý dữ liệu theo máy**: phiên lưu ở **Keychain/Keystore/Credential Locker của từng
   > máy** → **không đồng bộ** giữa Windows/macOS/điện thoại. Nếu desktop hiện **sai tài khoản
   > / không có data**, dùng **Đăng xuất** rồi đăng nhập lại đúng tài khoản.
