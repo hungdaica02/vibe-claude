@@ -205,7 +205,12 @@ Future<void> clockWidgetBackground(Uri? uri) async {
         'WIDGET nút $action (app có thể đã kill) → gọi API clock: ok=${r.ok} code=${r.statusCode} "${r.summary}"');
     if (isDailyLimit(r)) await markClockLimitReached(s);
 
-    // Đọc lại tình trạng hôm nay để cập nhật widget.
+    // Xoá cờ "đang gửi" NGAY khi clock trả về — không chờ refresh phía sau.
+    // Isolate nền có thể bị hệ thống kill khi gọi tiếp todayStatusFull/history,
+    // nên phải nhả nút ngay để không kẹt "Đang gửi...".
+    await _setWidgetBusy(false);
+
+    // Đọc lại tình trạng hôm nay để cập nhật widget (nếu còn sống).
     TodayStatus? today;
     try {
       today = await api.todayStatusFull();

@@ -88,9 +88,16 @@ class ClockWidgetProvider : HomeWidgetProvider() {
             // mới gọi API ở Dart. Debounce: đang busy thì bỏ qua lần bấm sau.
             ACTION_CLOCK -> {
                 val p = prefs(context)
-                if (p.getBoolean("clock_busy", false)) return
+                // Debounce: đang busy (và chưa quá hạn) thì bỏ qua.
+                val busyTs = p.getLong("clock_busy_ts", 0L)
+                val stillBusy = p.getBoolean("clock_busy", false) &&
+                    (System.currentTimeMillis() - busyTs < BUSY_TIMEOUT_MS)
+                if (stillBusy) return
                 val a = intent.getStringExtra("action") ?: return
-                p.edit().putBoolean("clock_busy", true).apply()
+                p.edit()
+                    .putBoolean("clock_busy", true)
+                    .putLong("clock_busy_ts", System.currentTimeMillis())
+                    .apply()
                 renderAll(context)
                 HomeWidgetBackgroundIntent.getBroadcast(
                     context, Uri.parse("chamcong://clock?action=$a")
@@ -193,7 +200,12 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.clock_widget)
 
         val status = data.getString("clock_status", "none") ?: "none"
-        val busy = data.getBoolean("clock_busy", false)
+        // Busy có lưới an toàn: nếu cờ busy đã bật quá BUSY_TIMEOUT_MS (isolate
+        // nền có thể bị kill không kịp nhả cờ) thì coi như hết busy để nút
+        // không kẹt "Đang gửi..." mãi.
+        val busyTs = data.getLong("clock_busy_ts", 0L)
+        val busy = data.getBoolean("clock_busy", false) &&
+            (System.currentTimeMillis() - busyTs < BUSY_TIMEOUT_MS)
         val limit = data.getBoolean("clock_limit", false)
         val inTime = data.getString("clock_in_time", "") ?: ""
         val outTime = data.getString("clock_out_time", "") ?: ""
@@ -492,6 +504,9 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         private const val ACTION_MIDNIGHT = "ai.blazeup.chamcong_test.WIDGET_MIDNIGHT"
         private const val ACTION_CLOCK = "ai.blazeup.chamcong_test.WIDGET_CLOCK"
         private const val MIDNIGHT_REQ = 99001
+        // Trần thời gian giữ cờ "đang gửi" — quá hạn thì nút tự nhả (phòng khi
+        // isolate nền bị kill không kịp xoá cờ).
+        private const val BUSY_TIMEOUT_MS = 90_000L
         // Ngưỡng chiều cao (dp) để hiện hàng tuần thứ 2 (tuần kế).
         private const val WEEK2_MIN_H = 240
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
 import '../core/blazeup_api.dart';
+import '../core/widget_sync.dart' show isDailyLimit, markClockLimitReached;
 
 /// Trang Attendance: đối chiếu dữ liệu BE trả (HISTORY + TODAY_SUMMARY) với
 /// cách TÍNH LOCAL từ các phiên clock in/out. Mục đích QC: xem BE có khớp
@@ -27,6 +28,8 @@ class _AttendancePageState extends State<AttendancePage> {
   List<AttendanceRecord> _rows = [];
   Map<String, dynamic> _summary = {};
   int _days = 30;
+  bool _onlyErrors = false; // bảng thô: chỉ hiện ngày lỗi
+  bool _running = false; // đang chạy nút "chế độ" trong trang
 
   @override
   void initState() {
@@ -56,6 +59,65 @@ class _AttendancePageState extends State<AttendancePage> {
     if (mounted) setState(() => _loading = false);
   }
 
+  /// Nút RIÊNG trong trang Attendance: chạy NGAY theo chế độ đang chọn, dùng
+  /// params lấy thẳng từ settings (độc lập với nút clock ở Home và ở widget —
+  /// đây là hàm riêng để test từng chế độ ngay tại trang này).
+  Future<void> _runMode() async {
+    if (_running) return;
+    final s = widget.state.settings;
+    final api = widget.state.blazeup;
+    final mode = s.clockButtonMode;
+    setState(() => _running = true);
+    String msg;
+    try {
+      // Trạng thái hiện tại để quyết IN hay OUT theo chế độ.
+      final today = await api.todayStatusFull();
+      final clockedIn =
+          mode == 'today' ? today.clockedIn : today.rawClockedIn;
+      ClockResult r;
+      if (!clockedIn) {
+        r = await api.clock(
+          action: 'IN',
+          lat: s.lat,
+          lng: s.lng,
+          workplace: s.workplace,
+          type: s.type,
+          imageFileKey: s.imageFileKey,
+        );
+        msg = 'Clock IN → ${r.statusCode} ${r.ok ? "OK" : r.summary}';
+      } else if (mode == 'closeAll') {
+        final res = await api.clockOutAll(
+          lat: s.lat,
+          lng: s.lng,
+          workplace: s.workplace,
+          type: s.type,
+          imageFileKey: s.imageFileKey,
+        );
+        r = res.first;
+        msg =
+            'Đóng ${res.closed} phiên → ${r.statusCode} ${r.ok ? "OK" : r.summary}';
+      } else {
+        r = await api.clock(
+          action: 'OUT',
+          lat: s.lat,
+          lng: s.lng,
+          workplace: s.workplace,
+          type: s.type,
+          imageFileKey: s.imageFileKey,
+        );
+        msg = 'Clock OUT → ${r.statusCode} ${r.ok ? "OK" : r.summary}';
+      }
+      if (isDailyLimit(r)) await markClockLimitReached(s);
+    } catch (e) {
+      msg = 'Lỗi: $e';
+    }
+    if (mounted) {
+      setState(() => _running = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    }
+    await _load(); // nạp lại để thấy thay đổi ngay
+  }
+
   // ----- helpers -----
   static String _hhmm(DateTime? x) => x == null
       ? '--:--'
@@ -73,6 +135,52 @@ class _AttendancePageState extends State<AttendancePage> {
 
   static String _ddmm(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
+
+  static String _dkey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Lỗi theo TỪNG NGÀY (không phải từng record): BE workedMinutes của mỗi
+  /// record có thể vẫn khớp local (✓) nhưng cả NGÀY vẫn sai nếu:
+  ///  - có >1 phiên mở cùng ngày (phiên mở trùng),
+  ///  - các phiên chồng lấn thời gian,
+  ///  - phiên mở ở ngày đã qua (treo chưa clock out).
+  /// Trả map dateKey → mô tả lỗi; ngày không lỗi KHÔNG có trong map.
+  Map<String, String> _dayErrors() {
+    final byDay = <String, List<AttendanceRecord>>{};
+    for (final r in _rows) {
+      byDay.putIfAbsent(_dkey(r.date), () => []).add(r);
+    }
+    final now = DateTime.now();
+    final todayKey = _dkey(DateTime(now.year, now.month, now.day));
+    final out = <String, String>{};
+    byDay.forEach((k, recs) {
+      final openCount = recs.where((r) => r.isInProgress).length;
+      final intervals = <List<DateTime>>[];
+      for (final r in recs) {
+        for (final s in r.sessions) {
+          final ci = s.clockIn;
+          if (ci == null) continue;
+          final co = s.clockOut ?? (r.isInProgress ? now : null);
+          if (co != null && co.isAfter(ci)) intervals.add([ci, co]);
+        }
+      }
+      intervals.sort((a, b) => a[0].compareTo(b[0]));
+      var overlap = false;
+      for (var i = 1; i < intervals.length; i++) {
+        if (intervals[i][0].isBefore(intervals[i - 1][1])) {
+          overlap = true;
+          break;
+        }
+      }
+      final staleOpen = openCount > 0 && k.compareTo(todayKey) < 0;
+      final msgs = <String>[];
+      if (openCount > 1) msgs.add('$openCount phiên mở trùng');
+      if (overlap) msgs.add('phiên chồng lấn');
+      if (staleOpen) msgs.add('phiên treo chưa clock out');
+      if (msgs.isNotEmpty) out[k] = msgs.join(' · ');
+    });
+    return out;
+  }
 
   bool _isToday(DateTime d) {
     final n = DateTime.now();
@@ -353,9 +461,39 @@ class _AttendancePageState extends State<AttendancePage> {
             'Chỉ tính phiên mở bắt đầu hôm nay (lọc phiên treo qua đêm).'),
         row('closeAll', 'Đóng hết phiên mở',
             'Bấm Clock Out sẽ lặp tới khi BE hết phiên mở (dọn sạch 1 lần bấm).'),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: _running ? null : _runMode,
+            icon: _running
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.play_arrow),
+            label: Text(_running
+                ? 'Đang chạy...'
+                : 'Chạy chế độ "${_modeLabel(s.clockButtonMode)}" ngay'),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            'Nút này chạy ngay tại trang (hàm riêng, dùng params trong Cài đặt) '
+            '— khác với nút clock ở Home và ở widget.',
+            style: t.textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+          ),
+        ),
       ],
     );
   }
+
+  static String _modeLabel(String m) => switch (m) {
+        'be' => 'Theo BE',
+        'closeAll' => 'Đóng hết phiên mở',
+        _ => 'Theo phiên hôm nay',
+      };
 
   Widget _kv(ThemeData t, String k, String v, {bool bold = false, Color? color}) {
     return Padding(
@@ -390,7 +528,26 @@ class _AttendancePageState extends State<AttendancePage> {
         ),
       );
     }
-    final mismatches = _rows.where((r) => !r.matches).length;
+    final dayErrors = _dayErrors(); // dateKey → mô tả lỗi NGÀY
+    final errDayCount = dayErrors.length;
+    // Lọc "chỉ ngày lỗi" nếu bật.
+    final rows = _onlyErrors
+        ? _rows.where((r) => dayErrors.containsKey(_dkey(r.date))).toList()
+        : _rows;
+
+    // Dựng danh sách: trước record ĐẦU TIÊN của một ngày lỗi → chèn banner đỏ.
+    final children = <Widget>[];
+    String? lastKey;
+    for (final r in rows) {
+      final k = _dkey(r.date);
+      if (k != lastKey) {
+        lastKey = k;
+        final err = dayErrors[k];
+        if (err != null) children.add(_dayWarningBanner(t, r.date, err));
+      }
+      children.add(_dataRow(t, r));
+    }
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -401,45 +558,97 @@ class _AttendancePageState extends State<AttendancePage> {
               padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
               child: Row(
                 children: [
-                  Text('Lịch sử thô (${_rows.length})',
-                      style: t.textTheme.titleMedium),
-                  const Spacer(),
-                  if (mismatches > 0)
+                  Expanded(
+                    child: Text('Lịch sử thô (${rows.length})',
+                        style: t.textTheme.titleMedium),
+                  ),
+                  // Badge theo NGÀY LỖI (không phải theo record ✓/✗).
+                  if (errDayCount > 0)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: t.colorScheme.error,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text('$mismatches lệch',
+                      child: Text('$errDayCount ngày lỗi',
                           style: t.textTheme.labelSmall
                               ?.copyWith(color: t.colorScheme.onError)),
                     )
                   else
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: Colors.green[600],
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text('Khớp hết',
+                      child: Text('Không có ngày lỗi',
                           style: t.textTheme.labelSmall
                               ?.copyWith(color: Colors.white)),
                     ),
                 ],
               ),
             ),
+            if (errDayCount > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    Checkbox(
+                      value: _onlyErrors,
+                      onChanged: (v) => setState(() => _onlyErrors = v ?? false),
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    Text('Chỉ hiện ngày lỗi', style: t.textTheme.bodySmall),
+                  ],
+                ),
+              ),
             _headerRow(t),
             const Divider(height: 1),
-            ..._rows.map((r) => _dataRow(t, r)),
+            if (children.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Center(
+                    child: Text('Không có ngày lỗi.',
+                        style: t.textTheme.bodySmall)),
+              )
+            else
+              ...children,
             const SizedBox(height: 6),
             Text(
-              'BE = workedMinutes BE trả · Local = tính từ phiên in→out '
-              '(phiên mở tính tới hiện tại). Lệch > 1 phút → tô đỏ.',
+              'Dấu ✓ = BE workedMinutes của TỪNG record khớp local (đúng ở cấp '
+              'bản ghi). Lỗi là ở cấp NGÀY (banner đỏ): nhiều phiên mở trùng / '
+              'chồng lấn / treo chưa clock out → TODAY_SUMMARY cộng dồn sai.',
               style: t.textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  // Banner đỏ cho 1 NGÀY có lỗi (chỉ hiện khi ngày đó thật sự lỗi).
+  Widget _dayWarningBanner(ThemeData t, DateTime date, String msg) {
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: t.colorScheme.errorContainer.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.warning_amber_rounded,
+              size: 16, color: t.colorScheme.error),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text('${_ddmm(date)}: $msg',
+                style: t.textTheme.bodySmall?.copyWith(
+                    color: t.colorScheme.error, fontWeight: FontWeight.w600)),
+          ),
+        ],
       ),
     );
   }
