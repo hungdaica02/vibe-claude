@@ -133,14 +133,26 @@ class _DesktopShellState extends State<DesktopShell> with WindowListener {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final r = await api.clock(
-        action: action,
-        lat: s.lat,
-        lng: s.lng,
-        workplace: s.workplace,
-        type: s.type,
-        imageFileKey: s.imageFileKey,
-      );
+      ClockResult r;
+      if (action == 'OUT' && s.clockButtonMode == 'closeAll') {
+        final res = await api.clockOutAll(
+          lat: s.lat,
+          lng: s.lng,
+          workplace: s.workplace,
+          type: s.type,
+          imageFileKey: s.imageFileKey,
+        );
+        r = res.first;
+      } else {
+        r = await api.clock(
+          action: action,
+          lat: s.lat,
+          lng: s.lng,
+          workplace: s.workplace,
+          type: s.type,
+          imageFileKey: s.imageFileKey,
+        );
+      }
       if (isDailyLimit(r)) await markClockLimitReached(s);
       if (!r.ok && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -259,7 +271,9 @@ class _DesktopShellState extends State<DesktopShell> with WindowListener {
         child: const Text('Đã clock hôm nay'),
       );
     }
-    final clockedIn = _today?.clockedIn ?? false;
+    final clockedIn = s.clockButtonMode == 'today'
+        ? (_today?.clockedIn ?? false)
+        : (_today?.rawClockedIn ?? false);
     final action = clockedIn ? 'OUT' : 'IN';
     return FilledButton(
       onPressed: _busy ? null : () => _clock(action),

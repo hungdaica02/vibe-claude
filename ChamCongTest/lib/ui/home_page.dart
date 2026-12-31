@@ -12,6 +12,7 @@ import '../core/auto_clock.dart';
 import '../core/blazeup_api.dart';
 import '../core/settings.dart';
 import '../core/widget_sync.dart';
+import 'attendance_page.dart';
 import 'history_page.dart';
 import 'qr_scan_page.dart';
 import 'settings_page.dart';
@@ -335,15 +336,28 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     try {
       final lat = double.tryParse(_lat.text.trim().replaceAll(',', '.'));
       final lng = double.tryParse(_lng.text.trim().replaceAll(',', '.'));
-      final r = await api.clock(
-        action: action,
-        lat: lat,
-        lng: lng,
-        workplace: _workplace,
-        type: _type,
-        imageFileKey: _imageFileKey,
-        comment: _comment.text,
-      );
+      ClockResult r;
+      if (action == 'OUT' && s.clockButtonMode == 'closeAll') {
+        // Chế độ "đóng hết": lặp Clock Out tới khi BE hết phiên mở.
+        final res = await api.clockOutAll(
+          lat: lat,
+          lng: lng,
+          workplace: _workplace,
+          type: _type,
+          imageFileKey: _imageFileKey,
+        );
+        r = res.first;
+      } else {
+        r = await api.clock(
+          action: action,
+          lat: lat,
+          lng: lng,
+          workplace: _workplace,
+          type: _type,
+          imageFileKey: _imageFileKey,
+          comment: _comment.text,
+        );
+      }
       setState(() => _result = r);
       if (isDailyLimit(r)) await markClockLimitReached(s);
       _refreshToday();
@@ -357,7 +371,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    final clockedIn = _today?.clockedIn ?? false;
+    // Nút "đang trong ca" theo chế độ chọn trong trang Attendance:
+    //  - today    : phiên mở bắt đầu hôm nay (lọc treo qua đêm).
+    //  - be/closeAll: theo currentSession BE gốc (còn phiên mở bất kỳ).
+    final clockedIn = s.clockButtonMode == 'today'
+        ? (_today?.clockedIn ?? false)
+        : (_today?.rawClockedIn ?? false);
     final hasToday = _today != null;
     // Hết lượt clock hôm nay (BE trả giới hạn) → khóa nút.
     final limitReached = s.clockLimitDate == todayKey();
@@ -373,6 +392,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             icon: const Icon(Icons.calendar_month_outlined),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => HistoryPage(state: widget.state),
+            )),
+          ),
+          IconButton(
+            tooltip: 'Attendance (đối chiếu BE ↔ Local)',
+            icon: const Icon(Icons.fact_check_outlined),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => AttendancePage(state: widget.state),
             )),
           ),
           IconButton(

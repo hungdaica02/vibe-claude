@@ -7,8 +7,13 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetBackgroundIntent
@@ -79,7 +84,58 @@ class ClockWidgetProvider : HomeWidgetProvider() {
                 renderAll(context)
                 scheduleMidnight(context)
             }
+            // Bấm nút Clock: hiện loading + khoá nút NGAY (Kotlin, nhanh), rồi
+            // mới gọi API ở Dart. Debounce: đang busy thì bỏ qua lần bấm sau.
+            ACTION_CLOCK -> {
+                val p = prefs(context)
+                if (p.getBoolean("clock_busy", false)) return
+                val a = intent.getStringExtra("action") ?: return
+                p.edit().putBoolean("clock_busy", true).apply()
+                renderAll(context)
+                HomeWidgetBackgroundIntent.getBroadcast(
+                    context, Uri.parse("chamcong://clock?action=$a")
+                ).send()
+            }
         }
+    }
+
+    private fun clockIntent(context: Context, action: String): PendingIntent {
+        val intent = Intent(context, ClockWidgetProvider::class.java)
+            .setAction(ACTION_CLOCK)
+            .setData(Uri.parse("widget://clock/$action"))
+            .putExtra("action", action)
+        return PendingIntent.getBroadcast(
+            context, ("clock$action").hashCode(), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun fmtDur(min: Long): String {
+        if (min <= 0) return ""
+        val h = min / 60
+        val m = min % 60
+        return when {
+            h > 0 && m > 0 -> "${h}h ${m}m"
+            h > 0 -> "${h}h"
+            else -> "${m}m"
+        }
+    }
+
+    private fun fmtDurZ(min: Long): String = if (min <= 0) "0m" else fmtDur(min)
+
+    /// "Tổng: {local} - {api}" với phần local (giờ máy) in ĐẬM + to hơn 1 cỡ,
+    /// phần API giữ font thường. Trả null nếu chưa có số nào.
+    private fun workedSpannable(totalMin: Long, apiMin: Long): CharSequence? {
+        if (totalMin <= 0 && apiMin <= 0) return null
+        val sb = SpannableStringBuilder()
+        sb.append("Tổng: ")
+        val s = sb.length
+        sb.append(fmtDurZ(totalMin))
+        sb.setSpan(StyleSpan(Typeface.BOLD), s, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.setSpan(RelativeSizeSpan(1.18f), s, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.append(" - ")
+        sb.append(fmtDurZ(apiMin))
+        return sb
     }
 
     // ---------- Alarm nửa đêm (1 lần/ngày, chỉ vẽ lại widget) ----------
@@ -141,7 +197,17 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         val limit = data.getBoolean("clock_limit", false)
         val inTime = data.getString("clock_in_time", "") ?: ""
         val outTime = data.getString("clock_out_time", "") ?: ""
-        val worked = data.getString("clock_worked", "") ?: ""
+        // Tổng giờ làm hôm nay = phút phiên đã đóng + phần ca đang mở tính tới
+        // "bây giờ" theo đồng hồ máy (tự cập nhật mỗi lần widget vẽ lại).
+        val closedMin = (data.getString("clock_closed_min", "0") ?: "0").toLongOrNull() ?: 0L
+        val openSince = (data.getString("clock_open_since", "0") ?: "0").toLongOrNull() ?: 0L
+        var totalMin = closedMin
+        if (openSince > 0) totalMin += (System.currentTimeMillis() - openSince) / 60000L
+        if (totalMin < 0) totalMin = 0
+        val apiMin = (data.getString("clock_api_min", "0") ?: "0").toLongOrNull() ?: 0L
+        // Tổng: giờ máy (local, in ĐẬM + to hơn) - giờ API (workedMinutes BE trả,
+        // font thường) để đối chiếu.
+        val worked = workedSpannable(totalMin, apiMin)
 
         // Header mở app + hiện ngày hôm nay (theo đồng hồ máy).
         val todayHdr = todayKey()
@@ -162,18 +228,19 @@ class ClockWidgetProvider : HomeWidgetProvider() {
             val action = if (clockedIn) "OUT" else "IN"
             views.setTextViewText(
                 R.id.widget_button,
-                if (busy) "..." else if (clockedIn) "Clock Out" else "Clock In"
+                if (busy) "Đang gửi..." else if (clockedIn) "Clock Out" else "Clock In"
             )
             views.setInt(
                 R.id.widget_button, "setBackgroundResource",
-                if (clockedIn) R.drawable.widget_btn_orange else R.drawable.widget_btn_green
+                if (busy) R.drawable.widget_btn_grey
+                else if (clockedIn) R.drawable.widget_btn_orange
+                else R.drawable.widget_btn_green
             )
+            // Bấm → tự broadcast về Kotlin (ACTION_CLOCK) để hiện loading + khoá
+            // nút NGAY, rồi mới chạy API ở Dart. Đang busy → không cho bấm.
             views.setOnClickPendingIntent(
                 R.id.widget_button,
-                if (busy) null
-                else HomeWidgetBackgroundIntent.getBroadcast(
-                    context, Uri.parse("chamcong://clock?action=$action")
-                )
+                if (busy) null else clockIntent(context, action)
             )
         }
 
@@ -184,9 +251,9 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         views.setTextViewText(
             R.id.widget_out_label, if (outTime.isNotEmpty()) "Out $outTime" else "Out --:--"
         )
-        if (worked.isNotEmpty()) {
+        if (worked != null) {
             views.setViewVisibility(R.id.widget_worked, View.VISIBLE)
-            views.setTextViewText(R.id.widget_worked, "Tổng: $worked")
+            views.setTextViewText(R.id.widget_worked, worked)
         } else {
             views.setViewVisibility(R.id.widget_worked, View.GONE)
         }
@@ -423,6 +490,7 @@ class ClockWidgetProvider : HomeWidgetProvider() {
     companion object {
         private const val ACTION_SELECT = "ai.blazeup.chamcong_test.WIDGET_SELECT"
         private const val ACTION_MIDNIGHT = "ai.blazeup.chamcong_test.WIDGET_MIDNIGHT"
+        private const val ACTION_CLOCK = "ai.blazeup.chamcong_test.WIDGET_CLOCK"
         private const val MIDNIGHT_REQ = 99001
         // Ngưỡng chiều cao (dp) để hiện hàng tuần thứ 2 (tuần kế).
         private const val WEEK2_MIN_H = 240

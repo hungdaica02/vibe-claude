@@ -67,6 +67,13 @@ class AppSettings {
   // Ngày (yyyy-MM-dd) đã hết lượt clock (BE trả giới hạn) — khóa nút hôm đó.
   String clockLimitDate = '';
 
+  // Chế độ nút Clock (chọn trong trang Attendance) — để test các cách xử lý
+  // khi BE có nhiều phiên mở song song:
+  //  - 'be'       : nút theo đúng currentSession BE (còn phiên mở → Clock Out).
+  //  - 'today'    : nút theo phiên MỞ bắt đầu hôm nay (lọc phiên treo qua đêm).
+  //  - 'closeAll' : Clock Out lặp tới khi BE hết phiên mở (dọn sạch 1 lần bấm).
+  String clockButtonMode = 'today';
+
   Map<String, dynamic> toJson() => {
         'clockInStart': clockInStart.toJson(),
         'clockInEnd': clockInEnd.toJson(),
@@ -84,6 +91,7 @@ class AppSettings {
         'imageName': imageName,
         'imageLocalPath': imageLocalPath,
         'clockLimitDate': clockLimitDate,
+        'clockButtonMode': clockButtonMode,
       };
 
   void _apply(Map<String, dynamic> m) {
@@ -103,6 +111,10 @@ class AppSettings {
     imageName = m['imageName'] as String?;
     imageLocalPath = m['imageLocalPath'] as String?;
     clockLimitDate = (m['clockLimitDate'] as String?) ?? '';
+    final mode = m['clockButtonMode'] as String?;
+    if (mode == 'be' || mode == 'today' || mode == 'closeAll') {
+      clockButtonMode = mode!;
+    }
   }
 
   Future<void> load() async {

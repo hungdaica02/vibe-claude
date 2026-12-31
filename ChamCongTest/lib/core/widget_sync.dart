@@ -14,15 +14,6 @@ String _hhmm(DateTime? x) => x == null
     ? ''
     : '${x.hour.toString().padLeft(2, '0')}:${x.minute.toString().padLeft(2, '0')}';
 
-String _worked(int? minutes) {
-  if (minutes == null || minutes <= 0) return '';
-  final h = minutes ~/ 60;
-  final m = minutes % 60;
-  if (h > 0 && m > 0) return '${h}h ${m}m';
-  if (h > 0) return '${h}h';
-  return '${m}m';
-}
-
 String _todayStr() {
   final n = DateTime.now();
   return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
@@ -52,6 +43,8 @@ Future<void> syncClockWidget(
         await HomeWidget.getWidgetData<String>('clock_limit_date');
     final limitReached = limitDate == _todayStr();
 
+    // Widget ngoài LUÔN dùng chế độ "Today": chỉ tính phiên mở bắt đầu hôm nay
+    // (lọc phiên treo qua đêm). Bộ chọn chế độ be/closeAll chỉ áp cho app.
     final clockedIn = today?.clockedIn ?? false;
     await HomeWidget.saveWidgetData<String>(
         'clock_status', clockedIn ? 'in' : 'none');
@@ -60,8 +53,26 @@ Future<void> syncClockWidget(
         'clock_in_time', _hhmm(today?.clockInAt));
     await HomeWidget.saveWidgetData<String>(
         'clock_out_time', _hhmm(today?.clockOutAt));
+    // Tổng giờ làm HÔM NAY = từ giờ vào đầu tiên tới giờ ra cuối (nếu đã ra)
+    // hoặc tới hiện tại (nếu đang trong ca). Tính theo giờ vào/ra của NGÀY HÔM
+    // NAY (lịch sử) nên không bị cộng nhầm phiên mở từ hôm trước. Widget
+    // (Kotlin) tự cộng phần đang chạy theo đồng hồ máy mỗi lần vẽ lại.
+    int closedMin = 0;
+    int openSince = 0;
+    final inAt = today?.clockInAt; // giờ vào đầu tiên hôm nay
+    final outAt = today?.clockOutAt; // giờ ra cuối hôm nay
+    if (inAt != null) {
+      if (clockedIn) {
+        openSince = inAt.millisecondsSinceEpoch; // đang trong ca → chạy tiếp
+      } else if (outAt != null && outAt.isAfter(inAt)) {
+        closedMin = outAt.difference(inAt).inMinutes; // đã ra → cố định
+      }
+    }
+    await HomeWidget.saveWidgetData<String>('clock_closed_min', '$closedMin');
+    await HomeWidget.saveWidgetData<String>('clock_open_since', '$openSince');
+    // Giá trị TỔNG do API trả (workedMinutes) để đối chiếu cạnh giá trị máy.
     await HomeWidget.saveWidgetData<String>(
-        'clock_worked', _worked(today?.workedMinutes));
+        'clock_api_min', '${today?.workedMinutes ?? 0}');
     await HomeWidget.saveWidgetData<bool>('clock_busy', busy);
     await HomeWidget.updateWidget(androidName: _kAndroidWidget);
   } catch (e) {
@@ -181,6 +192,7 @@ Future<void> clockWidgetBackground(Uri? uri) async {
     final s = AppSettings();
     await s.load();
 
+    // Widget ngoài LUÔN gọi 1 lần clock (chế độ Today), không làm closeAll.
     final r = await api.clock(
       action: action!,
       lat: s.lat,

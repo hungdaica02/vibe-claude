@@ -116,18 +116,76 @@ class DayAttendance {
   }
 }
 
+/// Một phiên clock in/out trong 1 bản ghi chấm công.
+class ClockSession {
+  ClockSession({this.clockIn, this.clockOut});
+  final DateTime? clockIn;
+  final DateTime? clockOut;
+}
+
+/// Một bản ghi chấm công THÔ từ BE (HISTORY) — không gộp ngày, giữ nguyên
+/// các trường BE trả để đối chiếu với tính toán local.
+class AttendanceRecord {
+  AttendanceRecord({
+    required this.date,
+    this.dayOfWeek,
+    required this.sessions,
+    this.beWorkedMinutes,
+    this.overtimeMinutes,
+    this.status,
+    this.isInProgress = false,
+    this.workplace,
+    this.type,
+  });
+
+  final DateTime date; // ngày (local, 00:00)
+  final String? dayOfWeek;
+  final List<ClockSession> sessions;
+  final int? beWorkedMinutes; // workedMinutes BE trả
+  final int? overtimeMinutes;
+  final String? status;
+  final bool isInProgress; // phiên đang mở (chưa clock out)
+  final String? workplace;
+  final String? type;
+
+  /// Tổng phút tính theo LOCAL từ sessions: mỗi phiên = out - in; phiên đang
+  /// mở thì tính tới hiện tại (giống cách BE tính elapsed cho in-progress).
+  int get localWorkedMinutes {
+    var mins = 0;
+    for (final s in sessions) {
+      final ci = s.clockIn;
+      if (ci == null) continue;
+      final co = s.clockOut ?? (isInProgress ? DateTime.now() : null);
+      if (co != null && co.isAfter(ci)) mins += co.difference(ci).inMinutes;
+    }
+    return mins;
+  }
+
+  /// BE khớp local (lệch ≤ 1 phút cho sai số làm tròn)?
+  bool get matches {
+    final be = beWorkedMinutes;
+    if (be == null) return sessions.isEmpty;
+    return (be - localWorkedMinutes).abs() <= 1;
+  }
+}
+
 /// Tình trạng hôm nay (để bật/mờ nút).
 class TodayStatus {
   TodayStatus({
     required this.clockedIn,
     required this.clockedToday,
+    this.rawClockedIn = false,
     this.clockInAt,
     this.clockOutAt,
     this.workedMinutes,
   });
 
-  /// Đang trong ca (đã clock in, chưa clock out).
+  /// Đang trong ca mở BẮT ĐẦU HÔM NAY (đã lọc phiên treo qua đêm).
   final bool clockedIn;
+
+  /// currentSession.status == CLOCKED_IN NGUYÊN BẢN từ BE (còn phiên mở bất kỳ,
+  /// kể cả treo qua đêm). Dùng cho chế độ nút "theo BE".
+  final bool rawClockedIn;
 
   /// Hôm nay đã có ít nhất một lần clock in.
   final bool clockedToday;
@@ -411,6 +469,45 @@ class BlazeupApi {
     return ClockResult(res.statusCode, utf8.decode(res.bodyBytes), decodeBody(res));
   }
 
+  /// Clock OUT LẶP cho tới khi BE hết phiên mở (currentSession != CLOCKED_IN).
+  /// Dùng cho chế độ 'closeAll' khi BE có nhiều phiên mở song song. Trả về kết
+  /// quả lần OUT đầu tiên (để hiển thị) + số phiên đã đóng. Có trần lặp để an
+  /// toàn. Lần OUT nào trả lỗi (không phải 2xx) → dừng.
+  Future<({ClockResult first, int closed})> clockOutAll({
+    double? lat,
+    double? lng,
+    String? workplace,
+    String? type,
+    Map<String, dynamic>? imageFileKey,
+    int maxLoops = 30,
+  }) async {
+    ClockResult? first;
+    var closed = 0;
+    for (var i = 0; i < maxLoops; i++) {
+      final r = await clock(
+        action: 'OUT',
+        lat: lat,
+        lng: lng,
+        workplace: workplace,
+        type: type,
+        imageFileKey: imageFileKey,
+      );
+      first ??= r;
+      if (!r.ok) break; // hết phiên mở (BE trả lỗi) hoặc lỗi khác → dừng
+      closed++;
+      // Còn phiên mở nữa không?
+      try {
+        final st = await todaySummaryRaw();
+        final cs = st['currentSession'];
+        final status = (cs is Map ? cs['status'] : null)?.toString();
+        if (status != 'CLOCKED_IN') break;
+      } catch (_) {
+        break;
+      }
+    }
+    return (first: first!, closed: closed);
+  }
+
   /// Upload ảnh chân dung (gallery) lên Doc Central → trả imageFileKey
   /// {provider, key, filename} để gửi kèm clock. Lỗi thì ném ApiException.
   Future<Map<String, dynamic>> uploadImage(File file) async {
@@ -481,12 +578,22 @@ class BlazeupApi {
     final data = envelopeObject(json);
     final cur = data?['currentSession'];
     final status = cur is Map ? str(cur['status']) : null;
-    final clockedIn = status == 'CLOCKED_IN';
-    DateTime? clockInAt;
-    if (clockedIn && cur is Map) {
+    final rawClockedIn = status == 'CLOCKED_IN';
+    DateTime? openStartedAt;
+    if (rawClockedIn && cur is Map) {
       final started = str(cur['startedAt'] ?? cur['clockInTime'] ?? cur['clockIn']);
-      if (started != null) clockInAt = DateTime.tryParse(started)?.toLocal();
+      if (started != null) openStartedAt = DateTime.tryParse(started)?.toLocal();
     }
+    // "Đang trong ca" cho UI chỉ tính khi ca ĐANG MỞ bắt đầu HÔM NAY. Phiên mở
+    // từ hôm trước (qua đêm chưa đóng) làm BE vẫn báo CLOCKED_IN → sẽ khiến nút
+    // kẹt ở "Clock Out" dù hôm nay đã ra. Lọc theo ngày của ca mở để tránh.
+    final now0 = DateTime.now();
+    final clockedIn = rawClockedIn &&
+        openStartedAt != null &&
+        openStartedAt.year == now0.year &&
+        openStartedAt.month == now0.month &&
+        openStartedAt.day == now0.day;
+    final clockInAt = clockedIn ? openStartedAt : null;
     // Giờ clock out gần nhất trong ngày (nếu có).
     DateTime? clockOutAt;
     final lastEnd = cur is Map ? str(cur['lastSessionEndedAt']) : null;
@@ -510,6 +617,7 @@ class BlazeupApi {
     return TodayStatus(
         clockedIn: clockedIn,
         clockedToday: clockedToday,
+        rawClockedIn: rawClockedIn,
         clockInAt: clockInAt,
         clockOutAt: clockOutAt,
         workedMinutes: workedMinutes);
@@ -534,6 +642,7 @@ class BlazeupApi {
     return TodayStatus(
       clockedIn: sum.clockedIn,
       clockedToday: sum.clockedToday,
+      rawClockedIn: sum.rawClockedIn,
       clockInAt: inAt,
       clockOutAt: outAt,
       workedMinutes: sum.workedMinutes,
@@ -609,5 +718,86 @@ class BlazeupApi {
     final list = byDate.values.toList()
       ..sort((a, b) => a.date.compareTo(b.date));
     return list;
+  }
+
+  /// Lịch sử THÔ: 1 bản ghi / 1 record BE (không gộp ngày), giữ nguyên
+  /// workedMinutes/isInProgress/status BE trả — để đối chiếu với local.
+  /// Dùng chung endpoint HISTORY như trang Lịch sử.
+  Future<List<AttendanceRecord>> historyRaw(DateTime from, DateTime to) async {
+    String d(DateTime x) =>
+        '${x.year.toString().padLeft(4, '0')}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}';
+    Future<http.Response> send() => http
+        .get(
+            _uri('/time-api/attendances', {
+              'type': 'HISTORY',
+              'fromDate': d(from),
+              'toDate': d(to),
+              'limit': '200',
+              'sort': 'desc',
+            }),
+            headers: _headers())
+        .timeout(requestTimeout);
+    var res = await send();
+    if (res.statusCode == 401 && hasSavedCredentials) {
+      await quickLogin();
+      res = await send();
+    }
+    final json = decodeOrThrow(res, service: 'Lịch sử (thô)');
+    final data = envelopeObject(json);
+    final rows = data?['rows'];
+    final out = <AttendanceRecord>[];
+    if (rows is List) {
+      for (final r in rows.whereType<Map>()) {
+        final dateStr = str(r['date']);
+        if (dateStr == null) continue;
+        final day = DateTime.tryParse(dateStr);
+        if (day == null) continue;
+        final sessions = <ClockSession>[];
+        final ss = r['sessions'];
+        if (ss is List) {
+          for (final s in ss.whereType<Map>()) {
+            final ci = str(s['clockIn']);
+            final co = str(s['clockOut']);
+            sessions.add(ClockSession(
+              clockIn: ci != null ? DateTime.tryParse(ci)?.toLocal() : null,
+              clockOut: co != null ? DateTime.tryParse(co)?.toLocal() : null,
+            ));
+          }
+        }
+        final wm = r['workedMinutes'];
+        final om = r['overtimeMinutes'];
+        out.add(AttendanceRecord(
+          date: DateTime(day.year, day.month, day.day),
+          dayOfWeek: str(r['dayOfWeek']),
+          sessions: sessions,
+          beWorkedMinutes: wm is num ? wm.toInt() : null,
+          overtimeMinutes: om is num ? om.toInt() : null,
+          status: str(r['status']),
+          isInProgress: r['isInProgress'] == true,
+          workplace: str(r['workplace']),
+          type: str(r['type']),
+        ));
+      }
+    }
+    return out; // giữ nguyên thứ tự BE trả (desc theo ngày)
+  }
+
+  /// TODAY_SUMMARY THÔ: trả nguyên map data (currentSession/today/week) để
+  /// hiện chẩn đoán (startedAt, status, workedMinutes...) trên trang Attendance.
+  Future<Map<String, dynamic>> todaySummaryRaw() async {
+    Future<http.Response> send() => http
+        .get(_uri('/time-api/attendances', {'type': 'TODAY_SUMMARY'}),
+            headers: _headers())
+        .timeout(requestTimeout);
+    var res = await send();
+    if (res.statusCode == 401 && hasSavedCredentials) {
+      await quickLogin();
+      res = await send();
+    }
+    final json = decodeOrThrow(res, service: 'Tình trạng hôm nay (thô)');
+    final data = envelopeObject(json);
+    return data == null
+        ? <String, dynamic>{}
+        : Map<String, dynamic>.from(data);
   }
 }
