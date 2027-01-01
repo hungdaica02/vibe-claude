@@ -2,7 +2,7 @@
 
 Web app Flutter cho học sinh lớp 1, theo sách Tiếng Anh 1 Global Success (16 bài, 60 từ).
 
-Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (cần mã mở khoá, nhập một lần mỗi máy)
+Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (mở bằng link riêng `.../web_app/#/ma/<mã>` thì không phải nhập mã; mỗi máy chỉ cần một lần)
 
 ## Làm việc trên máy mới
 

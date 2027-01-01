@@ -27,7 +27,10 @@ Future<void> main() async {
 
 Future<bool> _savedKeyWorks() async {
   try {
-    return await openSaved();
+    if (await openSaved()) return true;
+    // Link riêng dạng #/ma/<mã>: tự mở, không phải gõ.
+    final p = Uri.parse(Uri.base.fragment).pathSegments;
+    return p.length == 2 && p[0] == 'ma' && await openWithCode(p[1]);
   } catch (e) {
     debugPrint('Chưa mở được bằng khoá đã nhớ: $e');
     return false;
@@ -103,7 +106,7 @@ class App extends StatelessWidget {
             if (p.length > 2 && p[0] == 'u') _route('/u/${p[1]}'),
             if (p.length > 1 && p[0] == 'papers') _route('/papers'),
             if (p.length > 1 && p[0] == 'test') _route('/tests'),
-            if (p.isNotEmpty) _route(name),
+            if (p.isNotEmpty && p[0] != 'ma') _route(name),
           ];
         },
       );
