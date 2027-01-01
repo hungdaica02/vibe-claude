@@ -21,6 +21,16 @@ shutil.rmtree(TMP + '/canvaskit')            # bản này lấy từ CDN của F
 left = [f for r, _, fs in os.walk(TMP) for f in fs if f.endswith(('.mp3', '.jpg')) or f == 'tests.json']
 if left:
     sys.exit(f'Con noi dung sach trong ban build: {left[:5]}')
+# Gắn phiên bản vào tên file để trình duyệt không dùng lại bản cũ.
+ver = hashlib.sha256(open(TMP + '/main.dart.js', 'rb').read()).hexdigest()[:10]
+for f, old, new in (('flutter_bootstrap.js', '"mainJsPath":"main.dart.js"', f'"mainJsPath":"main.dart.js?v={ver}"'),
+                    ('index.html', 'src="flutter_bootstrap.js"', f'src="flutter_bootstrap.js?v={ver}"')):
+    with open(f'{TMP}/{f}', encoding='utf-8', newline='') as h:
+        text = h.read()
+    if text.count(old) != 1:
+        sys.exit(f'Khong gan duoc phien ban vao {f}')
+    with open(f'{TMP}/{f}', 'w', encoding='utf-8', newline='') as h:
+        h.write(text.replace(old, new))
 if os.path.exists(OUT):
     shutil.rmtree(OUT)
 shutil.copytree(TMP, OUT)
