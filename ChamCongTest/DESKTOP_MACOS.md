@@ -97,7 +97,13 @@ làm theo phần "Chạy trên macOS" là build được.
     có 1 lần vẽ lại (mở khoá/chạm/refresh/mở app).
   - **Nút ↻ Refresh** (góc phải-trên header): gọi BE lấy trạng thái + lịch mới nhất **không
     mở app** (`ACTION_REFRESH` → Dart `chamcong://refresh`). Dùng cờ RIÊNG `refresh_busy`
-    (↻→"…" khi đang tải, có timeout) — **không đụng** trạng thái nút Clock.
+    (↻→"…" khi đang tải, có timeout) — **không đụng** trạng thái nút Clock. Khi bấm, nếu nút
+    Clock đang kẹt `clock_busy` cũ (> `BUSY_TIMEOUT_MS`) thì gỡ kẹt luôn.
+  - **Chống kẹt "Đang gửi..." khi clock từ widget** (vivo kill isolate nền sau HTTP):
+    `clockWidgetBackground` nhả busy + ghi trạng thái **optimistic** (IN→`in`, OUT→`none`) +
+    `updateWidget()` **ngay khi HTTP trả về**, đưa `_setWidgetBusy(false)` vào **`finally`**
+    (luôn chạy), và đẩy `bgLog` (path_provider — chậm trên isolate nền) xuống **sau** đường
+    critical. Trần `BUSY_TIMEOUT_MS = 30s` → nút tự nhả khi được vẽ lại; backup bằng nút ↻.
   - Header: **phần ngày `dd/MM/yyyy` in đậm** (spannable), lấy theo đồng hồ máy.
   - *(Desktop Windows/macOS không có widget OS — dùng các view trong app; refresh bằng mở lại
     view / đăng nhập, dữ liệu lấy trực tiếp từ BE.)*

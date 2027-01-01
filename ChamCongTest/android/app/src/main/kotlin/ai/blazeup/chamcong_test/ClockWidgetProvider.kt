@@ -88,10 +88,19 @@ class ClockWidgetProvider : HomeWidgetProvider() {
             // mở app). Dùng cờ RIÊNG refresh_busy (chỉ đổi ↻→… trên nút refresh),
             // KHÔNG đụng clock_busy nên nút Clock giữ nguyên trạng thái.
             ACTION_REFRESH -> {
-                prefs(context).edit()
+                val p = prefs(context)
+                val e = p.edit()
                     .putBoolean("refresh_busy", true)
                     .putLong("refresh_busy_ts", System.currentTimeMillis())
-                    .apply()
+                // Nếu nút Clock đang kẹt "Đang gửi..." do isolate nền bị kill
+                // (cờ clock_busy cũ > BUSY_TIMEOUT_MS) → gỡ kẹt luôn khi refresh;
+                // trạng thái thật sẽ được fetch ghi đè ngay sau đó.
+                val cbTs = p.getLong("clock_busy_ts", 0L)
+                if (p.getBoolean("clock_busy", false) &&
+                    System.currentTimeMillis() - cbTs >= BUSY_TIMEOUT_MS) {
+                    e.putBoolean("clock_busy", false)
+                }
+                e.apply()
                 renderAll(context)
                 HomeWidgetBackgroundIntent.getBroadcast(
                     context, Uri.parse("chamcong://refresh")
@@ -550,7 +559,7 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         private const val REFRESH_REQ = 99002
         // Trần thời gian giữ cờ "đang gửi" — quá hạn thì nút tự nhả (phòng khi
         // isolate nền bị kill không kịp xoá cờ).
-        private const val BUSY_TIMEOUT_MS = 90_000L
+        private const val BUSY_TIMEOUT_MS = 30_000L
         // Ngưỡng chiều cao (dp) để hiện hàng tuần thứ 2 (tuần kế).
         private const val WEEK2_MIN_H = 240
 

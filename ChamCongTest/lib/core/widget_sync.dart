@@ -222,10 +222,8 @@ Future<void> clockWidgetBackground(Uri? uri) async {
   try {
     final api = BlazeupApi();
     await api.restore();
-    if (!api.isLoggedIn) {
-      await _setWidgetBusy(false);
-      return;
-    }
+    if (!api.isLoggedIn) return; // finally sẽ nhả busy
+
     final s = AppSettings();
     await s.load();
 
@@ -238,16 +236,25 @@ Future<void> clockWidgetBackground(Uri? uri) async {
       type: s.type,
       imageFileKey: s.imageFileKey,
     );
-    await bgLog(
-        'WIDGET nút $action (app có thể đã kill) → gọi API clock: ok=${r.ok} code=${r.statusCode} "${r.summary}"');
     if (isDailyLimit(r)) await markClockLimitReached(s);
 
-    // Xoá cờ "đang gửi" NGAY khi clock trả về — không chờ refresh phía sau.
-    // Isolate nền có thể bị hệ thống kill khi gọi tiếp todayStatusFull/history,
-    // nên phải nhả nút ngay để không kẹt "Đang gửi...".
-    await _setWidgetBusy(false);
+    // NGAY khi clock trả về: cập nhật trạng thái optimistic + nhả busy + vẽ lại
+    // LUÔN. Isolate nền (vivo) có thể bị kill ngay sau đó, nên phải phản ánh
+    // kết quả + bỏ "Đang gửi" ở bước này, KHÔNG chờ todayStatusFull phía sau.
+    if (r.ok) {
+      await HomeWidget.saveWidgetData<String>('clock_data_day', _todayStr());
+      await HomeWidget.saveWidgetData<String>(
+          'clock_status', action == 'IN' ? 'in' : 'none');
+    }
+    await HomeWidget.saveWidgetData<bool>('clock_busy', false);
+    await HomeWidget.updateWidget(androidName: _kAndroidWidget);
 
-    // Đọc lại tình trạng hôm nay để cập nhật widget (nếu còn sống).
+    // bgLog (ghi file) để sau cùng — path_provider trên isolate nền có thể chậm,
+    // không để nó chặn việc nhả busy ở trên.
+    await bgLog(
+        'WIDGET nút $action → API clock: ok=${r.ok} code=${r.statusCode} "${r.summary}"');
+
+    // Best-effort: lấy trạng thái thật + lịch (isolate còn sống thì cập nhật nốt).
     TodayStatus? today;
     try {
       today = await api.todayStatusFull();
@@ -256,6 +263,8 @@ Future<void> clockWidgetBackground(Uri? uri) async {
     await syncCalendarData(api); // cập nhật lịch tuần/tháng trên widget
   } catch (e) {
     debugPrint('[widget] clock nền lỗi: $e');
+  } finally {
+    // Dù thành công / lỗi / return sớm — LUÔN nhả cờ "đang gửi".
     await _setWidgetBusy(false);
   }
 }
