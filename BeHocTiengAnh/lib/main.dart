@@ -14,31 +14,23 @@ import 'screens/movie.dart';
 import 'screens/papers.dart';
 import 'screens/test.dart';
 import 'screens/unit.dart';
-import 'screens/unlock.dart';
+import 'screens/retry.dart';
 import 'state.dart';
 import 'ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Progress.instance.load();
-  if (!locked || await _savedKeyWorks()) return _start();
-  runApp(MaterialApp(title: 'Bé Học Tiếng Anh', debugShowCheckedModeBanner: false, theme: _theme, home: UnlockScreen(_start)));
-}
-
-Future<bool> _savedKeyWorks() async {
-  try {
-    if (await openSaved()) return true;
-    // Link riêng dạng #/ma/<mã>: tự mở, không phải gõ.
-    final p = Uri.parse(Uri.base.fragment).pathSegments;
-    return p.length == 2 && p[0] == 'ma' && await openWithCode(p[1]);
-  } catch (e) {
-    debugPrint('Chưa mở được bằng khoá đã nhớ: $e');
-    return false;
-  }
+  await _start();
 }
 
 Future<void> _start() async {
-  await loadTests(bookBundle);
+  try {
+    await loadTests(bookBundle);
+  } catch (e) {
+    debugPrint('Chưa tải được dữ liệu: $e');
+    return runApp(MaterialApp(title: 'Bé Học Tiếng Anh', debugShowCheckedModeBanner: false, theme: _theme, home: const RetryScreen(_start)));
+  }
   runApp(DefaultAssetBundle(key: const ValueKey('app'), bundle: bookBundle, child: const App()));
 }
 
@@ -106,7 +98,8 @@ class App extends StatelessWidget {
             if (p.length > 2 && p[0] == 'u') _route('/u/${p[1]}'),
             if (p.length > 1 && p[0] == 'papers') _route('/papers'),
             if (p.length > 1 && p[0] == 'test') _route('/tests'),
-            if (p.isNotEmpty && p[0] != 'ma') _route(name),
+            if (p.isNotEmpty && p[0] != 'ma') // link cũ #/ma/... vẫn về trang chủ
+              _route(name),
           ];
         },
       );

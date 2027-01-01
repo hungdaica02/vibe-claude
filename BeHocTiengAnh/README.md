@@ -2,7 +2,7 @@
 
 Web app Flutter cho học sinh lớp 1, theo sách Tiếng Anh 1 Global Success (16 bài, 60 từ).
 
-Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (mở bằng link riêng `.../web_app/#/ma/<mã>` thì không phải nhập mã; mỗi máy chỉ cần một lần)
+Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (không cần mã)
 
 ## Làm việc trên máy mới
 
@@ -23,7 +23,7 @@ Sửa code xong thì build lại: `flutter build web --release --no-web-resource
 
 ```
 dart run tool/book.dart lock <mã>       # chỉ khi có sửa assets/book/
-python tool/build_github.py             # build ra web_app/
+python tool/build_github.py <mã>        # build ra web_app/ (bỏ <mã> nếu có file trong ___Key/)
 ```
 
 Commit `book_enc/` và `web_app/`, push `main` là GitHub Pages tự cập nhật.
@@ -31,7 +31,8 @@ Commit `book_enc/` và `web_app/`, push `main` là GitHub Pages tự cập nhậ
 ## Nội dung sách
 
 Hình, trang sách, audio có bản quyền NXB Giáo dục Việt Nam / Macmillan. Repo này công khai, nên
-bản gốc `assets/book/` bị gitignore, chỉ bản mã hoá `book_enc/` được commit. Không commit mã mở khoá.
+bản gốc `assets/book/` bị gitignore, chỉ bản mã hoá `book_enc/` được commit.
+App web có gắn sẵn khoá giải mã, nên ai có link đều xem được nội dung.
 
 `tool/build_assets.py` và `tool/build_tests.py` tạo `assets/book/` từ tài liệu gốc (bình thường không cần chạy lại).
 Đáp án in sai đã sửa trong `tool/build_tests.py`: đề 1 (a book), đề 3 (câu nghe 1).

@@ -1,13 +1,20 @@
 """Build bản cho GitHub Pages vào web_app/. Nội dung sách KHÔNG nằm trong đó
-(app tải bản mã hoá ở book_enc/ và hỏi mã mở khoá).
+(app tải bản mã hoá ở book_enc/, khoá giải mã được gắn sẵn lúc build nên không hỏi mã).
 
   dart run tool/book.dart lock <mã>     nếu có sửa assets/book
-  python tool/build_github.py
+  python tool/build_github.py [mã]      không ghi mã thì đọc từ ___Key/
 """
-import os, shutil, subprocess, sys
+import base64, hashlib, os, re, shutil, subprocess, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+KEY_FILE = '../___Key/BeHocTiengAnh_ma_mo_khoa.txt'
+if len(sys.argv) < 2 and not os.path.exists(KEY_FILE):
+    sys.exit('Cach dung: python tool/build_github.py <ma>')
+code = sys.argv[1] if len(sys.argv) > 1 else open(KEY_FILE, encoding='utf-8-sig').read()
+# Giống BookCrypto.deriveKey
+key = base64.b64encode(hashlib.pbkdf2_hmac('sha256', re.sub('[^a-z0-9]', '', code.lower()).encode(),
+                                           b'be-hoc-tieng-anh/book/v1', 600000)).decode()
 OUT, TMP = 'web_app', 'build/web_github'
-subprocess.run(['flutter', 'build', 'web', '--release', '--no-pub', '--dart-define=LOCKED=true', '-o', TMP,
+subprocess.run(['flutter', 'build', 'web', '--release', '--no-pub', '--dart-define=BOOK_KEY=' + key, '-o', TMP,
                 '--base-href', '/vibe-claude/BeHocTiengAnh/web_app/'], check=True, shell=os.name == 'nt')
 shutil.rmtree(TMP + '/assets/assets/book')   # tuyệt đối không đưa bản gốc lên
 shutil.rmtree(TMP + '/canvaskit')            # bản này lấy từ CDN của Flutter
