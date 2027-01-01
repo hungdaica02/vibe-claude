@@ -57,4 +57,12 @@ void main() {
     expect(quiz(t).missed.length, 1); expect(g.stars, 2);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('bàn phím số luôn đủ 3 cột trên máy rộng 320', (t) async {
+    t.view.physicalSize = const Size(320, 640); t.view.devicePixelRatio = 1; addTearDown(t.view.reset);
+    await open(t, '/practice/m-thapso');
+    Offset at(String k) => t.getCenter(find.byKey(ValueKey('key-$k')));
+    expect(at('3').dy, at('1').dy); expect(at('ok').dy, at('x').dy);
+    expect(t.getBottomLeft(find.byKey(const ValueKey('key-ok'))).dy, lessThan(640));
+  });
 }

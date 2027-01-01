@@ -2,6 +2,7 @@ import 'dart:math';
 import 'model.dart';
 import 'viet_word.dart';
 
+part 'viet_book.dart';
 part 'viet_more.dart';
 
 /// Tiếng có hình minh hoạ.
@@ -279,5 +280,5 @@ final vietLessons = <Lesson>[
   _reading(10, 'v-doc2', 'Bé tập đọc: gia đình và bạn bè', 'house_with_garden', _stories2),
   _reading(10, 'v-doc3', 'Bé tập đọc: truyện kể', 'turtle', _stories3),
   _v(10, 'v-caudo', 'Câu đố vui', 'magic_wand', const [Tip(ArtFig('magic_wand'), 'Nghe kĩ câu đố, tìm đặc điểm nổi bật rồi đoán nhé')], [_table(_riddles)]),
-  ..._more,
+  ..._more, ..._book,
 ];

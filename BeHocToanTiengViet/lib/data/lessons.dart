@@ -1,10 +1,11 @@
 import 'dart:math';
 import 'math.dart';
+import 'math_book.dart';
 import 'math_more.dart';
 import 'model.dart';
 import 'viet.dart';
 
-final lessons = [...mathLessons, ...moreMath, ...vietLessons];
+final lessons = [...mathLessons, ...moreMath, ...bookMath, ...vietLessons];
 final lessonById = {for (final l in lessons) l.id: l};
 List<Lesson> lessonsOf(Subject s) => lessons.where((l) => l.subject == s).toList();
 int lastStage(Subject s) => lessonsOf(s).map((l) => l.stage).reduce(max);

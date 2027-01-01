@@ -21,7 +21,7 @@ flutter test
 python tool/build_github.py    # build ra web_app/, commit rồi push main là web tự cập nhật
 ```
 
-Ngân hàng bài ở `lib/data/`: `math.dart`, `math_more.dart`, `viet.dart`, `viet_more.dart`. Mỗi bài gồm thẻ giảng (`Tip`) và các hàm sinh câu hỏi (`Gen`) xếp từ dễ đến khó.
+Ngân hàng bài ở `lib/data/`: `math.dart`, `math_more.dart`, `math_book.dart`, `viet.dart`, `viet_more.dart`, `viet_book.dart`. Mỗi bài gồm thẻ giảng (`Tip`) và các hàm sinh câu hỏi (`Gen`) xếp từ dễ đến khó.
 Đừng đổi `id` của bài đã phát hành: tiến độ của bé lưu theo `id`.
 
 Câu hỏi và bài đọc tự soạn theo dạng bài phổ biến của lớp 1–2; đồng dao, ca dao là văn học dân gian.

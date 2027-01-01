@@ -13,12 +13,21 @@ class CountFig extends Fig {
   const CountFig(this.art, this.n, {this.cross = 0, this.art2, this.n2 = 0});
 }
 class ShapeFig extends Fig { final List<String> shapes; const ShapeFig(this.shapes); }
-class ClockFig extends Fig { final int hour; const ClockFig(this.hour); }
-/// Thẻ chục (thanh 10 ô) và đơn vị (ô lẻ).
-class BlocksFig extends Fig { final int tens, ones; const BlocksFig(this.tens, this.ones); }
+class ClockFig extends Fig { final int hour, minute; const ClockFig(this.hour, [this.minute = 0]); }
+/// Bảng trăm (100 ô), thẻ chục (thanh 10 ô) và đơn vị (ô lẻ).
+class BlocksFig extends Fig { final int hundreds, tens, ones; const BlocksFig(this.tens, this.ones, {this.hundreds = 0}); }
 /// Sơ đồ tách gộp; null là ô dấu hỏi.
 class BondFig extends Fig { final int? whole, a, b; const BondFig(this.whole, this.a, this.b); }
-class RulerFig extends Fig { final int cm; const RulerFig(this.cm); }
+/// Bút chì dài [cm], đầu trái đặt ở vạch [from].
+class RulerFig extends Fig { final int cm, from; const RulerFig(this.cm, {this.from = 0}); }
+/// Hình ghép từ nhiều mảnh, toạ độ trong khung 300 × 170. Mảnh 2 điểm là đoạn thẳng.
+class LinesFig extends Fig { final String id; final List<List<(double, double)>> polys; final List<(String, double, double)> labels; const LinesFig(this.id, this.polys, [this.labels = const []]); }
+/// Tháp số: ô trên bằng tổng hai ô dưới. null là ô dấu hỏi, −1 là ô trống.
+class PyramidFig extends Fig { final List<List<int?>> rows; const PyramidFig(this.rows); }
+/// Tờ lịch tháng: ngày 1 rơi vào thứ [start] (0 là thứ Hai), tháng có [days] ngày.
+class CalFig extends Fig { final int start, days; const CalFig(this.start, this.days); }
+/// Biểu đồ tranh: hình, tên, số lượng của từng hàng.
+class PictoFig extends Fig { final List<(String, String, int)> rows; const PictoFig(this.rows); }
 class PosFig extends Fig { final String first, second; final bool vertical; const PosFig(this.first, this.second, this.vertical); }
 class StoryFig extends Fig { final String title, text; const StoryFig(this.title, this.text); }
 
@@ -57,8 +66,8 @@ class Q {
   String get key {
     final f = switch (fig) {
       null => '', ArtFig f => f.art, BigFig f => f.text, CountFig f => '${f.art}${f.n}-${f.cross}-${f.art2}${f.n2}',
-      ShapeFig f => f.shapes.join(), ClockFig f => '${f.hour}', BlocksFig f => '${f.tens}.${f.ones}',
-      BondFig f => '${f.whole}=${f.a}+${f.b}', RulerFig f => '${f.cm}', PosFig f => '${f.first}/${f.second}/${f.vertical}', StoryFig f => f.title,
+      ShapeFig f => f.shapes.join(), ClockFig f => '${f.hour}:${f.minute}', BlocksFig f => '${f.hundreds}.${f.tens}.${f.ones}',
+      BondFig f => '${f.whole}=${f.a}+${f.b}', RulerFig f => '${f.cm}@${f.from}', LinesFig f => f.id, PyramidFig f => '${f.rows}', CalFig f => '${f.start}/${f.days}', PictoFig f => '${f.rows}', PosFig f => '${f.first}/${f.second}/${f.vertical}', StoryFig f => f.title,
     };
     return '$text|$f|$answer';
   }
@@ -69,7 +78,8 @@ class Q {
 String speakable(String s) => s
     .replaceAll('“', '').replaceAll('”', '')
     .replaceAll(RegExp(r'\bcm\b'), 'xăng ti mét')
-    .replaceAll(RegExp(r'\bkg\b'), 'ki lô gam')
+    .replaceAll(RegExp(r'\bkg\b'), 'ki lô gam').replaceAll(RegExp(r'\bdm\b'), 'đề xi mét').replaceAll(RegExp(r'\bkm\b'), 'ki lô mét')
+    .replaceAllMapped(RegExp(r'(\d) m(?![\wÀ-ỹ])'), (m) => '${m[1]} mét')
     .replaceAll('×', ' nhân ').replaceAllMapped(RegExp(r'(\d) : (\d)'), (m) => '${m[1]} chia ${m[2]}')
     .replaceAll('+', ' cộng ').replaceAll('−', ' trừ ').replaceAll('= ?', ' bằng mấy?').replaceAll('=', ' bằng ')
     .replaceAll('>', ' lớn hơn ').replaceAll('<', ' bé hơn ').replaceAll('…', ', ').replaceAll(RegExp(r' +'), ' ').trim();

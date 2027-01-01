@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import '../data/lessons.dart';
 import '../data/model.dart';
@@ -159,9 +161,9 @@ class QuizScreenState extends State<QuizScreen> {
         ]),
         SizedBox(height: low ? 10 : 14),
         if (!over)
-          SizedBox(width: split ? 290 : 330, child: Wrap(spacing: split ? 8 : 12, runSpacing: split ? 9 : low ? 11 : 14, alignment: WrapAlignment.center, children: [
+          SizedBox(width: split ? 290 : 330, child: LayoutBuilder(builder: (_, box) => Wrap(spacing: split ? 8 : 12, runSpacing: split ? 9 : low ? 11 : 14, alignment: WrapAlignment.center, children: [
             for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '0', 'ok'])
-              SizedBox(width: split ? 90 : 100, height: split ? 40 : low ? 48 : 58, child: Squishy(
+              SizedBox(width: min(split ? 90.0 : 100.0, ((box.maxWidth - (split ? 16 : 24)) / 3).floorToDouble()), height: split ? 40 : low ? 48 : 58, child: Squishy(
                 key: ValueKey('key-$d'), radius: 20, padding: EdgeInsets.zero, label: d == 'x' ? 'Xoá' : d == 'ok' ? 'Trả lời' : d,
                 color: d == 'ok' ? (typed.isEmpty ? const Color(0xFFD5E8DB) : const Color(0xFF3BAA6B)) : d == 'x' ? softPink : Colors.white,
                 onTap: d == 'ok' ? (typed.isEmpty ? null : () => answer('${int.parse(typed)}')) : () => setState(() {
@@ -170,20 +172,20 @@ class QuizScreenState extends State<QuizScreen> {
                 child: Center(child: d == 'x' ? const Icon(Icons.backspace_rounded, color: pink, size: 28) : d == 'ok' ? const Icon(Icons.check_rounded, color: Colors.white, size: 38)
                     : Text(d, style: const TextStyle(fontSize: 32, height: 1, fontWeight: FontWeight.w700, color: ink))),
               )),
-          ])),
+          ]))),
       ]);
 
   Widget _order() {
-    final sep = q.answer.contains(', ') ? ', ' : ' ';
+    final sep = q.answer == q.order.join(', ') ? ', ' : ' ', long = q.order.any((o) => o.length > 14);
     Widget tile(int k, {bool used = false}) => Opacity(opacity: used ? .25 : 1, child: Squishy(
           key: used ? null : ValueKey('tile-$k'), radius: 20, padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8), onTap: used || over ? null : () => _tap(k, sep),
-          child: Text(q.options[k], style: const TextStyle(fontFamily: 'Andika', fontSize: 28, height: 1.3, color: ink))));
+          child: Text(q.options[k], textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: long ? 20 : 28, height: 1.3, color: ink))));
     return Column(children: [
       Container(
         width: double.infinity, constraints: const BoxConstraints(minHeight: 76), padding: const EdgeInsets.all(12), alignment: Alignment.center,
         decoration: BoxDecoration(color: over ? const Color(0xFF8EE6A8) : Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: widget.color, width: 3)),
         child: Text(over ? q.answer : picked.isEmpty ? 'Bấm lần lượt các ô bên dưới' : picked.map((k) => q.options[k]).join(sep), textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: 'Andika', fontSize: picked.isEmpty && !over ? 19 : 27, height: 1.35, color: ink)),
+            style: TextStyle(fontFamily: 'Andika', fontSize: picked.isEmpty && !over ? 19 : long ? 20 : 27, height: 1.35, color: ink)),
       ),
       const SizedBox(height: 16),
       if (!over) Wrap(spacing: 12, runSpacing: 14, alignment: WrapAlignment.center, children: [for (var k = 0; k < q.options.length; k++) tile(k, used: picked.contains(k))]),
