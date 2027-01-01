@@ -1,0 +1,3 @@
+*.enc binary
+*.bat text eol=crlf
+web_app/** -text
