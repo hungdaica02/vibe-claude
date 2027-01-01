@@ -242,6 +242,10 @@ class _HistoryPageState extends State<HistoryPage> {
     bool sameDay(DateTime a, DateTime b) =>
         a.year == b.year && a.month == b.month && a.day == b.day;
 
+    // Ngày không thuộc tháng đang xem (focused) → coi là "tháng khác".
+    bool outside(DateTime day, DateTime focused) =>
+        day.month != focused.month || day.year != focused.year;
+
     Widget cell(DateTime day, {bool faded = false}) {
       final color = _statusColor(day, today, t);
       final isToday = sameDay(day, todayDate);
@@ -298,10 +302,18 @@ class _HistoryPageState extends State<HistoryPage> {
             weekendStyle: TextStyle(fontWeight: FontWeight.w600),
           ),
           calendarBuilders: CalendarBuilders(
-            defaultBuilder: (_, day, _) => cell(day),
-            todayBuilder: (_, day, _) => cell(day),
-            selectedBuilder: (_, day, _) => cell(day),
-            outsideBuilder: (_, day, _) => cell(day, faded: true),
+            // Ngày thuộc tháng khác (lọt vào dòng chung 2 tháng): để TRỐNG hẳn
+            // để không nhầm là ngày của tháng đang xem. Phải chặn ở MỌI builder
+            // vì TableCalendar gọi todayBuilder/selectedBuilder cho ngày hôm
+            // nay / đang chọn kể cả khi nó rơi vào tháng khác (không qua
+            // outsideBuilder), khiến "mùng 1 tháng sau" vẫn hiện kèm vòng.
+            defaultBuilder: (_, day, focused) =>
+                outside(day, focused) ? const SizedBox.shrink() : cell(day),
+            todayBuilder: (_, day, focused) =>
+                outside(day, focused) ? const SizedBox.shrink() : cell(day),
+            selectedBuilder: (_, day, focused) =>
+                outside(day, focused) ? const SizedBox.shrink() : cell(day),
+            outsideBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
           onPageChanged: (focused) {
             setState(() => _anchor = DateTime(focused.year, focused.month, 1));
@@ -343,7 +355,7 @@ class _HistoryPageState extends State<HistoryPage> {
       color = _colorForStatus(st);
       switch (st) {
         case 'done':
-          label = 'Đã clock in & out';
+          label = 'Đã clocked';
           icon = Icons.check_circle;
           break;
         case 'missingOut':
@@ -371,12 +383,25 @@ class _HistoryPageState extends State<HistoryPage> {
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: ListTile(
+        dense: true,
         leading: Icon(icon, color: color),
+        // Ngày: cỡ nhỏ + ép 1 dòng để không bị xuống hàng khi có label bên phải.
         title: Text(
-            '${dows[d.weekday]}, ${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}'),
-        subtitle: times != null ? Text(times) : null,
+          '${dows[d.weekday]}, ${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}',
+          style: t.textTheme.bodyMedium,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          softWrap: false,
+        ),
+        subtitle: times != null
+            ? Text(times,
+                maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false)
+            : null,
         trailing: Text(label,
-            style: t.textTheme.bodyMedium
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            softWrap: false,
+            style: t.textTheme.bodySmall
                 ?.copyWith(color: color, fontWeight: FontWeight.w600)),
       ),
     );
@@ -434,7 +459,7 @@ class _HistoryPageState extends State<HistoryPage> {
       color = _colorForStatus(st);
       switch (st) {
         case 'done':
-          label = 'Đã clock in & out';
+          label = 'Đã clocked';
           icon = Icons.check_circle;
           break;
         case 'missingOut':
@@ -474,7 +499,10 @@ class _HistoryPageState extends State<HistoryPage> {
                 '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}'),
           ],
         ),
-        subtitle: times != null ? Text(times) : null,
+        subtitle: times != null
+            ? Text(times,
+                maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false)
+            : null,
         // Badge "Hôm nay" nằm trên, thẳng hàng phải với nhãn status.
         trailing: Column(
           mainAxisSize: MainAxisSize.min,
@@ -494,7 +522,10 @@ class _HistoryPageState extends State<HistoryPage> {
                         ?.copyWith(color: t.colorScheme.onPrimary)),
               ),
             Text(label,
-                style: t.textTheme.bodyMedium
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: t.textTheme.bodySmall
                     ?.copyWith(color: color, fontWeight: FontWeight.w600)),
           ],
         ),

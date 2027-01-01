@@ -216,6 +216,10 @@ class BlazeupApi {
   String tenantId = '';
   String tenantName = '';
   String accessToken = '';
+  // Refresh token + sessionId lấy từ body đăng nhập (mobile nhận trong body).
+  // Cho phép gia hạn access token mà KHÔNG cần nhập lại mã 2FA → giữ đăng nhập.
+  String _refreshToken = '';
+  String _sessionId = '';
   Person? me;
 
   // Thông tin đăng nhập đang chờ nhập mã 2FA.
@@ -322,11 +326,51 @@ class BlazeupApi {
     accessToken = token;
     this.email = email.trim();
     _password = password;
+    // Lưu refresh token + sessionId để tự gia hạn, không phải nhập 2FA lại.
+    _refreshToken = str(map['refreshToken']) ?? _refreshToken;
+    _sessionId = str(map['sessionId']) ?? _sessionId;
     tenantId = str(map['tenant']) ?? tenant?.id ?? tenantId;
     if (tenant != null) tenantName = tenant.name;
     await loadMe();
     await _save();
     return null;
+  }
+
+  /// Gia hạn access token bằng refresh token đã lưu — KHÔNG cần nhập mã 2FA.
+  /// BE xoay vòng refresh token mỗi lần gọi nên phải lưu lại giá trị mới.
+  /// Trả về true nếu gia hạn thành công.
+  Future<bool> refreshAccessToken() async {
+    if (_refreshToken.isEmpty) return false;
+    try {
+      final res = await http
+          .post(
+            _uri('/auth-api/refresh-access-token'),
+            headers: _headers(auth: false),
+            body: jsonEncode({
+              'refreshToken': _refreshToken,
+              if (_sessionId.isNotEmpty) 'sessionId': _sessionId,
+            }),
+          )
+          .timeout(requestTimeout);
+      debugPrint('[refresh] HTTP ${res.statusCode}');
+      if (res.statusCode < 200 || res.statusCode >= 300) return false;
+      final json = jsonDecode(res.body);
+      final data = json is Map ? json['data'] : null;
+      if (data is! Map) return false;
+      final map = Map<String, dynamic>.from(data);
+      final at = str(map['accessToken']);
+      if (at == null || at.isEmpty) return false;
+      accessToken = at;
+      // Xoay vòng: lưu refresh token + sessionId mới nếu BE trả về.
+      _refreshToken = str(map['refreshToken']) ?? _refreshToken;
+      _sessionId = str(map['sessionId']) ?? _sessionId;
+      if (str(map['tenant']) != null) tenantId = str(map['tenant'])!;
+      await _save();
+      return true;
+    } catch (e) {
+      debugPrint('[refresh] lỗi: $e');
+      return false;
+    }
   }
 
   /// Gửi mã xác thực về email (RECOVERY_EMAIL) cho tài khoản đang chờ 2FA.
@@ -400,17 +444,27 @@ class BlazeupApi {
     tenantId = str(m['tenantId']) ?? '';
     tenantName = str(m['tenantName']) ?? '';
     accessToken = str(m['accessToken']) ?? '';
-    if (!isLoggedIn && !hasSavedCredentials) return;
+    _refreshToken = str(m['refreshToken']) ?? '';
+    _sessionId = str(m['sessionId']) ?? '';
+    final hasRefresh = _refreshToken.isNotEmpty;
+    if (!isLoggedIn && !hasRefresh && !hasSavedCredentials) return;
     try {
       if (isLoggedIn) {
+        await loadMe();
+      } else if (hasRefresh && await refreshAccessToken()) {
         await loadMe();
       } else {
         await quickLogin();
       }
     } catch (_) {
-      // token hỏng mà còn mật khẩu → thử đăng nhập lại; vẫn lỗi thì để trống.
+      // Token hỏng: thử gia hạn bằng refresh token (không cần 2FA); nếu vẫn
+      // hỏng mới đăng nhập lại bằng mật khẩu; cuối cùng mới để trống.
       try {
-        await quickLogin();
+        if (await refreshAccessToken()) {
+          await loadMe();
+        } else {
+          await quickLogin();
+        }
       } catch (_) {
         accessToken = '';
       }
@@ -425,6 +479,8 @@ class BlazeupApi {
     _password = '';
     tenantId = '';
     tenantName = '';
+    _refreshToken = '';
+    _sessionId = '';
     me = null;
     _pendingEmail = '';
     _pendingPassword = '';
@@ -438,6 +494,8 @@ class BlazeupApi {
         'tenantId': tenantId,
         'tenantName': tenantName,
         'accessToken': accessToken,
+        'refreshToken': _refreshToken,
+        'sessionId': _sessionId,
       });
 
   // ---------------- Chấm công (time-api) ----------------
@@ -482,9 +540,17 @@ class BlazeupApi {
         .timeout(requestTimeout);
 
     var res = await send();
-    if (res.statusCode == 401 && hasSavedCredentials) {
-      await quickLogin();
-      res = await send();
+    if (res.statusCode == 401) {
+      // Ưu tiên gia hạn bằng refresh token (không cần 2FA); nếu không được mới
+      // đăng nhập lại bằng mật khẩu đã lưu.
+      var renewed = await refreshAccessToken();
+      if (!renewed && hasSavedCredentials) {
+        try {
+          await quickLogin();
+          renewed = true;
+        } catch (_) {}
+      }
+      if (renewed) res = await send();
     }
     debugPrint('[clock $action] HTTP ${res.statusCode} ${res.body}');
     return ClockResult(res.statusCode, utf8.decode(res.bodyBytes), decodeBody(res));
@@ -591,9 +657,17 @@ class BlazeupApi {
             headers: _headers())
         .timeout(requestTimeout);
     var res = await send();
-    if (res.statusCode == 401 && hasSavedCredentials) {
-      await quickLogin();
-      res = await send();
+    if (res.statusCode == 401) {
+      // Ưu tiên gia hạn bằng refresh token (không cần 2FA); nếu không được mới
+      // đăng nhập lại bằng mật khẩu đã lưu.
+      var renewed = await refreshAccessToken();
+      if (!renewed && hasSavedCredentials) {
+        try {
+          await quickLogin();
+          renewed = true;
+        } catch (_) {}
+      }
+      if (renewed) res = await send();
     }
     final json = decodeOrThrow(res, service: 'Tình trạng hôm nay');
     final data = envelopeObject(json);
@@ -706,9 +780,17 @@ class BlazeupApi {
             headers: _headers())
         .timeout(requestTimeout);
     var res = await send();
-    if (res.statusCode == 401 && hasSavedCredentials) {
-      await quickLogin();
-      res = await send();
+    if (res.statusCode == 401) {
+      // Ưu tiên gia hạn bằng refresh token (không cần 2FA); nếu không được mới
+      // đăng nhập lại bằng mật khẩu đã lưu.
+      var renewed = await refreshAccessToken();
+      if (!renewed && hasSavedCredentials) {
+        try {
+          await quickLogin();
+          renewed = true;
+        } catch (_) {}
+      }
+      if (renewed) res = await send();
     }
     final json = decodeOrThrow(res, service: 'Lịch sử');
     final data = envelopeObject(json);
@@ -780,9 +862,17 @@ class BlazeupApi {
             headers: _headers())
         .timeout(requestTimeout);
     var res = await send();
-    if (res.statusCode == 401 && hasSavedCredentials) {
-      await quickLogin();
-      res = await send();
+    if (res.statusCode == 401) {
+      // Ưu tiên gia hạn bằng refresh token (không cần 2FA); nếu không được mới
+      // đăng nhập lại bằng mật khẩu đã lưu.
+      var renewed = await refreshAccessToken();
+      if (!renewed && hasSavedCredentials) {
+        try {
+          await quickLogin();
+          renewed = true;
+        } catch (_) {}
+      }
+      if (renewed) res = await send();
     }
     final json = decodeOrThrow(res, service: 'Lịch sử (thô)');
     final data = envelopeObject(json);
@@ -832,9 +922,17 @@ class BlazeupApi {
             headers: _headers())
         .timeout(requestTimeout);
     var res = await send();
-    if (res.statusCode == 401 && hasSavedCredentials) {
-      await quickLogin();
-      res = await send();
+    if (res.statusCode == 401) {
+      // Ưu tiên gia hạn bằng refresh token (không cần 2FA); nếu không được mới
+      // đăng nhập lại bằng mật khẩu đã lưu.
+      var renewed = await refreshAccessToken();
+      if (!renewed && hasSavedCredentials) {
+        try {
+          await quickLogin();
+          renewed = true;
+        } catch (_) {}
+      }
+      if (renewed) res = await send();
     }
     final json = decodeOrThrow(res, service: 'Tình trạng hôm nay (thô)');
     final data = envelopeObject(json);

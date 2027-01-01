@@ -446,6 +446,14 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         today: String,
         selDate: String,
     ) {
+        // Ô thuộc tháng khác (lọt vào dòng chung 2 tháng): để TRỐNG hẳn — không
+        // số, không màu, không bấm — tránh nhầm ngày tháng kia là của tháng này.
+        if (cell.outside) {
+            views.setTextViewText(cellId, "")
+            views.setInt(cellId, "setBackgroundResource", 0)
+            views.setOnClickPendingIntent(cellId, null)
+            return
+        }
         views.setTextViewText(cellId, cell.day.toString())
         val sChar = statusChar(cell.key, calAll, today, cell.outside)
         val isToday = !cell.outside && cell.key == today

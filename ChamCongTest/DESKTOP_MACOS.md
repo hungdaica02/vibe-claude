@@ -70,6 +70,20 @@ làm theo phần "Chạy trên macOS" là build được.
   - Kèm **1 nút riêng** "Chạy chế độ … ngay" (`_runMode`) chạy chế độ đang chọn tức thì —
     hàm độc lập với nút Clock ở home/widget.
   - **Widget ngoài (Android) LUÔN dùng `today`**; bộ chọn be/closeAll chỉ áp cho app/desktop.
+  - **Bộ chọn 3 chế độ CHỈ hiện khi hôm nay thật sự có lỗi** (`dupOpen || carryOver ||
+    mismatch`). Hôm nay bình thường → ẩn (đỡ rối).
+  - **Lịch sử thô có collapse/expand theo NGÀY**: record gom theo ngày, mỗi ngày 1 header bấm
+    được (chevron ▸/▾ + ngày + số bản ghi; ngày lỗi có ⚠ đỏ) để đóng/mở; thêm nút **thu gọn/
+    mở tất cả** (`unfold_less/unfold_more`) ở góc tiêu đề. Mặc định mở hết.
+- **Lịch tháng — ô của tháng khác để TRỐNG hẳn** (không nhầm dòng chung 2 tháng):
+  - `history_page.dart` (TableCalendar): chặn ở **MỌI builder** (default/today/selected/outside)
+    — ngày `day.month != focused.month` → `SizedBox.shrink()`. Lý do: TableCalendar gọi
+    `todayBuilder`/`selectedBuilder` cho hôm nay/đang chọn **kể cả khi rơi vào tháng khác**
+    (không qua `outsideBuilder`), nên "mùng 1 tháng sau" từng hiện kèm vòng "hôm nay".
+  - `desktop_shell.dart` (`_dayCell`) + widget Android (`ClockWidgetProvider.paintCell`): ô
+    `outside` cũng để trống hẳn.
+- **Màn Lịch sử — chi tiết ngày gọn 1 dòng**: ngày `Tx, dd/MM/yyyy` cỡ nhỏ + ép 1 dòng, dòng
+  `In · Out` 1 dòng, nhãn phải đổi **"Đã clock in & out" → "Đã clocked"** + ép 1 dòng.
 - **Đăng xuất**: `BlazeupApi.logout()` xoá token + email + mật khẩu + tenant + phiên đã lưu
   (secure storage). Nút **"Đăng xuất"** ở **cuối trang Cài đặt** (kèm mục Account hiển thị
   email/tenant đang đăng nhập). Trên **desktop**, sau khi logout cửa sổ **phóng lại cỡ login
@@ -82,6 +96,19 @@ làm theo phần "Chạy trên macOS" là build được.
   > **Lưu ý dữ liệu theo máy**: phiên lưu ở **Keychain/Keystore/Credential Locker của từng
   > máy** → **không đồng bộ** giữa Windows/macOS/điện thoại. Nếu desktop hiện **sai tài khoản
   > / không có data**, dùng **Đăng xuất** rồi đăng nhập lại đúng tài khoản.
+- **Giữ đăng nhập lâu dài (refresh token) — login 1 lần, không bị đá ra**:
+  - BE trả cho mobile **ngay trong body đăng nhập** 2 giá trị app phải lưu: **`refreshToken`**
+    (sống ~30 ngày, **tự xoay vòng** mỗi lần dùng) và **`sessionId`**. `BlazeupApi`:
+    `login()` lưu cả 2; `_save()`/`restore()` đọc/ghi chúng cùng `blazeup_session`.
+  - Thêm **`refreshAccessToken()`**: `POST /auth-api/refresh-access-token` với
+    `{refreshToken, sessionId}` → access token mới **KHÔNG cần nhập lại mã 2FA**; lưu lại
+    refresh token + sessionId **mới** (BE xoay vòng).
+  - `restore()` (mở app + widget nền) và **mọi call gặp 401** → **ưu tiên gia hạn bằng refresh
+    token** trước; chỉ khi refresh hỏng mới đăng nhập lại bằng mật khẩu (`quickLogin`).
+  - Root cause cũ: chỉ lưu `accessToken` (sống 24h); hết hạn phải login lại → tài khoản bật
+    **2FA Authenticator** luôn đòi mã → bị đá ra login. Refresh token đi vòng qua 2FA.
+  - `logout()` xoá luôn `refreshToken` + `sessionId`. **Đổi máy/đổi account → vẫn cần login
+    lại 1 lần** (refresh token lưu theo máy, không đồng bộ).
 - **Ưu tiên data BE cho nút khóa "Đã clock hôm nay"**: khi ĐÃ tải được trạng thái hôm nay từ
   BE → **chỉ xét BE** (`completedToday >= kDailyClockLimit`), **bỏ qua cờ local**; chỉ khi
   **chưa có data BE** (offline/chưa tải) mới tạm dùng cờ `clockLimitDate`. Áp dụng **đồng
@@ -186,6 +213,10 @@ Nếu muốn cửa sổ nhỏ "nổi" như widget thật: trong `DesktopShell._a
 - [ ] Nhãn **Tổng** hiện đủ ở cả 3 view (nhỏ/tuần/tháng), local đậm+to, API thường.
 - [ ] Lịch tuần/tháng: hôm nay tròn xanh, ngày chọn tròn viền, màu trạng thái, chi tiết In/Out.
 - [ ] Trang **Attendance** mở được, đối chiếu BE ↔ Local, bộ chọn 3 chế độ + nút "Chạy … ngay".
+- [ ] **Giữ đăng nhập**: login 1 lần (có 2FA) → đóng/mở lại app nhiều lần, để qua hạn token →
+      **vẫn vào thẳng**, không hỏi đăng nhập lại (refresh token gia hạn im lặng).
+- [ ] **Lịch tháng**: lùi về tháng trước/sau → ô của tháng khác (dòng chung) **để trống hẳn**,
+      không hiện số (kể cả "mùng 1 hôm nay").
 - [ ] **Đăng xuất** ở cuối Cài đặt: về LoginPage, cửa sổ phóng lại cỡ login; đăng nhập lại OK.
 - [ ] **Đổi tài khoản**: logout tài khoản A (đã clock đủ) → login tài khoản B (chưa clock) →
       nút phải là **Clock In**, data/giờ đúng của B (không kẹt "Đã clock hôm nay" của A).

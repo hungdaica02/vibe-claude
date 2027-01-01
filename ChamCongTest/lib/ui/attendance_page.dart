@@ -30,6 +30,7 @@ class _AttendancePageState extends State<AttendancePage> {
   int _days = 30;
   bool _onlyErrors = false; // bảng thô: chỉ hiện ngày lỗi
   bool _running = false; // đang chạy nút "chế độ" trong trang
+  final Set<String> _collapsedDays = {}; // bảng thô: ngày đang thu gọn
 
   @override
   void initState() {
@@ -396,8 +397,13 @@ class _AttendancePageState extends State<AttendancePage> {
                 style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.error),
               ),
             ],
-            const SizedBox(height: 14),
-            _modeSelector(t),
+            // 3 lựa chọn chế độ nút Clock CHỈ hiện khi hôm nay thật sự có lỗi
+            // (phiên mở song song / treo qua đêm / BE lệch local). Hôm nay bình
+            // thường thì không hiện để đỡ rối.
+            if (dupOpen || carryOver || mismatch) ...[
+              const SizedBox(height: 14),
+              _modeSelector(t),
+            ],
           ],
         ),
       ),
@@ -535,17 +541,30 @@ class _AttendancePageState extends State<AttendancePage> {
         ? _rows.where((r) => dayErrors.containsKey(_dkey(r.date))).toList()
         : _rows;
 
-    // Dựng danh sách: trước record ĐẦU TIÊN của một ngày lỗi → chèn banner đỏ.
-    final children = <Widget>[];
-    String? lastKey;
+    // Nhóm record theo NGÀY, mỗi ngày 1 header bấm để đóng/mở (collapse/expand).
+    final byDay = <String, List<AttendanceRecord>>{};
+    final dayOrder = <String>[];
     for (final r in rows) {
       final k = _dkey(r.date);
-      if (k != lastKey) {
-        lastKey = k;
-        final err = dayErrors[k];
-        if (err != null) children.add(_dayWarningBanner(t, r.date, err));
+      if (!byDay.containsKey(k)) {
+        byDay[k] = [];
+        dayOrder.add(k);
       }
-      children.add(_dataRow(t, r));
+      byDay[k]!.add(r);
+    }
+
+    final children = <Widget>[];
+    for (final k in dayOrder) {
+      final dayRows = byDay[k]!;
+      final err = dayErrors[k];
+      final collapsed = _collapsedDays.contains(k);
+      children.add(_dayHeader(t, dayRows.first.date, dayRows.length, err, collapsed, k));
+      if (!collapsed) {
+        if (err != null) children.add(_dayWarningBanner(t, dayRows.first.date, err));
+        for (final r in dayRows) {
+          children.add(_dataRow(t, r));
+        }
+      }
     }
 
     return Card(
@@ -561,6 +580,27 @@ class _AttendancePageState extends State<AttendancePage> {
                   Expanded(
                     child: Text('Lịch sử thô (${rows.length})',
                         style: t.textTheme.titleMedium),
+                  ),
+                  // Thu gọn / mở TẤT CẢ các ngày cùng lúc.
+                  IconButton(
+                    tooltip: _collapsedDays.length >= dayOrder.length &&
+                            dayOrder.isNotEmpty
+                        ? 'Mở tất cả'
+                        : 'Thu gọn tất cả',
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(_collapsedDays.length >= dayOrder.length &&
+                            dayOrder.isNotEmpty
+                        ? Icons.unfold_more
+                        : Icons.unfold_less),
+                    onPressed: () => setState(() {
+                      if (_collapsedDays.length >= dayOrder.length) {
+                        _collapsedDays.clear(); // mở tất cả
+                      } else {
+                        _collapsedDays
+                          ..clear()
+                          ..addAll(dayOrder); // thu gọn tất cả
+                      }
+                    }),
                   ),
                   // Badge theo NGÀY LỖI (không phải theo record ✓/✗).
                   if (errDayCount > 0)
@@ -623,6 +663,55 @@ class _AttendancePageState extends State<AttendancePage> {
               'chồng lấn / treo chưa clock out → TODAY_SUMMARY cộng dồn sai.',
               style: t.textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Header 1 NGÀY trong bảng thô: bấm để đóng/mở các bản ghi của ngày đó.
+  Widget _dayHeader(ThemeData t, DateTime date, int count, String? err,
+      bool collapsed, String key) {
+    final hasErr = err != null;
+    return InkWell(
+      onTap: () => setState(() {
+        if (collapsed) {
+          _collapsedDays.remove(key);
+        } else {
+          _collapsedDays.add(key);
+        }
+      }),
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        decoration: BoxDecoration(
+          color: hasErr
+              ? t.colorScheme.errorContainer.withValues(alpha: 0.3)
+              : t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Row(
+          children: [
+            Icon(collapsed ? Icons.chevron_right : Icons.expand_more,
+                size: 20,
+                color: hasErr
+                    ? t.colorScheme.error
+                    : t.colorScheme.onSurfaceVariant),
+            const SizedBox(width: 2),
+            if (hasErr) ...[
+              Icon(Icons.warning_amber_rounded,
+                  size: 16, color: t.colorScheme.error),
+              const SizedBox(width: 4),
+            ],
+            Text(_ddmm(date),
+                style: t.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: hasErr ? t.colorScheme.error : null)),
+            const SizedBox(width: 8),
+            Text('$count bản ghi',
+                style:
+                    t.textTheme.bodySmall?.copyWith(color: Colors.grey[600])),
           ],
         ),
       ),

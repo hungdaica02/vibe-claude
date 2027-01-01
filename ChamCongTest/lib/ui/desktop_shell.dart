@@ -373,6 +373,8 @@ class _DesktopShellState extends State<DesktopShell> with WindowListener {
   }
 
   Widget _dayCell(_Cell c) {
+    // Ô thuộc tháng khác (dòng chung 2 tháng): để TRỐNG hẳn để khỏi nhầm.
+    if (c.outside) return const SizedBox.shrink();
     final today = _todayDate();
     final isToday = !c.outside && _sameDay(c.date, today);
     final isSel = _sameDay(c.date, _selected);
