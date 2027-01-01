@@ -187,7 +187,7 @@ void main() {
     expect(s.tasks.length, 12); expect({for (final x in s.tasks) x.id}.intersection(old), isEmpty);
   });
 
-  for (final size in const [Size(360, 640), Size(820, 1180), Size(1366, 768), Size(740, 360)]) {
+  for (final size in const [Size(320, 568), Size(360, 640), Size(412, 915), Size(820, 1180), Size(1366, 768), Size(740, 360), Size(568, 320)]) {
     testWidgets('lớp 2-9 không tràn màn hình $size', (t) async {
       t.view.physicalSize = size; t.view.devicePixelRatio = 1; addTearDown(t.view.reset);
       Future<void> check(String r) async {

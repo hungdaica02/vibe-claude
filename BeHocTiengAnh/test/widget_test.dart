@@ -76,7 +76,7 @@ void main() {
     }
   });
 
-  for (final size in const [Size(360, 640), Size(820, 1180), Size(1366, 768), Size(740, 360)]) {
+  for (final size in const [Size(320, 568), Size(360, 640), Size(412, 915), Size(820, 1180), Size(1366, 768), Size(740, 360), Size(568, 320)]) {
     testWidgets('không tràn màn hình $size', (t) async {
       t.view.physicalSize = size; t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);

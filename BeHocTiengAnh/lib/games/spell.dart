@@ -47,6 +47,8 @@ class SpellGameState extends State<SpellGame> {
     setState(() { i++; _deal(); });
   }
 
+  bool get low => MediaQuery.sizeOf(context).height < 420;
+
   @override
   Widget build(BuildContext context) => Scene(
         title: 'Ghép chữ', tint: const Color(0xFFA8E6CF),
@@ -54,14 +56,14 @@ class SpellGameState extends State<SpellGame> {
           ProgressDots(words.length, i),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(low ? 4 : 14),
               child: Squishy(label: word.vi, onTap: () => Sound.play(word.sound),
                   child: AspectRatio(aspectRatio: 1, child: WordPicture(word))),
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: FittedBox(
+            child: SizedBox(height: low ? 46 : null, child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(children: [
                 for (var k = 0; k < word.en.length; k++)
@@ -72,17 +74,17 @@ class SpellGameState extends State<SpellGame> {
                     child: Text(word.en[k], style: TextStyle(fontFamily: 'Andika', fontSize: 38, height: 1.2, color: k < filled ? ink : const Color(0xFFE6D5EE))),
                   ),
               ]),
-            ),
+            )),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 18, 12, 26),
-            child: Wrap(spacing: 10, runSpacing: 12, alignment: WrapAlignment.center, children: [
+            padding: low ? const EdgeInsets.fromLTRB(8, 4, 8, 8) : const EdgeInsets.fromLTRB(12, 18, 12, 26),
+            child: Wrap(spacing: low ? 7 : 10, runSpacing: low ? 7 : 12, alignment: WrapAlignment.center, children: [
               for (final (k, t) in tiles.indexed)
                 AnimatedScale(
                   key: ValueKey('tile-$k'), duration: const Duration(milliseconds: 180), scale: used.contains(k) ? 0 : bad == k ? .85 : 1,
                   child: Squishy(
                     label: t, radius: 20, color: unitColors[k % unitColors.length], onTap: () => tap(k), padding: EdgeInsets.zero,
-                    child: SizedBox(width: 60, height: 64, child: Center(child: Text(t, style: const TextStyle(fontFamily: 'Andika', fontSize: 36, height: 1.2, color: Colors.white)))),
+                    child: SizedBox(width: low ? 44 : 60, height: low ? 42 : 64, child: Center(child: Text(t, style: TextStyle(fontFamily: 'Andika', fontSize: low ? 27 : 36, height: 1.2, color: Colors.white)))),
                   ),
                 ),
             ]),

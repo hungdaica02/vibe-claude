@@ -31,6 +31,11 @@ class MatchGameState extends State<MatchGame> {
     if (mounted) celebrate(context, widget.u.key('match'));
   }
 
+  /// Điện thoại: thẻ nằm ngang để nghĩa và chữ vẫn đủ to.
+  bool get small => widget.u.grade > 1 && MediaQuery.sizeOf(context).shortestSide < 600;
+  double _font(Word w) => small ? (w.en.length > 12 ? 16 : 19) : w.en.length > 12 ? 19 : w.own ? 28 : 23;
+  EdgeInsets get _pad => small ? const EdgeInsets.symmetric(horizontal: 13, vertical: 6) : const EdgeInsets.symmetric(horizontal: 22, vertical: 8);
+
   @override
   Widget build(BuildContext context) => Scene(
         title: 'Kéo thả', tint: const Color(0xFFFFC98A),
@@ -38,6 +43,16 @@ class MatchGameState extends State<MatchGame> {
           Text(widget.u.grade == 1 ? 'Kéo chữ vào đúng hình nhé!' : 'Kéo chữ vào đúng ô nhé!', style: const TextStyle(fontSize: 21, color: ink)),
           Expanded(
             child: LayoutBuilder(builder: (_, b) {
+              if (small) {
+                final cols = b.maxWidth > 700 ? 3 : b.maxWidth > 500 ? 2 : 1;
+                final rows = (pics.length / cols).ceil();
+                final w0 = (b.maxWidth - 24 - 10 * (cols - 1)) / cols - 1;
+                final h = ((b.maxHeight - 16 - 12 * (rows - 1)) / rows).clamp(56.0, 96.0);
+                return Center(child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 12, children: [for (final w in pics) _row(w, w0, h)]),
+                ));
+              }
               final cols = b.maxWidth > b.maxHeight * 1.5 ? pics.length : pics.length > 4 && b.maxWidth > 480 ? 3 : 2;
               final rows = (pics.length / cols).ceil();
               final s = min((b.maxWidth - 32 - 16 * (cols - 1)) / cols, (b.maxHeight - 20 - 16 * (rows - 1)) / rows - 44).clamp(56.0, 240.0);
@@ -50,8 +65,8 @@ class MatchGameState extends State<MatchGame> {
             }),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-            child: Wrap(spacing: 12, runSpacing: widget.u.words.length > 4 ? 10 : 14, alignment: WrapAlignment.center, children: [
+            padding: EdgeInsets.fromLTRB(12, 8, 12, small ? 12 : 24),
+            child: Wrap(spacing: small ? 8 : 12, runSpacing: widget.u.words.length > 4 ? 10 : 14, alignment: WrapAlignment.center, children: [
               for (final w in tags)
                 if (!done.contains(w))
                   Draggable<Word>(
@@ -59,9 +74,9 @@ class MatchGameState extends State<MatchGame> {
                     feedback: Material(color: Colors.transparent, child: _tag(w, true)),
                     childWhenDragging: Opacity(opacity: .25, child: _tag(w, false)),
                     child: Squishy(
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8), label: w.en,
+                      padding: _pad, label: w.en,
                       color: picked == w ? const Color(0xFFFFD6E8) : Colors.white, onTap: () => grab(w),
-                      child: Text(w.en, style: TextStyle(fontFamily: 'Andika', fontSize: w.en.length > 12 ? 19 : w.own ? 28 : 23, height: 1.3, color: ink))),
+                      child: Text(w.en, style: TextStyle(fontFamily: 'Andika', fontSize: _font(w), height: 1.3, color: ink))),
                   ),
             ]),
           ),
@@ -69,9 +84,35 @@ class MatchGameState extends State<MatchGame> {
       );
 
   Widget _tag(Word w, bool up) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+        padding: _pad,
         decoration: BoxDecoration(color: up ? const Color(0xFFFFD6E8) : Colors.white, borderRadius: BorderRadius.circular(28)),
-        child: Text(w.en, style: TextStyle(fontFamily: 'Andika', fontSize: w.en.length > 12 ? 19 : w.own ? 28 : 23, height: 1.3, color: ink)));
+        child: Text(w.en, style: TextStyle(fontFamily: 'Andika', fontSize: _font(w), height: 1.3, color: ink)));
+
+  Widget _row(Word w, double width, double h) => DragTarget<Word>(
+        key: ValueKey('pic-${w.en}'),
+        onAcceptWithDetails: (d) => drop(d.data, w),
+        builder: (_, over, _) {
+          final ok = done.contains(w);
+          return Squishy(
+            label: w.vi, padding: const EdgeInsets.all(6), radius: 20,
+            color: ok ? const Color(0xFF8EE6A8) : over.isNotEmpty ? const Color(0xFFFFD6E8) : Colors.white,
+            onTap: () => picked != null ? drop(picked!, w) : null,
+            child: SizedBox(
+              width: width - 12, height: h - 12,
+              child: Row(children: [
+                if (w.image != null) Padding(padding: const EdgeInsets.only(right: 6), child: AspectRatio(aspectRatio: 1, child: WordPicture(w))),
+                Expanded(child: Center(child: Text(w.vi, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, height: 1.15, fontWeight: FontWeight.w700, color: ink)))),
+                const SizedBox(width: 6),
+                Expanded(child: Container(
+                    height: double.infinity, alignment: Alignment.center, padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(color: ok ? Colors.transparent : softPink, borderRadius: BorderRadius.circular(14)),
+                    child: ok ? FittedBox(fit: BoxFit.scaleDown, child: WordText(w.en, widget.u.letter, size: 22)) : null)),
+              ]),
+            ),
+          );
+        },
+      );
 
   Widget _pic(Word w, double s) => DragTarget<Word>(
         key: ValueKey('pic-${w.en}'),
