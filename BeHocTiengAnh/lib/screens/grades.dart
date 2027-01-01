@@ -171,7 +171,7 @@ class _GradeUnitScreenState extends State<GradeUnitScreen> {
             Art(a.art, 56), const SizedBox(height: 4),
             FittedBox(child: Text(a.label, style: const TextStyle(fontSize: 18, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white, shadows: [Shadow(color: Color(0x665B3A6B), blurRadius: 4)]))),
           ])),
-          if (a.id != 'papers' && a.id != 'audio')
+          if (a.hasStar)
             Positioned(right: 0, top: 0, child: Opacity(opacity: Progress.instance.has(p.key(a.id)) ? 1 : .25, child: const Art('star', 26))),
         ]),
       );

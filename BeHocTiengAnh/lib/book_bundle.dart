@@ -7,6 +7,15 @@ import 'book_crypto.dart';
 const _key = String.fromEnvironment('BOOK_KEY');
 const _prefix = 'assets/book/';
 
+const _host = 'hungdaica02.github.io';
+final _heavy = RegExp(r'^g\d/[ap]/x');
+
+/// Băng nghe và trang ảnh của kho đề không nằm trên trang web (giới hạn 1 GB) mà đọc thẳng từ repo,
+/// xem bước xoá trong .github/workflows/pages.yml.
+Uri bookUri(Uri base, String name) => base.host == _host && _heavy.hasMatch(name)
+    ? Uri.parse('https://raw.githubusercontent.com/hungdaica02/vibe-claude/main/BeHocTiengAnh/book_enc/$name.enc')
+    : base.resolve('../book_enc/$name.enc');
+
 /// Chuyển mọi yêu cầu assets/book/ sang file mã hoá, phần còn lại giữ nguyên.
 class BookBundle extends CachingAssetBundle {
   final BookCrypto crypto;
@@ -14,7 +23,7 @@ class BookBundle extends CachingAssetBundle {
   BookBundle(this.crypto, [this.fetch = _download]);
 
   static Future<Uint8List> _download(String name) async {
-    final r = await http.get(Uri.base.resolve('../book_enc/$name.enc'));
+    final r = await http.get(bookUri(Uri.base, name));
     if (r.statusCode != 200) throw StateError('Không tải được $name (${r.statusCode})');
     return r.bodyBytes;
   }

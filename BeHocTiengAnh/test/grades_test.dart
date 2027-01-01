@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:be_hoc_tieng_anh/daily.dart';
@@ -72,6 +73,12 @@ void main() {
         for (final k in s.tracks) { used.add(k.asset.split('/').last); if (!File('assets/${k.asset}').existsSync()) missing.add(k.asset); }
       } }
       for (final (_, l) in g.audio) { for (final k in l) { used.add(k.asset.split('/').last); if (!File('assets/${k.asset}').existsSync()) missing.add(k.asset); } }
+      if (n > 2) {
+        for (final c in jsonDecode(File('assets/book/g$n/exams.json').readAsStringSync()) as List) { for (final e in c['exams'] as List) {
+          for (var j = 0; j < (e['p'] as int? ?? 0); j++) { used.add('${e['id']}_$j.webp'); }
+          for (final k in e['tracks'] as List? ?? const []) { used.add('${k[1]}.mp3'); }
+        } }
+      }
       if (n > 1) {
         for (final d in ['p', 'a']) {
           final dir = Directory('assets/book/g$n/$d');

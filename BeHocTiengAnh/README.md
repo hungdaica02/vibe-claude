@@ -2,6 +2,7 @@
 
 Web app Flutter học tiếng Anh lớp 1 đến lớp 9 theo sách Global Success. Mỗi lớp có Bài Học Hôm Nay,
 Ôn Tập Hôm Nay, trò chơi từ vựng, luyện nghe, nói, đọc, viết, cùng sách, phiếu và băng nghe.
+Lớp 3-9 có thêm kho đề và phiếu: bấm chọn, gõ vào chỗ trống, chấm điểm câu có đáp án.
 
 Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (không cần mã)
 
@@ -39,6 +40,11 @@ App web có gắn sẵn khoá giải mã, nên ai có link đều xem được n
 Lớp 2-9: `tool/build_media.py` nén trang và băng nghe, `tool/build_grades.py` gộp từ vựng trong tài liệu với
 nội dung tự soạn ở `tool/content/` (mẫu câu, câu hỏi, bài đọc, phiên âm; cú pháp trong `tool/content/README.txt`).
 Muốn thêm câu hỏi thì sửa `tool/content/gN.txt` rồi chạy lại `build_grades.py`.
+
+Kho đề và phiếu lớp 3-9: `tool/build_exams.py` chạy lần lượt `parse`, `write`, `pages` (`write` xoá ảnh trang cũ nên luôn chạy
+`pages` ngay sau). `tool/docx_text.py` đọc file Word, `tool/exam.py` tách câu và dò đáp án. Đổi dữ liệu thì chạy thêm
+`sh tool/exams_all.sh` để vẽ thử mọi đề ở màn hẹp. Băng nghe và ảnh trang của kho đề (`book_enc/gN/a/x*`, `book_enc/gN/p/x*`)
+không nằm trên GitHub Pages vì giới hạn 1 GB; app tải thẳng từ repo (`lib/book_bundle.dart`), nên repo phải để công khai.
 
 Luật soạn bài hằng ngày ở `lib/daily.dart`, ngân hàng câu hỏi ở `lib/tasks.dart`.
 Giọng đọc và chấm phát âm dùng tính năng có sẵn của trình duyệt (`lib/speech_web.dart`, `web/index.html`).

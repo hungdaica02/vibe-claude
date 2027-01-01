@@ -13,10 +13,21 @@ code = sys.argv[1] if len(sys.argv) > 1 else open(KEY_FILE, encoding='utf-8-sig'
 # Giống BookCrypto.deriveKey
 key = base64.b64encode(hashlib.pbkdf2_hmac('sha256', re.sub('[^a-z0-9]', '', code.lower()).encode(),
                                            b'be-hoc-tieng-anh/book/v1', 600000)).decode()
-OUT, TMP = 'web_app', 'build/web_github'
-subprocess.run(['flutter', 'build', 'web', '--release', '--no-pub', '--dart-define=BOOK_KEY=' + key, '-o', TMP,
-                '--base-href', '/vibe-claude/BeHocTiengAnh/web_app/'], check=True, shell=os.name == 'nt')
-shutil.rmtree(TMP + '/assets/assets/book')   # tuyệt đối không đưa bản gốc lên
+OUT, SRC = 'web_app', 'build/github_src'
+# Build từ một bản sao không khai báo assets/book: nhanh hơn nhiều và danh mục file app tải lúc mở nhỏ hơn.
+if os.path.exists(SRC):
+    shutil.rmtree(SRC)
+for d in ('lib', 'web', 'assets'):
+    shutil.copytree(d, f'{SRC}/{d}', ignore=lambda r, fs: ['book'] if r == 'assets' else [])
+shutil.copy('pubspec.lock', SRC)
+with open('pubspec.yaml', encoding='utf-8') as h, open(SRC + '/pubspec.yaml', 'w', encoding='utf-8') as o:
+    o.writelines(l for l in h if not l.strip().startswith('- assets/book'))
+TMP = SRC + '/build/web'
+subprocess.run(['flutter', 'pub', 'get', '--offline'], check=True, shell=os.name == 'nt', cwd=SRC)
+subprocess.run(['flutter', 'build', 'web', '--release', '--no-pub', '--dart-define=BOOK_KEY=' + key,
+                '--base-href', '/vibe-claude/BeHocTiengAnh/web_app/'], check=True, shell=os.name == 'nt', cwd=SRC)
+if os.path.exists(TMP + '/assets/assets/book'):
+    sys.exit('Con noi dung sach trong ban build')   # tuyệt đối không đưa bản gốc lên
 shutil.rmtree(TMP + '/canvaskit')            # bản này lấy từ CDN của Flutter
 left = [f for r, _, fs in os.walk(TMP) for f in fs if f.endswith(('.mp3', '.jpg')) or f == 'tests.json']
 if left:

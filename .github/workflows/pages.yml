@@ -24,6 +24,13 @@ jobs:
       - uses: actions/checkout@v4
       # Thư viện Android (~240 MB) không dùng trên web; bỏ khỏi bản đưa lên để trang dưới giới hạn 1 GB.
       - run: find newtube -path '*/jniLibs/*' -name '*.so' -delete
+      # Mã nguồn kiểm thử Android và font Android (~170 MB): không phải nội dung web.
+      - run: |
+          find newtube -type d \( -path '*/src/test' -o -path '*/src/androidTest' \) -prune -exec rm -rf {} +
+          rm -rf deskflow-android-drag/source/iconics-typeface-library/src/main/res/font
+      # Băng nghe và trang ảnh của kho đề: app đọc thẳng từ repo (BeHocTiengAnh/lib/book_bundle.dart).
+      - run: find BeHocTiengAnh/book_enc -path '*/g[0-9]/[ap]/x*' -delete
+      - run: du -sm . --exclude=.git
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

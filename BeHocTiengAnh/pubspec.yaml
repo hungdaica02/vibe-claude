@@ -72,23 +72,38 @@ flutter:
     - assets/book/g2/p/
     - assets/book/g2/a/
     - assets/book/g3/
+    - assets/book/g3/t/
+    - assets/book/g3/i/
     - assets/book/g3/p/
     - assets/book/g3/a/
     - assets/book/g4/
+    - assets/book/g4/t/
+    - assets/book/g4/i/
     - assets/book/g4/p/
     - assets/book/g4/a/
     - assets/book/g5/
+    - assets/book/g5/t/
+    - assets/book/g5/i/
     - assets/book/g5/p/
     - assets/book/g5/a/
     - assets/book/g6/
+    - assets/book/g6/t/
+    - assets/book/g6/i/
     - assets/book/g6/p/
     - assets/book/g6/a/
     - assets/book/g7/
+    - assets/book/g7/t/
+    - assets/book/g7/i/
     - assets/book/g7/p/
     - assets/book/g7/a/
     - assets/book/g8/
+    - assets/book/g8/t/
+    - assets/book/g8/i/
     - assets/book/g8/p/
+    - assets/book/g8/a/
     - assets/book/g9/
+    - assets/book/g9/t/
+    - assets/book/g9/i/
     - assets/book/g9/p/
     - assets/book/g9/a/
   fonts:

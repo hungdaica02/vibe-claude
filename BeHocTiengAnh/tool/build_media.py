@@ -138,6 +138,11 @@ for g, docs in DOCS.items():
     if g == 6:
         book(numbered('x/g6a/HK1/*'), 's', {1: 2, 2: 10, 3: 16, 'r1': 22, 4: 23, 5: 31, 6: 38, 'r2': 44}, 45)
         book(numbered('x/g6a/HK2/*'), 'k', {7: 2, 8: 8, 9: 15, 'r3': 21, 10: 23, 11: 31, 12: 37, 'r4': 45}, 47)
+    if g == 7:  # số băng in ngay trên trang sách
+        book(numbered('dl/g7/book/*'), 's', {'mở đầu': 1, 1: 2, 2: 8, 3: 14, 'r1': 20, 4: 22, 5: 30, 6: 38, 'r2': 44, 7: 47, 8: 54, 9: 61, 'r3': 68, 10: 69, 11: 75, 12: 82, 'r4': 88}, 89)
+    if g == 8:  # mỗi băng tự giới thiệu bài và trang ở câu đầu
+        book(numbered('dl/g8/book/*'), 's', {'mở đầu': 0, 1: 1, 2: 7, 3: 13, 'r1': 19, 4: 20, 5: 26, 6: 32, 'r2': 38, 7: 40, 8: 46, 9: 53, 'r3': 60, 10: 62, 11: 68, 12: 74, 'r4': 80}, 81)
+        for i, u in enumerate((1, 2, 2, 3, 4, 4, 5, 5, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 11, 11, 12, 12), 1): T[str(u)].append([f'Từ vựng {sum(x[0].startswith("Từ") for x in T[str(u)]) + 1}', snd(g, one(f'g8/words/{i:02}.mp3'), f'v{i}')])
     if g == 9:
         book(numbered('dl/g9/audio/**/*'), 's', {1: 1, 2: 8, 3: 14, 'r1': 20, 4: 21, 5: 27, 6: 33, 'r2': 39, 7: 41, 8: 47, 9: 53, 'r3': 59, 10: 61, 11: 67, 12: 73, 'r4': 78}, 79)
     for f in gl('extra/*.mp3') + gl('*.mp3'):

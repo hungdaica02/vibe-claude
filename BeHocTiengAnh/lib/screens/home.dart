@@ -66,7 +66,9 @@ class _Header extends StatelessWidget {
             n == 1 ? const _Quick('Cuốn sách', 'books', Color(0xFF4DB6E8), '/book')
                 : g.audio.isEmpty ? _Quick('Sách và phiếu', 'books', const Color(0xFF4DB6E8), '/g/$n/papers') : _Quick('Băng nghe', 'headphone', const Color(0xFF4DB6E8), '/g/$n/audio')),
         if (n == 1) pair(const _Quick('Phiếu bài tập', 'artist_palette', Color(0xFF4DBFA5), '/papers'), const _Quick('Bài kiểm tra', 'trophy', Color(0xFFFF9E80), '/tests'))
-        else if (g.audio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity, child: _Quick('Sách, phiếu bài tập và đề', 'books', const Color(0xFF4DBFA5), '/g/$n/papers'))),
+        else if (n == 2) Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity, child: _Quick('Sách, phiếu bài tập và đề', 'books', const Color(0xFF4DBFA5), '/g/$n/papers')))
+        else if (g.audio.isEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity, child: _Quick('Kho đề và phiếu', 'trophy', const Color(0xFF4DBFA5), '/g/$n/exams')))
+        else pair(_Quick('Sách và vở', 'books', const Color(0xFF4DBFA5), '/g/$n/papers'), _Quick('Kho đề, phiếu', 'trophy', const Color(0xFFFF9E80), '/g/$n/exams')),
       ]),
     );
   }

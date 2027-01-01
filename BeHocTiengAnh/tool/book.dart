@@ -1,12 +1,13 @@
 // Khoá / mở nội dung sách.
 //   dart run tool/book.dart unlock <mã>   book_enc/ -> assets/book/   (máy mới)
 //   dart run tool/book.dart lock <mã>     assets/book/ -> book_enc/   (trước khi commit)
+//   thêm 0/4, 1/4, 2/4, 3/4 vào cuối để chia ra 4 cửa sổ chạy cùng lúc cho nhanh
 import 'dart:convert';
 import 'dart:io';
 import 'package:be_hoc_tieng_anh/book_crypto.dart';
 
 Future<void> main(List<String> a) async {
-  if (a.length != 2 || !['lock', 'unlock'].contains(a[0])) {
+  if (a.length < 2 || a.length > 3 || !['lock', 'unlock'].contains(a[0])) {
     stderr.writeln('Cach dung: dart run tool/book.dart lock|unlock <ma>');
     exit(2);
   }
@@ -24,13 +25,13 @@ Future<void> main(List<String> a) async {
   final lock = a[0] == 'lock';
   final from = lock ? plain : enc, to = lock ? enc : plain;
   if (!from.existsSync()) { stderr.writeln('Khong thay ${from.path}'); exit(1); }
-  var n = 0;
-  final names = <String>{};
-  for (final f in from.listSync(recursive: true).whereType<File>()) {
+  final part = a.length == 3 ? [for (final x in a[2].split('/')) int.parse(x)] : [0, 1];
+  var n = 0, at = 0;
+  for (final f in from.listSync(recursive: true).whereType<File>().toList()..sort((x, y) => x.path.compareTo(y.path))) {
     var name = f.path.substring(from.path.length + 1).replaceAll('\\', '/');
     if (!lock) name = name.replaceFirst(RegExp(r'\.enc$'), '');
     if (name == BookCrypto.checkName) continue;
-    names.add(name);
+    if (at++ % part[1] != part[0]) continue;
     final data = f.readAsBytesSync();
     final out = File('${to.path}/$name${lock ? '.enc' : ''}')..parent.createSync(recursive: true);
     out.writeAsBytesSync(lock ? await c.lock(name, data) : await c.unlock(name, data));

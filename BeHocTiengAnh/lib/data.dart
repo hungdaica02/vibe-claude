@@ -221,6 +221,7 @@ List<Track> tracksOn(int page) {
 class Activity {
   final String id, label, art;
   const Activity(this.id, this.label, this.art);
+  bool get hasStar => id != 'papers' && id != 'audio' && id != 'exams';
 }
 
 /// Bốn kĩ năng và câu hỏi tổng hợp, lớp nào cũng có.
@@ -259,11 +260,12 @@ List<Activity> unitActivities(Unit u) => [
   if (u.hasSongs && u.letter.length == 1) activities[5],
   if (u.hasSongs) activities[7],
   const Activity('papers', 'Sách và phiếu', 'books'),
+  if (u.grade > 2) const Activity('exams', 'Kho đề, phiếu', 'trophy'),
   if (u.tracks.isNotEmpty) const Activity('audio', 'Băng nghe', 'musical_notes'),
 ];
 
 int unitTotal(Unit u) => u.grade == 1 ? activities.length
-    : unitActivities(u).where((a) => a.id != 'papers' && a.id != 'audio').length +
+    : unitActivities(u).where((a) => a.hasStar).length +
         [for (var i = 0; i < u.parts; i++) wordActivities(u.partOf(i)).length].fold(0, (a, b) => a + b);
 
 // ---------------------------------------------------------------- sách, phiếu
