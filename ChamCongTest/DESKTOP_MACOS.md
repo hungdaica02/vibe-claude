@@ -88,6 +88,19 @@ làm theo phần "Chạy trên macOS" là build được.
   nhất** cho home (`home_page.dart`), desktop (`desktop_shell.dart `_limitReached``), và
   widget (`widget_sync.dart`). → tránh kẹt trạng thái của **tài khoản/ngày trước**, luôn khớp
   web. **Lấy mốc ngày theo đồng hồ máy.**
+- **Widget ngoài (Android) — tiết kiệm pin, KHÔNG listening định kỳ**:
+  - **Không có timer/poll cả ngày**: `updatePeriodMillis = 0` (tắt nhịp cập nhật 30' của OS).
+  - **Tự lật ngày**: 1 alarm **00:00** (`setAndAllowWhileIdle`, chỉ vẽ lại, không gọi mạng,
+    không giữ app sống) + **self-heal**: `render()` đóng mốc `clock_data_day`; nếu dữ liệu thuộc
+    ngày cũ → vẽ trạng thái **ngày mới** (Clock In, giờ trống) ngay khi widget được vẽ lại
+    (mở khoá/chạm/refresh). Máy chặn nền gắt (vivo): alarm có thể không nổ → ngày lật khi
+    có 1 lần vẽ lại (mở khoá/chạm/refresh/mở app).
+  - **Nút ↻ Refresh** (góc phải-trên header): gọi BE lấy trạng thái + lịch mới nhất **không
+    mở app** (`ACTION_REFRESH` → Dart `chamcong://refresh`). Dùng cờ RIÊNG `refresh_busy`
+    (↻→"…" khi đang tải, có timeout) — **không đụng** trạng thái nút Clock.
+  - Header: **phần ngày `dd/MM/yyyy` in đậm** (spannable), lấy theo đồng hồ máy.
+  - *(Desktop Windows/macOS không có widget OS — dùng các view trong app; refresh bằng mở lại
+    view / đăng nhập, dữ liệu lấy trực tiếp từ BE.)*
 - **Desktop UI: `lib/ui/desktop_shell.dart`** — `DesktopShell` + enum `DeskView`
   (small/week/month/full), dùng `window_manager` để đổi cỡ cửa sổ. View "full" nhúng lại
   `HomePage` và truyền nút `[ ]` qua tham số `HomePage(extraActions: [...])` để nút nằm

@@ -51,6 +51,9 @@ Future<void> syncClockWidget(
     // Widget ngoài LUÔN dùng chế độ "Today": chỉ tính phiên mở bắt đầu hôm nay
     // (lọc phiên treo qua đêm). Bộ chọn chế độ be/closeAll chỉ áp cho app.
     final clockedIn = today?.clockedIn ?? false;
+    // Mốc ngày của dữ liệu clock — để widget (Kotlin) tự biết dữ liệu đã cũ khi
+    // sang ngày mới (app bị kill, không kịp sync) → vẽ lại trạng thái ngày mới.
+    await HomeWidget.saveWidgetData<String>('clock_data_day', _todayStr());
     await HomeWidget.saveWidgetData<String>(
         'clock_status', clockedIn ? 'in' : 'none');
     await HomeWidget.saveWidgetData<bool>('clock_limit', limitReached);
@@ -188,15 +191,26 @@ Future<void> clockWidgetBackground(Uri? uri) async {
     try {
       final api = BlazeupApi();
       await api.restore();
-      if (!api.isLoggedIn) return;
+      if (!api.isLoggedIn) {
+        // Nhả cờ loading của nút refresh rồi vẽ lại để ↻ trở lại.
+        await HomeWidget.saveWidgetData<bool>('refresh_busy', false);
+        await HomeWidget.updateWidget(androidName: _kAndroidWidget);
+        return;
+      }
       TodayStatus? today;
       try {
         today = await api.todayStatusFull();
       } catch (_) {}
+      // Nhả cờ loading trước khi vẽ lại (syncClockWidget sẽ updateWidget).
+      await HomeWidget.saveWidgetData<bool>('refresh_busy', false);
       await syncClockWidget(today, busy: false);
       await syncCalendarData(api);
     } catch (e) {
       debugPrint('[widget] refresh lỗi: $e');
+      try {
+        await HomeWidget.saveWidgetData<bool>('refresh_busy', false);
+        await HomeWidget.updateWidget(androidName: _kAndroidWidget);
+      } catch (_) {}
     }
     return;
   }

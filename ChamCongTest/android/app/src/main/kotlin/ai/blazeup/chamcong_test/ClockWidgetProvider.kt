@@ -84,6 +84,19 @@ class ClockWidgetProvider : HomeWidgetProvider() {
                 renderAll(context)
                 scheduleMidnight(context)
             }
+            // Nút Refresh: gọi Dart lấy trạng thái + lịch mới nhất từ BE (không
+            // mở app). Dùng cờ RIÊNG refresh_busy (chỉ đổi ↻→… trên nút refresh),
+            // KHÔNG đụng clock_busy nên nút Clock giữ nguyên trạng thái.
+            ACTION_REFRESH -> {
+                prefs(context).edit()
+                    .putBoolean("refresh_busy", true)
+                    .putLong("refresh_busy_ts", System.currentTimeMillis())
+                    .apply()
+                renderAll(context)
+                HomeWidgetBackgroundIntent.getBroadcast(
+                    context, Uri.parse("chamcong://refresh")
+                ).send()
+            }
             // Bấm nút Clock: hiện loading + khoá nút NGAY (Kotlin, nhanh), rồi
             // mới gọi API ở Dart. Debounce: đang busy thì bỏ qua lần bấm sau.
             ACTION_CLOCK -> {
@@ -156,6 +169,15 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         )
     }
 
+    private fun refreshIntent(context: Context): PendingIntent {
+        val intent = Intent(context, ClockWidgetProvider::class.java)
+            .setAction(ACTION_REFRESH)
+        return PendingIntent.getBroadcast(
+            context, REFRESH_REQ, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
     /// Đặt 1 lần đánh thức lúc 00:00:05 ngày kế. setAndAllowWhileIdle chạy được
     /// cả trong Doze, KHÔNG cần quyền exact-alarm, chỉ để lật ngày widget —
     /// không gọi mạng, không giữ app sống. ~1 lần/ngày nên pin không đáng kể.
@@ -199,35 +221,55 @@ class ClockWidgetProvider : HomeWidgetProvider() {
     ) {
         val views = RemoteViews(context.packageName, R.layout.clock_widget)
 
-        val status = data.getString("clock_status", "none") ?: "none"
+        // Dữ liệu clock đã lưu thuộc NGÀY NÀO. App bị kill khi sang ngày mới →
+        // chưa kịp sync BE → dữ liệu trong prefs là của ngày cũ. Khi đó vẽ lại
+        // trạng thái NGÀY MỚI (Clock In, giờ trống, tổng 0) thay vì giữ nút/giờ
+        // của hôm qua. Dữ liệu thật sẽ lấy lại từ BE khi mở app.
+        val dataDay = data.getString("clock_data_day", "") ?: ""
+        val stale = dataDay.isNotEmpty() && dataDay != todayKey()
+
+        val status = if (stale) "none" else (data.getString("clock_status", "none") ?: "none")
         // Busy có lưới an toàn: nếu cờ busy đã bật quá BUSY_TIMEOUT_MS (isolate
         // nền có thể bị kill không kịp nhả cờ) thì coi như hết busy để nút
         // không kẹt "Đang gửi..." mãi.
         val busyTs = data.getLong("clock_busy_ts", 0L)
-        val busy = data.getBoolean("clock_busy", false) &&
+        val busy = !stale && data.getBoolean("clock_busy", false) &&
             (System.currentTimeMillis() - busyTs < BUSY_TIMEOUT_MS)
-        val limit = data.getBoolean("clock_limit", false)
-        val inTime = data.getString("clock_in_time", "") ?: ""
-        val outTime = data.getString("clock_out_time", "") ?: ""
+        val limit = !stale && data.getBoolean("clock_limit", false)
+        val inTime = if (stale) "" else (data.getString("clock_in_time", "") ?: "")
+        val outTime = if (stale) "" else (data.getString("clock_out_time", "") ?: "")
         // Tổng giờ làm hôm nay = phút phiên đã đóng + phần ca đang mở tính tới
         // "bây giờ" theo đồng hồ máy (tự cập nhật mỗi lần widget vẽ lại).
-        val closedMin = (data.getString("clock_closed_min", "0") ?: "0").toLongOrNull() ?: 0L
-        val openSince = (data.getString("clock_open_since", "0") ?: "0").toLongOrNull() ?: 0L
+        val closedMin = if (stale) 0L else (data.getString("clock_closed_min", "0") ?: "0").toLongOrNull() ?: 0L
+        val openSince = if (stale) 0L else (data.getString("clock_open_since", "0") ?: "0").toLongOrNull() ?: 0L
         var totalMin = closedMin
         if (openSince > 0) totalMin += (System.currentTimeMillis() - openSince) / 60000L
         if (totalMin < 0) totalMin = 0
-        val apiMin = (data.getString("clock_api_min", "0") ?: "0").toLongOrNull() ?: 0L
+        val apiMin = if (stale) 0L else (data.getString("clock_api_min", "0") ?: "0").toLongOrNull() ?: 0L
         // Tổng: giờ máy (local, in ĐẬM + to hơn) - giờ API (workedMinutes BE trả,
         // font thường) để đối chiếu.
         val worked = workedSpannable(totalMin, apiMin)
 
-        // Header mở app + hiện ngày hôm nay (theo đồng hồ máy).
+        // Header mở app + hiện ngày hôm nay (theo đồng hồ máy). Phần NGÀY in ĐẬM.
         val todayHdr = todayKey()
-        views.setTextViewText(R.id.widget_header, "Chấm công ngày ${ddmmyyyy(todayHdr)}")
+        val hdr = SpannableStringBuilder("Chấm công ngày ")
+        val ds = hdr.length
+        hdr.append(ddmmyyyy(todayHdr))
+        hdr.setSpan(StyleSpan(Typeface.BOLD), ds, hdr.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        views.setTextViewText(R.id.widget_header, hdr)
         views.setOnClickPendingIntent(
             R.id.widget_header,
             HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
         )
+        // Nút Refresh: cập nhật trạng thái/lịch từ BE, không cần mở app.
+        // Đang tải → đổi ↻ thành "…" để biết đã bấm đúng nút; xong tự về ↻.
+        // Dùng cờ refresh_busy RIÊNG (có trần thời gian phòng khi isolate nền bị
+        // kill không kịp nhả cờ) — không ảnh hưởng trạng thái nút Clock.
+        val refreshTs = data.getLong("refresh_busy_ts", 0L)
+        val refreshBusy = data.getBoolean("refresh_busy", false) &&
+            (System.currentTimeMillis() - refreshTs < BUSY_TIMEOUT_MS)
+        views.setTextViewText(R.id.widget_refresh, if (refreshBusy) "…" else "↻")
+        views.setOnClickPendingIntent(R.id.widget_refresh, refreshIntent(context))
 
         // ----- 1 nút động giống trong app -----
         if (limit) {
@@ -503,7 +545,9 @@ class ClockWidgetProvider : HomeWidgetProvider() {
         private const val ACTION_SELECT = "ai.blazeup.chamcong_test.WIDGET_SELECT"
         private const val ACTION_MIDNIGHT = "ai.blazeup.chamcong_test.WIDGET_MIDNIGHT"
         private const val ACTION_CLOCK = "ai.blazeup.chamcong_test.WIDGET_CLOCK"
+        private const val ACTION_REFRESH = "ai.blazeup.chamcong_test.WIDGET_REFRESH"
         private const val MIDNIGHT_REQ = 99001
+        private const val REFRESH_REQ = 99002
         // Trần thời gian giữ cờ "đang gửi" — quá hạn thì nút tự nhả (phòng khi
         // isolate nền bị kill không kịp xoá cờ).
         private const val BUSY_TIMEOUT_MS = 90_000L
