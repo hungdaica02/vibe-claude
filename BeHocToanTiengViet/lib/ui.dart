@@ -147,8 +147,9 @@ class _TopBar extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: ink)),
+                style: TextStyle(fontSize: MediaQuery.sizeOf(context).width < 500 ? 19 : 24, fontWeight: FontWeight.w800, color: ink)),
           ),
+          const SizedBox(width: 8),
           const StarBadge(),
         ]),
       );

@@ -46,7 +46,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = l.tips[i], color = subjectColor[l.subject]!;
+    final low = MediaQuery.sizeOf(context).height < 820, t = l.tips[i], color = subjectColor[l.subject]!;
     return Scene(
       title: l.title, tint: color,
       child: Center(
@@ -54,7 +54,7 @@ class _LessonScreenState extends State<LessonScreen> {
           constraints: const BoxConstraints(maxWidth: 680),
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 18), constraints: const BoxConstraints(minHeight: 340),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 18), constraints: BoxConstraints(minHeight: low ? 0 : 340),
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: .88), borderRadius: BorderRadius.circular(34)),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text('${i + 1}/${l.tips.length}', style: const TextStyle(fontSize: 16, color: Color(0xFF7A5E88))),
@@ -62,8 +62,8 @@ class _LessonScreenState extends State<LessonScreen> {
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
                   child: Column(key: ValueKey(i), children: [
-                    FigView(t.fig, height: 210), const SizedBox(height: 14),
-                    Text(t.text, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Andika', fontSize: 25, height: 1.4, color: ink)),
+                    FigView(t.fig, height: low ? 150 : 210), const SizedBox(height: 14),
+                    Text(t.text, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: low ? 21 : 25, height: 1.4, color: ink)),
                   ]),
                 ),
                 const SizedBox(height: 16),

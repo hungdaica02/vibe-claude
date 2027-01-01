@@ -37,11 +37,11 @@ class FigView extends StatelessWidget {
             Art(f.first, f.vertical ? 82 : 110), SizedBox(width: f.vertical ? 0 : 24, height: f.vertical ? 4 : 0), Art(f.second, f.vertical ? 82 : 110),
           ])),
         StoryFig f => Container(
-            constraints: const BoxConstraints(maxWidth: 560), padding: const EdgeInsets.all(16),
+            constraints: const BoxConstraints(maxWidth: 560), padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: const Color(0xFFFFF8E1), borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
               Text(f.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: pink)),
-              Text(f.text, style: const TextStyle(fontFamily: 'Andika', fontSize: 21, height: 1.5, color: ink)),
+              Text(f.text, style: TextStyle(fontFamily: 'Andika', fontSize: MediaQuery.sizeOf(context).width < 500 ? 18.5 : 21, height: 1.45, color: ink)),
             ])),
       };
 

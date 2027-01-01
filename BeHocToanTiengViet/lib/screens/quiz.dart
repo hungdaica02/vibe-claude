@@ -68,12 +68,25 @@ class QuizScreenState extends State<QuizScreen> {
     } else if (missed.isEmpty) { Navigator.maybePop(context); }
   }
 
+  /// Màn hình thấp (điện thoại): thu gọn để thấy cả câu hỏi lẫn phần trả lời.
+  bool low = false;
+  /// Điện thoại xoay ngang: câu hỏi bên trái, trả lời bên phải.
+  bool split = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final s = MediaQuery.sizeOf(context);
+    low = s.height < 820;
+    split = s.height < 520 && s.width >= 560;
+  }
+
   @override
   Widget build(BuildContext context) => Scene(
         title: widget.title, tint: widget.color,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
+            constraints: BoxConstraints(maxWidth: split ? 960 : 700),
             child: finished ? _summary() : Column(children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -83,32 +96,37 @@ class QuizScreenState extends State<QuizScreen> {
                   Text('Câu ${i + 1}/${items.length}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: ink)),
                 ]),
               ),
-              Expanded(child: SingleChildScrollView(controller: scroll, padding: const EdgeInsets.fromLTRB(14, 12, 14, 20), child: Column(children: [
-                Container(
-                  padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .82), borderRadius: BorderRadius.circular(30)),
-                  child: Column(children: [
-                    Row(children: [
-                      SpeakerButton(size: 46, onTap: () => Sound.say(q.fig is StoryFig ? '${(q.fig as StoryFig).text} ${q.spoken}' : q.spoken)), const SizedBox(width: 12),
-                      Expanded(child: Text(q.text, style: const TextStyle(fontFamily: 'Andika', fontSize: 24, height: 1.35, color: ink))),
-                    ]),
-                    if (q.fig != null) Padding(padding: const EdgeInsets.only(top: 12), child: FigView(q.fig!)),
-                  ]),
-                ),
-                const SizedBox(height: 16),
-                switch (q.kind) { Kind.pick => _pick(), Kind.number => _number(), Kind.order => _order() },
-              ]))),
+              Expanded(child: split
+                  ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(child: SingleChildScrollView(controller: scroll, padding: const EdgeInsets.fromLTRB(14, 8, 7, 12), child: _question())),
+                      Expanded(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(7, 8, 14, 12), child: _answers())),
+                    ])
+                  : SingleChildScrollView(controller: scroll, padding: const EdgeInsets.fromLTRB(14, 10, 14, 16), child: Column(children: [_question(), SizedBox(height: low ? 10 : 16), _answers()]))),
               if (over || hinting) _feedback(),
             ]),
           ),
         ),
       );
 
+  Widget _question() => Container(
+        padding: EdgeInsets.all(low ? 12 : 16), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .82), borderRadius: BorderRadius.circular(30)),
+        child: Column(children: [
+          Row(children: [
+            SpeakerButton(size: 46, onTap: () => Sound.say(q.fig is StoryFig ? '${(q.fig as StoryFig).text} ${q.spoken}' : q.spoken)), const SizedBox(width: 12),
+            Expanded(child: Text(q.text, style: TextStyle(fontFamily: 'Andika', fontSize: low ? 21 : 24, height: 1.35, color: ink))),
+          ]),
+          if (q.fig != null) Padding(padding: EdgeInsets.only(top: low ? 8 : 12), child: FigView(q.fig!, height: low ? 125 : 170)),
+        ]),
+      );
+
+  Widget _answers() => switch (q.kind) { Kind.pick => _pick(), Kind.number => _number(), Kind.order => _order() };
+
   Widget _feedback() => Container(
-        width: double.infinity, margin: const EdgeInsets.fromLTRB(12, 0, 12, 12), padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+        width: double.infinity, margin: EdgeInsets.fromLTRB(12, 0, 12, low ? 8 : 12), padding: EdgeInsets.fromLTRB(16, low ? 6 : 10, 16, low ? 10 : 14),
         decoration: BoxDecoration(color: right ? const Color(0xFFDDF8E6) : const Color(0xFFFFF0D6), borderRadius: BorderRadius.circular(26)),
         child: Column(children: [
           Text(right ? 'Đúng rồi! ${q.why}' : over ? 'Đáp án: ${q.answer}${q.unit.isEmpty ? '' : ' ${q.unit}'}. ${q.why}' : 'Chưa đúng, bé thử lại nhé!',
-              textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: 19, height: 1.35, color: right ? green : const Color(0xFF8A5300))),
+              textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: low ? 17 : 19, height: 1.3, color: right ? green : const Color(0xFF8A5300))),
           if (over) ...[const SizedBox(height: 8), BigButton(i + 1 == items.length ? 'Xem kết quả' : 'Tiếp tục', onTap: next)],
         ]),
       );
@@ -121,10 +139,10 @@ class QuizScreenState extends State<QuizScreen> {
             SizedBox(width: w, child: Opacity(
               opacity: wrong.contains(o) && !over ? .45 : 1,
               child: Squishy(
-                key: ValueKey('opt-$o'), label: o, radius: 24, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                key: ValueKey('opt-$o'), label: o, radius: 24, padding: EdgeInsets.symmetric(horizontal: 12, vertical: low ? 7 : 10),
                 color: over && o == q.answer ? const Color(0xFF8EE6A8) : wrong.contains(o) ? const Color(0xFFFFC1B8) : Colors.white,
                 onTap: over || wrong.contains(o) ? null : () => answer(o),
-                child: Center(child: Text(o, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: short ? 32 : 23, height: 1.35, color: ink))),
+                child: Center(child: Text(o, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: short ? (low ? 27 : 32) : (low ? 20 : 23), height: 1.35, color: ink))),
               ),
             )),
         ]);
@@ -133,17 +151,17 @@ class QuizScreenState extends State<QuizScreen> {
   Widget _number() => Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
           Container(
-            constraints: const BoxConstraints(minWidth: 130), height: 70, alignment: Alignment.center, padding: const EdgeInsets.symmetric(horizontal: 16),
+            constraints: const BoxConstraints(minWidth: 120), height: low ? 52 : 70, alignment: Alignment.center, padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(color: over ? const Color(0xFF8EE6A8) : Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: widget.color, width: 3)),
-            child: Text(over ? q.answer : typed.isEmpty ? '?' : typed, style: TextStyle(fontSize: 40, height: 1, fontWeight: FontWeight.w800, color: typed.isEmpty && !over ? const Color(0xFFCBB6D6) : ink)),
+            child: Text(over ? q.answer : typed.isEmpty ? '?' : typed, style: TextStyle(fontSize: low ? 32 : 40, height: 1, fontWeight: FontWeight.w800, color: typed.isEmpty && !over ? const Color(0xFFCBB6D6) : ink)),
           ),
           if (q.unit.isNotEmpty) Padding(padding: const EdgeInsets.only(left: 12), child: Text(q.unit, style: const TextStyle(fontSize: 26, color: ink))),
         ]),
-        const SizedBox(height: 14),
+        SizedBox(height: low ? 10 : 14),
         if (!over)
-          SizedBox(width: 330, child: Wrap(spacing: 12, runSpacing: 14, alignment: WrapAlignment.center, children: [
+          SizedBox(width: split ? 290 : 330, child: Wrap(spacing: split ? 8 : 12, runSpacing: split ? 9 : low ? 11 : 14, alignment: WrapAlignment.center, children: [
             for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '0', 'ok'])
-              SizedBox(width: 100, height: 58, child: Squishy(
+              SizedBox(width: split ? 90 : 100, height: split ? 40 : low ? 48 : 58, child: Squishy(
                 key: ValueKey('key-$d'), radius: 20, padding: EdgeInsets.zero, label: d == 'x' ? 'Xoá' : d == 'ok' ? 'Trả lời' : d,
                 color: d == 'ok' ? (typed.isEmpty ? const Color(0xFFD5E8DB) : const Color(0xFF3BAA6B)) : d == 'x' ? softPink : Colors.white,
                 onTap: d == 'ok' ? (typed.isEmpty ? null : () => answer('${int.parse(typed)}')) : () => setState(() {
