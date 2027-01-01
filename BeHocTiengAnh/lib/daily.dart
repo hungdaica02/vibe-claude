@@ -1,0 +1,97 @@
+import 'dart:math';
+import 'data.dart';
+import 'state.dart';
+import 'tasks.dart';
+
+/// Một bài học hôm nay. Chỉ lưu chữ, nội dung lấy lại từ dữ liệu của lớp.
+class Lesson {
+  final int no;
+  final String since; // ngày bắt đầu, dạng 2027-01-01
+  final List<String> words, sents, qs, reads;
+  const Lesson(this.no, this.since, this.words, this.sents, this.qs, this.reads);
+  factory Lesson.parse(Map<String, dynamic> j) {
+    List<String> l(String k) => List<String>.from(j[k] as List);
+    return Lesson(j['no'] as int, j['since'] as String, l('w'), l('s'), l('q'), l('r'));
+  }
+  Map<String, Object> get json => {'no': no, 'since': since, 'w': words, 's': sents, 'q': qs, 'r': reads};
+
+  Source source(Grade g) => Source(
+        words: _find(g.words, words, (w) => w.en),
+        sents: _find([for (final u in g.units) ...u.sents], sents, (s) => s.$1),
+        qs: _find([for (final u in g.units) ...u.qs], qs, (q) => q[0]),
+        reads: _find([for (final u in g.units) ...u.reads], reads, (x) => x.text));
+
+  static List<T> _find<T>(List<T> all, List<String> keys, String Function(T) key) {
+    final m = <String, T>{for (final x in all.reversed) key(x): x};
+    return [for (final k in keys) if (m[k] case final T x) x];
+  }
+}
+
+/// Bài học hôm nay của một lớp: bài đang học giữ nguyên cho tới khi bấm "Đã học".
+class Daily {
+  final Grade g;
+  Lesson current;
+  final List<Lesson> learned;
+  Daily._(this.g, this.current, this.learned);
+
+  static String _today() => DateTime.now().toIso8601String().substring(0, 10);
+
+  factory Daily.open(Grade g, [Random? r]) {
+    final j = Progress.instance.read('day/${g.no}') as Map<String, dynamic>?;
+    final learned = [for (final x in j?['done'] as List? ?? []) Lesson.parse(x as Map<String, dynamic>)];
+    final saved = j?['cur'] as Map<String, dynamic>?;
+    if (saved != null) return Daily._(g, Lesson.parse(saved), learned);
+    final d = Daily._(g, compose(g, learned, r ?? Random()), learned);
+    d._save();
+    return d;
+  }
+
+  void _save() => Progress.instance.write('day/${g.no}', {'cur': current.json, 'done': [for (final l in learned) l.json]});
+
+  void markLearned([Random? r]) {
+    learned.add(current);
+    current = compose(g, learned, r ?? Random());
+    _save();
+  }
+
+  int get level => levelFor(g.no, learned.length);
+  Source get learnedSource => Source.all([for (final l in learned) l.source(g)]);
+
+  /// Câu đã hỏi, từ cũ đến mới; giữ 2000 câu gần nhất.
+  List<String> get seen => List<String>.from(Progress.instance.read('seen/${g.no}') as List? ?? []);
+  void markSeen(Iterable<Task> t) {
+    final ids = {for (final x in t) x.id};
+    final l = [...seen.where((x) => !ids.contains(x)), ...ids];
+    Progress.instance.write('seen/${g.no}', l.sublist(max(0, l.length - 2000)));
+  }
+
+  /// Soạn bài kế tiếp: rút ngẫu nhiên trong nhóm dễ nhất chưa học, số lượng tăng dần.
+  static Lesson compose(Grade g, List<Lesson> learned, Random r) {
+    final n = learned.length;
+    final big = g.no > 5;
+    Set<String> used(List<String> Function(Lesson) f) => {for (final l in learned) ...f(l)};
+
+    List<String> draw(List<(String, double)> all, Set<String> gone, int count, int window) {
+      final best = <String, double>{};
+      for (final (k, v) in all) { best[k] = min(v, best[k] ?? double.infinity); }
+      final fresh = [for (final e in best.entries) if (!gone.contains(e.key)) e]..sort((a, b) => a.value.compareTo(b.value));
+      final out = (fresh.take(max(window, count)).toList()..shuffle(r)).take(count).toList();
+      if (out.length < count) { // học hết kho rồi thì lấy lại để ôn
+        out.addAll(([for (final e in best.entries) if (!out.any((x) => x.key == e.key)) e]..shuffle(r)).take(count - out.length));
+      }
+      out.sort((a, b) => a.value.compareTo(b.value));
+      return [for (final e in out) e.key];
+    }
+
+    final count = min((g.no <= 2 ? 3 : big ? 5 : 4) + n ~/ 4, g.no <= 2 ? 6 : big ? 12 : 10);
+    final words = draw([
+      for (final u in g.units) for (final w in u.words)
+        (w.en, u.no * (g.no <= 2 ? 3.0 : 2.0) + w.say.length * .8 + ' '.allMatches(w.say).length * 3 - (w.image == null ? 0 : 3)),
+    ], used((l) => l.words), count, count * 3);
+    final sents = draw([for (final u in g.units) for (final s in u.sents) (s.$1, u.no * 4.0 + s.$1.length * .2)], used((l) => l.sents), min(1 + n ~/ 5, 4), 5);
+    final qs = draw([for (final u in g.units) for (final q in u.qs) (q[0], u.no * 4.0 + q[0].length * .1)], used((l) => l.qs), min(3 + n ~/ 4, 8), 10);
+    final reads = n < 2 && g.no == 1 ? const <String>[]
+        : draw([for (final u in g.units) for (final x in u.reads) (x.text, u.no * 4.0 + x.text.length * .05)], used((l) => l.reads), 1, 3);
+    return Lesson(n + 1, _today(), words, sents, qs, reads);
+  }
+}

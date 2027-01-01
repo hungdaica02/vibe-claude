@@ -1,0 +1,148 @@
+# 1 | At my birthday party | Ở tiệc sinh nhật | P | shortcake
+w pasta = mì Ý ; popcorn = bắp rang bơ ; pizza = bánh pizza ; papaya = quả đu đủ
+s The popcorn is yummy. = Bắp rang bơ ngon tuyệt.
+s The pizza is yummy. = Bánh pizza ngon tuyệt.
+q The pizza ___ yummy. | is | are | am
+q Từ nào bắt đầu bằng chữ p? | pasta | bike | sea
+q "popcorn" là gì? | bắp rang bơ | mì Ý | quả đu đủ
+q The ___ is yummy. | pasta | road | bike
+q p_zza: điền chữ còn thiếu. | i | a | o
+# 2 | In the backyard | Ở sân sau | K | kite
+w kite = con diều ; bike = xe đạp ; kitten = mèo con ; koala = gấu túi
+s Is she flying a kite? = Bạn ấy đang thả diều phải không?
+s Yes, she is. = Đúng vậy.
+s No, she isn't. = Không phải.
+q Is she flying a kite? - Yes, she ___. | is | isn't | are
+q She is riding a ___. | bike | kite | kitten
+q ___ she flying a kite? | Is | Are | Am
+q Is she riding a bike? - No, she ___. | isn't | is | aren't
+q "mèo con" là gì? | kitten | kite | koala
+# 3 | At the seaside | Ở bờ biển | S | spiral_shell
+w sail = cánh buồm ; sand = cát ; sea = biển ; saw = cái cưa
+s Let's look at the sea! = Chúng mình cùng ngắm biển nhé!
+s Let's look at the sail! = Chúng mình cùng ngắm cánh buồm nhé!
+q Let's ___ at the sea! | look | looks | looking
+q "sand" là gì? | cát | biển | cánh buồm
+q Từ nào không bắt đầu bằng chữ s? | kite | sea | sail
+q Let's look ___ the sail! | at | on | in
+q Nước mặn, có sóng, đó là ___. | sea | sand | saw
+# 4 | In the countryside | Ở miền quê | R | rainbow
+w rainbow = cầu vồng ; river = dòng sông ; road = con đường ; rain = mưa
+s What can you see? = Bạn nhìn thấy gì?
+s I can see a rainbow. = Tớ nhìn thấy cầu vồng.
+q What ___ you see? | can | is | are
+q I can ___ a river. | see | sees | seeing
+q What can you see? - I can see a ___. | road | yummy | flying
+q "cầu vồng" là gì? | rainbow | river | rain
+q I can see ___ river. | a | an | two
+# 5 | In the classroom | Trong lớp học | Q | pencil
+w question = câu hỏi ; square = hình vuông ; quiz = câu đố ; queen = nữ hoàng
+s What's he doing? = Bạn ấy đang làm gì?
+s He's doing a quiz. = Bạn ấy đang giải câu đố.
+q What's he ___? | doing | do | does
+q He's ___ a quiz. | doing | do | does
+q Hình có 4 cạnh bằng nhau là ___. | square | queen | quiz
+q What's he doing? - ___ colouring a square. | He's | She's | They're
+q "question" là gì? | câu hỏi | câu trả lời | câu chuyện
+# 6 | On the farm | Ở nông trại | X | ox
+w box = cái hộp ; fox = con cáo ; ox = con bò đực ; ax = cái rìu
+s Is there a fox? = Có con cáo nào không?
+s Yes, there is. = Có.
+s No, there isn't. = Không có.
+q Is ___ a fox? | there | it | they
+q Is there an ox? - Yes, there ___. | is | isn't | are
+q There's ___ ox. | an | a | two
+q Is there a box? - No, there ___. | isn't | is | aren't
+q Con vật nào đuôi xù, lông cam? | fox | ox | box
+# 7 | In the kitchen | Trong nhà bếp | J | strawberry
+w juice = nước ép ; jelly = thạch ; jam = mứt ; jacket = áo khoác
+s Pass me the jam, please. = Đưa giúp tớ lọ mứt với.
+s Here you are. = Của bạn đây.
+q Pass me the jam, ___. | please | yes | no
+q Pass ___ the juice, please. | me | I | my
+q Pass me the jelly, please. - ___ | Here you are. | Yes, I can. | I like jam.
+q Món nào để uống? | juice | jam | jelly
+q "jacket" là gì? | áo khoác | mứt | thạch
+# 8 | In the village | Ở ngôi làng | V | volleyball
+w village = ngôi làng ; van = xe tải nhỏ ; volleyball = bóng chuyền ; violin = đàn vi-ô-lông
+s Can you draw a van? = Bạn vẽ được xe tải nhỏ không?
+s Yes, I can. = Tớ vẽ được.
+s No, I can't. = Tớ không vẽ được.
+q Can you draw a van? - Yes, I ___. | can | can't | am
+q ___ you draw a village? | Can | Is | Are
+q Can you draw a violin? - No, I ___. | can't | can | isn't
+q Can you ___ a van? | draw | draws | drawing
+q Môn thể thao với quả bóng là ___. | volleyball | village | violin
+# 9 | In the grocery store | Ở cửa hàng tạp hoá | Y | shopping_bags
+w yogurt = sữa chua ; yams = khoai mỡ ; yo-yos = những cái yo-yo ; yellow beans = đậu vàng
+s What do you want? = Bạn muốn mua gì?
+s I want some yams. = Tôi muốn mua khoai mỡ.
+q What ___ you want? | do | are | is
+q I want ___ yogurt. | some | an | two
+q What do you want? - I ___ some yams. | want | wants | wanting
+q Đồ chơi có sợi dây là ___. | yo-yos | yams | yogurt
+q "sữa chua" là gì? | yogurt | yams | yellow beans
+# 10 | At the zoo | Ở sở thú | Z | zebra
+w zoo = sở thú ; zebra = ngựa vằn ; zebu = bò u ; zip = khoá kéo
+s Do you like the zoo? = Bạn có thích sở thú không?
+s Yes, I do. = Tớ có.
+s No, I don't. = Tớ không.
+q Do you like the zoo? - Yes, I ___. | do | am | can
+q ___ you like the zebra? | Do | Are | Is
+q Do you like the zebu? - No, I ___. | don't | do | can't
+q Con vật có sọc đen trắng là ___. | zebra | zebu | zip
+q Do you ___ the zoo? | like | likes | liking
+# 11 | In the playground | Ở sân chơi | I | bicycle
+w sliding = trượt cầu trượt ; riding = cưỡi, đạp xe ; driving = lái xe ; hiking = đi bộ đường dài
+s They're driving cars. = Các bạn ấy đang lái ô tô.
+s They're riding bikes. = Các bạn ấy đang đạp xe.
+q They're ___ cars. | driving | riding | sliding
+q They're ___ bikes. | riding | driving | hiking
+q ___ driving cars. | They're | He's | I'm a
+q They ___ sliding. | are | is | am
+q "sliding" là gì? | trượt cầu trượt | lái xe | đi bộ đường dài
+# 12 | At the café | Ở quán cà phê | A | grapes
+w grapes = quả nho ; cake = bánh ngọt ; table = cái bàn ; baby = em bé
+s The cake is on the table. = Cái bánh ở trên bàn.
+s The grapes are on the table. = Những quả nho ở trên bàn.
+q The cake ___ on the table. | is | are | am
+q The grapes ___ on the table. | are | is | am
+q The cake is ___ the table. | on | at a | of
+q Quả nhỏ, mọc thành chùm là ___. | grapes | cake | table
+q "em bé" là gì? | baby | table | cake
+# 13 | In the maths class | Trong giờ Toán | N | abacus
+w eleven = số 11 ; thirteen = số 13 ; fourteen = số 14 ; fifteen = số 15
+s What number is it? = Đây là số mấy?
+s It's eleven. = Đây là số 11.
+q What ___ is it? | number | colour | name
+q 10 + 1 = ___ | eleven | fifteen | fourteen
+q 10 + 5 = ___ | fifteen | thirteen | eleven
+q 12 + 2 = ___ | fourteen | thirteen | eleven
+q 15 - 2 = ___ | thirteen | fourteen | eleven
+# 14 | At home | Ở nhà | ER | house_with_garden
+w brother = anh trai, em trai ; sister = chị gái, em gái ; grandmother = bà ; father = bố
+s How old is your brother? = Em trai của bạn mấy tuổi?
+s He's nineteen. = Anh ấy 19 tuổi.
+q How ___ is your brother? | old | many | big
+q How old is your brother? - ___ nineteen. | He's | She's | They're
+q How old is your sister? - ___ thirteen. | She's | He's | I'm
+q How old ___ your sister? | is | are | am
+q Mẹ của mẹ là ___. | grandmother | brother | father
+# 15 | In the clothes shop | Ở cửa hàng quần áo | SH | t_shirt
+w shirts = những cái áo sơ mi ; shoes = đôi giày ; shorts = quần soóc ; sharks = những con cá mập
+s Where are the shoes? = Giày ở đâu?
+s Over there. = Ở đằng kia.
+q Where ___ the shoes? | are | is | am
+q ___ are the shorts? | Where | What's | How old
+q Where are the shirts? - ___ | Over there. | Yes, I do. | It's eleven.
+q Em mang gì vào chân? | shoes | shirts | shorts
+q "sharks" là gì? | những con cá mập | đôi giày | quần soóc
+# 16 | At the campsite | Ở khu cắm trại | T | camping
+w tent = cái lều ; teapot = ấm trà ; blanket = cái chăn ; turtle = con rùa
+s Is the blanket near the tent? = Cái chăn ở gần lều phải không?
+s No, it isn't. It's in the tent. = Không. Nó ở trong lều.
+q Is the blanket ___ the tent? | near | yummy | flying
+q Is the teapot near the tent? - Yes, it ___. | is | isn't | are
+q Is the blanket near the tent? - No, it ___. | isn't | is | aren't
+q Khi cắm trại, em ngủ trong ___. | tent | teapot | turtle
+q It's ___ the tent. | in | are | has

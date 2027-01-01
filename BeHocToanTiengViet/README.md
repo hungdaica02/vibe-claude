@@ -1,0 +1,28 @@
+# Bé Học Toán và Tiếng Việt
+
+Web app Flutter cho học sinh lớp 1, có thêm vài chặng làm quen lớp 2.
+
+Bản web: https://hungdaica02.github.io/vibe-claude/BeHocToanTiengViet/web_app/
+
+## Cách app hoạt động
+
+- **Bài học hôm nay**: mỗi môn một bài, bốc ngẫu nhiên trong chặng dễ nhất còn bài chưa học. Bấm "Đã học" mới sang bài khác; chưa bấm thì bài giữ nguyên qua nhiều ngày.
+- **Ôn tập hôm nay**: nhập số câu (1–50), đề lấy ngẫu nhiên từ các bài đã học. Bài hay sai và bài mới học ra nhiều hơn, câu dễ trước câu khó sau.
+- **Các bài học**: xem lại mọi bài, học lại bài bấm nhầm, hoặc chọn chặng bắt đầu cho bé đã học qua phần đầu.
+
+Tiến độ lưu trong trình duyệt của từng máy. Giọng đọc dùng giọng tiếng Việt có sẵn của trình duyệt.
+
+## Sửa và chạy
+
+```
+flutter pub get
+flutter run -d chrome          # hoặc bấm đúp ChayApp.bat, mở http://localhost:8898
+flutter test
+python tool/build_github.py    # build ra web_app/, commit rồi push main là web tự cập nhật
+```
+
+Ngân hàng bài ở `lib/data/`: `math.dart`, `math_more.dart`, `viet.dart`, `viet_more.dart`. Mỗi bài gồm thẻ giảng (`Tip`) và các hàm sinh câu hỏi (`Gen`) xếp từ dễ đến khó.
+Đừng đổi `id` của bài đã phát hành: tiến độ của bé lưu theo `id`.
+
+Câu hỏi và bài đọc tự soạn theo dạng bài phổ biến của lớp 1–2; đồng dao, ca dao là văn học dân gian.
+Hình Fluent Emoji (MIT), font Baloo 2 và Andika (OFL); giấy phép nằm trong `assets/fonts/`.

@@ -18,12 +18,15 @@ class SpellGameState extends State<SpellGame> {
   late List<String> tiles;
   final used = <int>{};
   int? bad;
-  Word get word => widget.u.words[i];
+  late final words = [for (final w in widget.u.words) if (w.own || w.spellable) w];
+  Word get word => words[i];
+  static final _letter = RegExp('[A-Za-z]');
+  void _skip() { while (filled < word.en.length && !_letter.hasMatch(word.en[filled])) { filled++; } }
 
   @override
   void initState() { super.initState(); _deal(); }
   void _deal() {
-    tiles = word.en.replaceAll(' ', '').split('')..shuffle(Random());
+    tiles = word.en.replaceAll(RegExp('[^A-Za-z]'), '').split('')..shuffle(Random());
     used.clear(); filled = 0; bad = null;
     Sound.play(word.sound);
   }
@@ -34,13 +37,13 @@ class SpellGameState extends State<SpellGame> {
     Sound.sfx('pop');
     setState(() {
       used.add(k); bad = null; filled++;
-      if (filled < word.en.length && word.en[filled] == ' ') filled++;
+      _skip();
     });
     if (filled < word.en.length) return;
     Sound.play(word.sound);
     await Future.delayed(const Duration(milliseconds: 1400));
     if (!mounted) return;
-    if (i + 1 == widget.u.words.length) { celebrate(context, '${widget.u.no}/spell'); return; }
+    if (i + 1 == words.length) { celebrate(context, widget.u.key('spell')); return; }
     setState(() { i++; _deal(); });
   }
 
@@ -48,7 +51,7 @@ class SpellGameState extends State<SpellGame> {
   Widget build(BuildContext context) => Scene(
         title: 'Ghép chữ', tint: const Color(0xFFA8E6CF),
         child: Column(children: [
-          ProgressDots(widget.u.words.length, i),
+          ProgressDots(words.length, i),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -62,7 +65,7 @@ class SpellGameState extends State<SpellGame> {
               fit: BoxFit.scaleDown,
               child: Row(children: [
                 for (var k = 0; k < word.en.length; k++)
-                  word.en[k] == ' ' ? const SizedBox(width: 20) : Container(
+                  !_letter.hasMatch(word.en[k]) ? SizedBox(width: 24, child: Text(word.en[k], textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Andika', fontSize: 38, color: ink))) : Container(
                     width: 58, height: 68, margin: const EdgeInsets.all(4), alignment: Alignment.center,
                     decoration: BoxDecoration(color: k < filled ? const Color(0xFF8EE6A8) : Colors.white,
                         border: Border.all(color: k == filled ? pink : Colors.transparent, width: 4), borderRadius: BorderRadius.circular(18)),

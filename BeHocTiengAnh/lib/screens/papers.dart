@@ -5,25 +5,10 @@ import '../data.dart';
 import '../state.dart';
 import '../ui.dart';
 
-class PaperSet {
-  final String label, title, doneKey;
-  final List<String> pages;
-  final Track? track;
-  final bool parents;
-  const PaperSet(this.label, this.title, this.pages, {this.doneKey = '', this.track, this.parents = false});
-}
-
-class Collection {
-  final String id, title, note, art;
-  final Color color;
-  final List<PaperSet> sets;
-  const Collection(this.id, this.title, this.note, this.art, this.color, this.sets);
-}
-
 List<String> _range(String name, int from, int to) => [for (var i = from; i <= to; i++) '$name$i'];
 
 PaperSet workbookSet(Unit u) => PaperSet('Bài ${u.no}', 'Vở bài tập ${u.no}', _range('wb', u.no * 3 + 1, u.no * 3 + 3),
-    doneKey: '${u.no}/work', track: Track(0, 'Bài nghe', 'headphone', 'book/audio/wb${u.no + 1}.mp3'));
+    doneKey: '${u.no}/work', tracks: [Track(0, 'Bài nghe', 'headphone', 'book/audio/wb${u.no + 1}.mp3')], unit: u.no);
 
 /// Trang đầu của từng bài và từng phần ôn tập trong file bài tập bổ trợ.
 const _botro = [(2, '1'), (9, '2'), (16, '3'), (23, '4'), (30, 'r1'), (33, '5'), (40, '6'), (47, '7'), (54, '8'), (61, 'r2'),
@@ -49,18 +34,23 @@ final collections = [
   ]),
 ];
 
+/// Sách và phiếu của một lớp; có [unit] thì chỉ hiện phần thuộc bài đó.
 class PapersScreen extends StatelessWidget {
-  const PapersScreen({super.key});
+  final int grade;
+  final int? unit;
+  const PapersScreen({super.key, this.grade = 1, this.unit});
+  String get base => grade == 1 ? '/papers' : '/g/$grade/papers';
+  List<Collection> get shown => grade == 1 ? collections : grades[grade]!.docs;
   @override
   Widget build(BuildContext context) => Scene(
-        title: 'Phiếu bài tập', tint: const Color(0xFFA8E6CF),
+        title: unit != null ? 'Sách và phiếu bài $unit' : grade == 1 ? 'Phiếu bài tập' : 'Sách và phiếu lớp $grade', tint: const Color(0xFFA8E6CF),
         child: ListenableBuilder(
           listenable: Progress.instance,
           builder: (context, _) => Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 940),
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
-                for (final c in collections) ...[
+                for (final c in shown) if (unit == null || c.sets.any((s) => s.unit == unit)) ...[
                   Row(children: [
                     Art(c.art, 46), const SizedBox(width: 10),
                     Expanded(child: Text.rich(TextSpan(text: c.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: ink),
@@ -68,13 +58,14 @@ class PapersScreen extends StatelessWidget {
                   ]),
                   const SizedBox(height: 10),
                   Wrap(spacing: 10, runSpacing: 14, children: [
-                    for (final (i, s) in c.sets.indexed)
+                    for (final (i, s) in c.sets.indexed) if (unit == null || s.unit == unit)
                       Squishy(
                         label: '${c.title} ${s.label}', radius: 20, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                         color: s.parents ? Colors.white : c.color,
-                        onTap: () => Navigator.pushNamed(context, '/papers/${c.id}/$i'),
+                        onTap: () => Navigator.pushNamed(context, '$base/${c.id}/$i'),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Text(s.label, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: s.parents ? ink : Colors.white)),
+                          if (s.tracks.isNotEmpty && grade > 1) Padding(padding: const EdgeInsets.only(left: 5), child: Icon(Icons.headphones_rounded, size: 19, color: s.parents ? ink : Colors.white)),
                           if (Progress.instance.has(s.doneKey)) ...[const SizedBox(width: 5), const Art('star', 22)],
                         ]),
                       ),
@@ -147,7 +138,7 @@ class InkScreenState extends State<InkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.set, last = i == s.pages.length - 1, t = s.track;
+    final s = widget.set, last = i == s.pages.length - 1, t = s.tracks.length == 1 ? s.tracks.first : null;
     return Scene(
       title: s.title, tint: const Color(0xFFA8E6CF),
       child: Column(children: [
@@ -163,6 +154,7 @@ class InkScreenState extends State<InkScreen> {
                     return _tool(on ? Icons.pause_rounded : Icons.volume_up_rounded, on, 'Bài nghe', () => Sound.toggle(t.asset));
                   },
                 ),
+              if (s.tracks.length > 1) _tool(Icons.headphones_rounded, false, 'Băng nghe', () => showTracks(context, s.title, s.tracks)),
               for (final (k, c) in _inks.indexed)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -199,7 +191,7 @@ class InkScreenState extends State<InkScreen> {
               panEnabled: zoom || s.parents, scaleEnabled: zoom || s.parents,
               child: Center(
                 child: Stack(children: [
-                  Image.asset('assets/book/paper/$page.jpg', fit: BoxFit.contain, semanticLabel: 'Trang ${i + 1}'),
+                  Image.asset(pageAsset(page), fit: BoxFit.contain, semanticLabel: 'Trang ${i + 1}'),
                   if (!s.parents)
                     Positioned.fill(
                       child: LayoutBuilder(builder: (_, b) => Listener(
@@ -257,4 +249,39 @@ class _InkPainter extends CustomPainter {
   }
   @override
   bool shouldRepaint(_InkPainter old) => true;
+}
+
+/// Danh sách băng nghe mở từ dưới lên, trang sách vẫn nhìn thấy phía trên.
+void showTracks(BuildContext context, String title, List<Track> tracks) => showModalBottomSheet<void>(
+      context: context, showDragHandle: true, backgroundColor: const Color(0xFFFFF5FA), barrierColor: const Color(0x335B3A6B),
+      builder: (_) => SafeArea(child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+        child: Column(children: [
+          Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: ink)),
+          const SizedBox(height: 12), TrackButtons(tracks),
+        ]),
+      )),
+    );
+
+class TrackButtons extends StatelessWidget {
+  final List<Track> tracks;
+  const TrackButtons(this.tracks, {super.key});
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([Sound.playing, Sound.paused]),
+        builder: (_, _) => Wrap(spacing: 10, runSpacing: 12, alignment: WrapAlignment.center, children: [
+          for (final t in tracks)
+            Builder(builder: (_) {
+              final here = Sound.playing.value == t.asset, on = here && !Sound.paused.value;
+              return Squishy(
+                radius: 20, label: t.label, color: here ? const Color(0xFFFFD6E8) : Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7), onTap: () => Sound.toggle(t.asset),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Art(t.art, 25), const SizedBox(width: 6),
+                  Text(t.label, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: ink)),
+                  Icon(on ? Icons.pause_rounded : Icons.play_arrow_rounded, color: pink, size: 26),
+                ]));
+            }),
+        ]),
+      );
 }

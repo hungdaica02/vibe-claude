@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'book_bundle.dart';
 import 'data.dart';
+import 'speech.dart' as speech;
 
 /// Sao đã đạt, mỗi hoạt động hoàn thành được một sao (khoá dạng "3/learn").
 class Progress extends ChangeNotifier {
@@ -32,7 +33,18 @@ class Progress extends ChangeNotifier {
   int get stars => _done.length;
   int get stickerCount => (stars ~/ starsPerSticker).clamp(0, stickers.length);
   bool has(String key) => _done.contains(key);
-  int unitStars(int no) => activities.where((a) => has('$no/${a.id}')).length;
+  int unitStars(Unit u) {
+    if (u.grade == 1) return activities.where((a) => has(u.key(a.id))).length;
+    final head = 'g${u.grade}/${u.no}/';
+    return _done.where((k) => k.startsWith(head)).length;
+  }
+
+  /// Dữ liệu JSON của từng mục (bài học hôm nay, câu đã hỏi...).
+  dynamic read(String key) {
+    final s = _prefs?.getString(key);
+    return s == null ? null : jsonDecode(s);
+  }
+  void write(String key, Object value) => _prefs?.setString(key, jsonEncode(value));
 
   /// Trả về sticker vừa mở khoá, nếu có.
   String? complete(String key) {
@@ -48,6 +60,7 @@ class Progress extends ChangeNotifier {
     _scores = {};
     _prefs?.remove('done');
     _prefs?.remove('scores');
+    for (var g = 1; g <= 9; g++) { _prefs?.remove('day/$g'); _prefs?.remove('seen/$g'); }
     notifyListeners();
   }
 }
@@ -101,7 +114,7 @@ class Sound {
 
   /// Phát, tạm dừng hoặc nghe tiếp (bài nghe dài của đề kiểm tra).
   static Future<void> toggle(String asset) async {
-    if (playing.value != asset) return play(asset);
+    if (playing.value != asset || asset.startsWith('tts:')) return play(asset);
     paused.value = !paused.value;
     await (paused.value ? _voice?.pause() : _voice?.resume());
   }
@@ -111,6 +124,15 @@ class Sound {
     final my = ++_ticket;
     paused.value = false;
     if (!enabled) return;
+    speech.hush();
+    if (asset.startsWith('tts:')) {
+      await _voice?.stop();
+      if (my != _ticket) return;
+      playing.value = asset;
+      // Máy tự đọc; lớp nhỏ đọc chậm hơn.
+      speech.say(asset.substring(4), (currentGrade?.no ?? 1) < 6 ? .82 : .92, () { if (my == _ticket) playing.value = null; });
+      return;
+    }
     if (_voice == null) {
       _voice = AudioPlayer();
       _voice!.onPlayerComplete.listen((_) => playing.value = null);
@@ -140,6 +162,7 @@ class Sound {
     _ticket++;
     paused.value = false;
     playing.value = null;
+    if (enabled) speech.hush();
     await _voice?.stop();
   }
 

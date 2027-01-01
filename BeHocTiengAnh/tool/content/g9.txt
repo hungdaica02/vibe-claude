@@ -1,0 +1,180 @@
+# 1 | Local community | Cộng đồng địa phương | teapot
+s She doesn't know where to buy pottery. = Cô ấy không biết mua đồ gốm ở đâu.
+s We asked how to get to the craft village. = Chúng tôi hỏi cách đến làng nghề.
+s I get on well with my neighbours. = Tôi hoà thuận với hàng xóm.
+s This craft has been handed down for generations. = Nghề này được truyền qua nhiều thế hệ.
+q I don't know ___ to do next. | what | that | if | which of
+q He asked me ___ to make a lantern. | how | what | who | that
+q My grandma ___ the craft down to my mother. | handed | gave | took | put
+q Could you tell us where ___ the tickets? | to buy | buying | buy | bought
+q An ___ makes things by hand with skill. | artisan | artist of | author | officer
+q Do you ___ on well with your neighbours? | get | take | go | come
+r Bat Trang, on the bank of the Red River, has been famous for its pottery for about seven hundred years. Families there still pass the craft down from parents to children. Visitors can try making a bowl themselves, and most discover that it is harder than it looks. To survive, the artisans have changed: besides traditional vases, they now make modern tableware and sell it online. Young people who once left for the city are coming back to work with their families.
+a How long has Bat Trang been famous for pottery? | about 700 years | about 70 years | about 7 years
+a What do visitors discover? | Making a bowl is hard. | The shops are closed. | Clay is expensive.
+a How have the artisans changed? | They sell online. | They stopped making vases. | They moved to the city.
+# 2 | City life | Cuộc sống thành thị | automobile
+s The more people there are, the more crowded the city is. = Càng đông người thì thành phố càng chật chội.
+s We have run out of petrol. = Chúng tôi hết xăng rồi.
+s He came down with the flu. = Anh ấy bị cúm.
+s The city is becoming more and more polluted. = Thành phố ngày càng ô nhiễm.
+q The ___ the city is, the more expensive it is. | bigger | big | biggest | more big
+q The more you practise, the ___ you become. | better | good | best | well
+q We should cut down ___ private cars. | on | off | in | up
+q I can't put ___ with the noise. | up | on | down | off
+q A ___ city is full of life and activity. | bustling | rural | quiet | empty
+q The later you leave, the ___ the traffic is. | worse | bad | worst | more bad
+r Living in a megacity has clear advantages. There are better hospitals, more jobs and something to do every night. But the price is high. The more people move in, the longer the journeys become, and many workers spend three hours a day in traffic. Rents rise every year, so young families move further and further out. City planners believe the answer is the "15-minute city", where schools, shops and offices are all within a short walk or cycle ride of every home.
+a What is one advantage of a megacity? | more jobs | lower rents | less noise
+a Why do young families move out? | Rents rise. | They dislike hospitals. | They have no cars.
+a What is a "15-minute city"? | a city where everything is near home | a very small town | a city with fast cars
+# 3 | Healthy living for teens | Lối sống lành mạnh của tuổi teen | stethoscope
+s You can go out if you finish your homework. = Con có thể đi chơi nếu làm xong bài.
+s If you feel stressed, you should talk to someone. = Nếu thấy căng thẳng, bạn nên nói chuyện với ai đó.
+s She manages her time well. = Cô ấy quản lí thời gian tốt.
+s He doesn't pay attention in class. = Cậu ấy không chú ý trong lớp.
+q If you want to be fit, you ___ exercise. | should | did | are | would have
+q You must finish this if you ___ to go out. | want | wanted | will want | wanting
+q Pay attention ___ your teacher. | to | at | on | for
+q You should ___ a balance between study and rest. | keep | do | get of | take on
+q A ___ gives advice to students. | counsellor | customer | composer | dealer
+q She was ___ because of the exams. | stressed out | optimistic | relaxed of | delighted
+r Minh was preparing for an important exam. He slept five hours a night and drank coffee to stay awake, but his marks got worse. His counsellor asked him to write down how he spent each day. They found that he studied for long hours without breaks and remembered little. She suggested working for twenty-five minutes, then resting for five, and turning off his phone at ten. "If you plan your time," she said, "you can study less and learn more." Within a month, his marks had improved.
+a What happened to Minh's marks at first? | They got worse. | They improved. | They stayed the same.
+a How long should he work before a break? | 25 minutes | 5 minutes | 2 hours
+a What is the counsellor's main advice? | Plan your time. | Drink more coffee. | Study all night.
+# 4 | Remembering the past | Nhớ về quá khứ | castle
+s They were building the temple at that time. = Lúc đó họ đang xây ngôi đền.
+s I wish I had a time machine. = Ước gì tôi có cỗ máy thời gian.
+s The castle was built in the 12th century. = Lâu đài được xây vào thế kỉ 12.
+s We should preserve our heritage. = Chúng ta nên bảo tồn di sản.
+q I wish I ___ speak five languages. | could | can | will | am
+q I wish it ___ raining now. | weren't | isn't | won't | doesn't
+q At 8 p.m. last night, we ___ a documentary. | were watching | watched | watch | are watching
+q She wishes she ___ taller. | were | is | will be | has been
+q The old town ___ recognised as a World Heritage Site. | was | were | has | did
+q People ___ the local hero by building a statue. | honoured | destroyed | forgot | copied
+r Windsor Castle, near London, is the oldest royal castle in the world that is still lived in. It was built about a thousand years ago and has been home to forty kings and queens. In 1992, a fire destroyed more than a hundred rooms. Some people thought the damage was too great to repair, but workers used old drawings and traditional skills to restore them in five years. Today over a million tourists visit each year, and their tickets help to pay for its care.
+a What is special about Windsor Castle? | People still live in it. | It is the newest castle. | It is in Scotland.
+a What happened in 1992? | a fire | a flood | a war
+a How long did the repair take? | five years | a hundred years | one year
+# 5 | Our experiences | Trải nghiệm của chúng ta | backpack
+s Have you ever been to a coral reef? = Bạn đã bao giờ đến rạn san hô chưa?
+s I have never tried scuba diving. = Tôi chưa từng thử lặn biển.
+s She has visited Da Lat three times. = Cô ấy đã đến Đà Lạt ba lần.
+s It was an unforgettable experience. = Đó là một trải nghiệm khó quên.
+q I have ___ seen such a beautiful place. | never | ever | yet | ago
+q Have you finished your report ___? | yet | already have | ago | never
+q She ___ to Hue twice. | has been | have been | was been | is
+q We ___ that film last week. | saw | have seen | see | seen
+q It was an ___ trip. We loved it. | amazing | amazed | embarrassing | unpleasant
+q They have just ___ home. | come | came | coming | comes
+r I have been on many trips, but the one I will never forget is a school tour of a cave in Quang Binh. We had to swim the last fifty metres in cold, dark water. I had never felt so frightened. My friend Phuong kept talking to me, and step by step I reached the other side. When our guide turned on the lights, we saw white rocks shining like ice. I have learnt that being brave does not mean having no fear; it means going on.
+a How did they get through the last part? | They swam. | They walked. | They took a boat.
+a Who helped the writer? | Phuong | the teacher | nobody
+a What did the writer learn? | Brave people also feel fear. | Caves are boring. | Water is dangerous.
+# 6 | Vietnamese lifestyle: then and now | Lối sống người Việt xưa và nay | headphone
+s My parents decided to move to the city. = Bố mẹ tôi quyết định chuyển lên thành phố.
+s He promised to call me every day. = Anh ấy hứa gọi cho tôi mỗi ngày.
+s Would you mind opening the window? = Bạn mở giúp cửa sổ được không?
+s Families used to live together. = Các gia đình từng sống cùng nhau.
+q They agreed ___ us. | to help | helping | help | helped
+q She suggested ___ by train. | going | to go | go | went
+q He wants ___ a pilot. | to be | being | be | been
+q I enjoy ___ to my grandparents' stories. | listening | to listen | listen | listened
+q Parents and children belong to different ___. | generations | general | gardens | genders of
+q We promised ___ late again. | not to be | to not being | not being | don't be
+r When my grandmother was a girl, eight people lived in one house with a single radio. After dinner, everybody sat on a mat and listened. Now my parents, my sister and I each have a phone, and dinner is often silent. Last month, my father decided to try something new. On Friday nights, we put our phones in a box and ask Grandma to tell us a story. At first, my sister refused to join in. Now she is the one who brings the box.
+a What did people do after dinner in the past? | listened to the radio | watched TV | used phones
+a What happens on Friday nights? | Phones go in a box. | The family eats out. | They clean the house.
+a How has the sister changed? | She now supports the idea. | She left home. | She bought a radio.
+# 7 | Natural wonders of the world | Kì quan thiên nhiên thế giới | national_park
+s He asked if I had been to the Grand Canyon. = Anh ấy hỏi tôi đã đến Grand Canyon chưa.
+s The scenery took my breath away. = Phong cảnh đẹp đến nghẹt thở.
+s We need to conserve natural resources. = Chúng ta cần bảo tồn tài nguyên.
+s She asked whether the trip was dangerous. = Cô ấy hỏi chuyến đi có nguy hiểm không.
+q "Do you like hiking?" = He asked me if I ___ hiking. | liked | like | do like | had like
+q She asked ___ we could camp there. | whether | that | what | unless
+q "Are you tired?" = She asked if I ___ tired. | was | am | were be | is
+q People visit the falls to ___ the view. | admire | permit | destroy | annoy
+q The Great Barrier Reef is the world's largest coral reef ___. | system | desert | mountain | river
+q It's ___ to protect these sites. | urgent | urgently | urge | urgency of
+r The Great Barrier Reef lies off the north-east coast of Australia and stretches for over 2,300 kilometres. It is home to around 1,500 kinds of fish and can even be seen from space. Sadly, it is in danger. As the sea gets warmer, the coral loses its colour and may die. A scientist was asked whether it was too late to save it. She answered that there was still hope if the world acted quickly. Tourists can help by not touching the coral and by using reef-safe sun cream.
+a How long is the reef? | over 2,300 km | 1,500 km | 230 km
+a Why is the coral dying? | The sea is getting warmer. | There are too many fish. | It is too cold.
+a How can tourists help? | by not touching the coral | by taking coral home | by feeding the fish
+# 8 | Tourism | Du lịch | beach_with_umbrella
+s The guide who showed us around was friendly. = Hướng dẫn viên dẫn chúng tôi đi rất thân thiện.
+s This is the hotel which we stayed in. = Đây là khách sạn chúng tôi đã ở.
+s A package tour saves you time. = Tour trọn gói giúp tiết kiệm thời gian.
+s That's the boy whose father is a pilot. = Đó là cậu bé có bố là phi công.
+q The woman ___ lives next door is a travel agent. | who | which | whose | where
+q The museum ___ we visited was huge. | which | who | whose | whom
+q A tour where everything is arranged is a ___ tour. | package | self-guided | food | shopping
+q The man ___ bag was stolen called the police. | whose | who | which | that
+q In low ___, hotels are cheaper. | season | weather | month of | price
+q We need to work out the ___ before we travel. | itinerary | passport | luggage of | souvenir
+r More and more travellers are choosing homestays instead of hotels. In Mai Chau, guests sleep in wooden stilt houses, help with the cooking and listen to local music in the evening. The money goes directly to the families who welcome them, which helps young people stay in the village. There is a danger, however. If too many visitors arrive, the quiet life which attracted them will disappear. Some villages therefore accept only a limited number of guests each night.
+a Where do guests sleep in Mai Chau? | in stilt houses | in tents | in hotels
+a Who receives the money? | local families | big companies | the guides only
+a Why do villages limit guests? | to protect their quiet life | to raise prices | because houses are old
+# 9 | World Englishes | Tiếng Anh trên thế giới | speech_balloon
+s English which is spoken in India has its own words. = Tiếng Anh ở Ấn Độ có những từ riêng.
+s She picked up French while living in Paris. = Cô ấy học lỏm tiếng Pháp khi sống ở Paris.
+s He is fluent in three languages. = Anh ấy thông thạo ba ngôn ngữ.
+s You can look up new words in a dictionary. = Bạn có thể tra từ mới trong từ điển.
+q The teacher ___ lessons I love is from Canada. | whose | who | which | whom
+q He ___ up some English from tourists. | picked | looked | gave | took of
+q If you don't know a word, look it ___. | up | at | for | on
+q British people say "flat", Americans say "___". | apartment | lift | lorry | autumn
+q British people say "lift", Americans say "___". | elevator | truck | sidewalk | fall
+q A person who can speak two languages is ___. | bilingual | fluent | official | native
+r English is no longer the language of one country. More people speak it as a second language than as a first. In Singapore, speakers mix it with words from Chinese and Malay, and Indian English has phrases that surprise visitors from London. Some teachers used to call these differences mistakes. Today, most experts see them as natural: a language changes when people make it their own. What matters is not a perfect accent, but being understood.
+a Which group is larger? | second-language speakers | first-language speakers | speakers in London
+a How do most experts see the differences now? | as natural | as mistakes | as dangerous
+a What matters most? | being understood | a perfect accent | speaking fast
+# 10 | Planet Earth | Hành tinh Trái Đất | globe_showing_asia_australia
+s Earth, which is the third planet from the Sun, has water. = Trái Đất, hành tinh thứ ba tính từ Mặt Trời, có nước.
+s The Sun provides us with light and heat. = Mặt Trời cho ta ánh sáng và nhiệt.
+s Deforestation destroys habitats. = Phá rừng huỷ hoại môi trường sống.
+s We must maintain the ecological balance. = Chúng ta phải giữ cân bằng sinh thái.
+q Jupiter, ___ is the largest planet, has many moons. | which | that | who | where
+q Ha Noi, ___ is the capital, is over 1,000 years old. | which | that | who | what
+q My uncle, ___ is a scientist, studies birds. | who | which | that | whose
+q Plants and animals of an area are its flora and ___. | fauna | food | forest | fossil
+q Grasslands are home ___ many animals. | to | for of | at | on
+q The ___ protects us from the sun's harmful rays. | atmosphere | landform | continent | pole
+r From space, Earth looks blue because about seventy per cent of its surface is covered by water. Yet almost all of that water is salty. Only about three per cent is fresh, and most of it is frozen at the poles. That leaves less than one per cent for people, farms and animals to share. Wetlands, which clean water naturally, are disappearing faster than forests. Protecting them may be one of the cheapest ways to make sure that everyone has enough to drink.
+a Why does Earth look blue? | Water covers most of it. | The sky is blue. | It is cold.
+a Where is most fresh water? | frozen at the poles | in rivers | in the sea
+a What do wetlands do? | clean water | make salt | grow forests
+# 11 | Electronic devices | Thiết bị điện tử | alarm_clock
+s I suggest that we use a robot vacuum cleaner. = Tôi đề nghị dùng rô-bốt hút bụi.
+s She advised him to buy a smartwatch. = Cô ấy khuyên anh ấy mua đồng hồ thông minh.
+s The device is made of aluminium. = Thiết bị được làm bằng nhôm.
+s E-readers let you store thousands of books. = Máy đọc sách cho phép lưu hàng nghìn cuốn.
+q He suggested that she ___ a new laptop. | should buy | buys to | buying | bought to
+q I recommend ___ this 3D printer. | using | to use | use to | used
+q She advised me ___ the instructions. | to read | reading | read | reads
+q A ___ prints solid objects. | 3D printer | camcorder | e-reader | smartwatch
+q This tablet is easy to carry. It's ___. | portable | heavy | fixed | durable of
+q The case is made ___ leather. | of | by | in | with of
+r Billions of phones are thrown away every year, although many could still be repaired. Inside each one are small amounts of gold, silver and copper. If old devices are buried, poisonous materials can enter the soil and water. Some companies now design phones whose parts can be changed at home with one small tool. Experts suggest that buyers should ask two questions before getting a new device: "Do I really need it?" and "Who will recycle my old one?"
+a What is inside each phone? | small amounts of metal | only plastic | water
+a Why is burying phones a problem? | It pollutes soil and water. | It is expensive. | It is slow.
+a What is special about some new phones? | Parts can be changed at home. | They are free. | They never break.
+# 12 | Career choices | Lựa chọn nghề nghiệp | briefcase
+s Although he is young, he is very skilful. = Dù còn trẻ, anh ấy rất khéo tay.
+s She took a course so that she could become a chef. = Cô ấy học một khoá để trở thành đầu bếp.
+s He chose this job because it suits him. = Anh ấy chọn nghề này vì nó hợp.
+s A mechanic repairs cars. = Thợ máy sửa ô tô.
+q ___ the job is hard, she loves it. | Although | Because | So that | Despite
+q He works hard ___ he can support his family. | so that | although | because of | but
+q She got the job ___ she had experience. | because | although | so that | so
+q A ___ repairs engines. | mechanic | hairdresser | bartender | cashier
+q A vocational ___ teaches practical skills. | college | career | degree | job
+q You need to be ___ to look after babies. | patient | rude | careless | noisy
+r When Khoa said he wanted to become a mechanic, his parents were disappointed. They had always imagined him at university. However, he loved fixing things, so he joined a two-year course at a vocational college. Because he spent half of his time working in a real garage, he was offered a job before he finished. Now, at twenty-three, he repairs electric cars and trains new workers. His parents no longer ask when he will go to university. They ask when he can fix their motorbike.
+a Why were his parents disappointed? | They wanted him to go to university. | He failed an exam. | He left home.
+a Where did he spend half of his course? | in a garage | in a library | at home
+a How do his parents feel now? | They accept his choice. | They are still angry. | They want him to stop.

@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Thư viện Android (~240 MB) không dùng trên web; bỏ khỏi bản đưa lên để trang dưới giới hạn 1 GB.
+      - run: find newtube -path '*/jniLibs/*' -name '*.so' -delete
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,100 @@
+import 'dart:math';
+
+enum Subject { toan, tv }
+
+/// Hình minh hoạ cho thẻ bài học và câu hỏi (vẽ ở figs.dart).
+sealed class Fig { const Fig(); }
+class ArtFig extends Fig { final String art; const ArtFig(this.art); }
+/// Chữ hoặc phép tính cỡ lớn.
+class BigFig extends Fig { final String text; const BigFig(this.text); }
+/// [n] hình [art], gạch đi [cross] hình cuối; có thể thêm nhóm thứ hai.
+class CountFig extends Fig {
+  final String art; final int n, cross; final String? art2; final int n2;
+  const CountFig(this.art, this.n, {this.cross = 0, this.art2, this.n2 = 0});
+}
+class ShapeFig extends Fig { final List<String> shapes; const ShapeFig(this.shapes); }
+class ClockFig extends Fig { final int hour; const ClockFig(this.hour); }
+/// Thẻ chục (thanh 10 ô) và đơn vị (ô lẻ).
+class BlocksFig extends Fig { final int tens, ones; const BlocksFig(this.tens, this.ones); }
+/// Sơ đồ tách gộp; null là ô dấu hỏi.
+class BondFig extends Fig { final int? whole, a, b; const BondFig(this.whole, this.a, this.b); }
+class RulerFig extends Fig { final int cm; const RulerFig(this.cm); }
+class PosFig extends Fig { final String first, second; final bool vertical; const PosFig(this.first, this.second, this.vertical); }
+class StoryFig extends Fig { final String title, text; const StoryFig(this.title, this.text); }
+
+enum Kind { pick, number, order }
+
+class Q {
+  final Kind kind;
+  final String text, why;
+  final String? say;     // câu đọc thành tiếng, nếu khác [text]
+  final Fig? fig;
+  final List<String> options; // pick: lựa chọn; order: các mảnh đã xáo
+  final String answer;
+  final List<String> order;   // order: các mảnh theo thứ tự đúng
+  final String unit;          // number: đơn vị đi kèm
+  const Q._(this.kind, this.text, this.answer, {this.options = const [], this.order = const [], this.why = '', this.say, this.fig, this.unit = ''});
+
+  /// Chọn một đáp án: lấy tối đa 3 đáp án sai trong [wrong], xáo trộn.
+  factory Q.pick(Random r, String text, String answer, Iterable<String> wrong, {String why = '', String? say, Fig? fig, int max = 3}) {
+    final w = ({...wrong}..remove(answer)).toList()..shuffle(r);
+    return Q._(Kind.pick, text, answer, options: [answer, ...w.take(max)]..shuffle(r), why: why, say: say, fig: fig);
+  }
+  /// Chọn một đáp án, giữ nguyên thứ tự lựa chọn (vd dấu > < =).
+  factory Q.fixed(String text, String answer, List<String> options, {String why = '', String? say, Fig? fig}) =>
+      Q._(Kind.pick, text, answer, options: options, why: why, say: say, fig: fig);
+  factory Q.number(String text, int answer, {String why = '', String? say, Fig? fig, String unit = ''}) =>
+      Q._(Kind.number, text, '$answer', why: why, say: say, fig: fig, unit: unit);
+  factory Q.order(Random r, String text, List<String> order, {String join = ' ', String why = '', String? say}) {
+    final o = [...order];
+    for (var i = 0; i < 20 && o.join('|') == order.join('|'); i++) { o.shuffle(r); }
+    return Q._(Kind.order, text, order.join(join), order: order, options: o, why: why, say: say);
+  }
+
+  bool check(String v) => v == answer;
+
+  /// Hai câu cùng khoá là trùng nhau (không kể thứ tự đáp án).
+  String get key {
+    final f = switch (fig) {
+      null => '', ArtFig f => f.art, BigFig f => f.text, CountFig f => '${f.art}${f.n}-${f.cross}-${f.art2}${f.n2}',
+      ShapeFig f => f.shapes.join(), ClockFig f => '${f.hour}', BlocksFig f => '${f.tens}.${f.ones}',
+      BondFig f => '${f.whole}=${f.a}+${f.b}', RulerFig f => '${f.cm}', PosFig f => '${f.first}/${f.second}/${f.vertical}', StoryFig f => f.title,
+    };
+    return '$text|$f|$answer';
+  }
+  String get spoken => speakable(say ?? text);
+}
+
+/// Đổi kí hiệu toán thành lời để máy đọc.
+String speakable(String s) => s
+    .replaceAll('“', '').replaceAll('”', '')
+    .replaceAll(RegExp(r'\bcm\b'), 'xăng ti mét')
+    .replaceAll(RegExp(r'\bkg\b'), 'ki lô gam')
+    .replaceAll('×', ' nhân ').replaceAllMapped(RegExp(r'(\d) : (\d)'), (m) => '${m[1]} chia ${m[2]}')
+    .replaceAll('+', ' cộng ').replaceAll('−', ' trừ ').replaceAll('= ?', ' bằng mấy?').replaceAll('=', ' bằng ')
+    .replaceAll('>', ' lớn hơn ').replaceAll('<', ' bé hơn ').replaceAll('…', ', ').replaceAll(RegExp(r' +'), ' ').trim();
+
+/// Một thẻ giảng bài.
+class Tip {
+  final Fig fig;
+  final String text;
+  final String? say;
+  const Tip(this.fig, this.text, {this.say});
+  String get spoken => speakable(say ?? text);
+}
+
+typedef Gen = Q Function(Random r);
+
+class Lesson {
+  final String id, title, art;
+  final Subject subject;
+  final int stage; // chặng: càng lớn càng khó
+  final List<Tip> tips;
+  final List<Gen> gens; // xếp từ dễ đến khó
+  const Lesson(this.id, this.subject, this.stage, this.title, this.art, this.tips, this.gens);
+}
+
+T one<T>(Random r, List<T> l) => l[r.nextInt(l.length)];
+/// Số ngẫu nhiên từ [a] đến [b], tính cả hai đầu.
+int rnd(Random r, int a, int b) => a + r.nextInt(b - a + 1);
+String cap(String s) => s[0].toUpperCase() + s.substring(1);

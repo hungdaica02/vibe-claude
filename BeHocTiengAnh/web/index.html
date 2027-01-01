@@ -32,6 +32,44 @@
 
   <title>Bé Học Tiếng Anh</title>
   <link rel="manifest" href="manifest.json">
+  <script>
+    // Giọng đọc tiếng Anh và nhận giọng nói có sẵn trong trình duyệt; gọi từ lib/speech_web.dart.
+    window.beSpeech = (() => {
+      const S = window.speechSynthesis, R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let now = null, rec = null;
+      const voice = () => {
+        const v = S ? S.getVoices().filter(x => /^en[-_]/i.test(x.lang)) : [];
+        const good = [/Natural/i, /Google UK English Female/i, /Google US/i, /Samantha|Serena|Kate|Karen/i, /Zira|Hazel/i];
+        for (const g of good) { const m = v.find(x => g.test(x.name)); if (m) return m; }
+        return v.find(x => /en[-_]GB/i.test(x.lang)) || v[0];
+      };
+      if (S) S.getVoices();
+      return {
+        canListen: !!R,
+        say(text, rate, done) {
+          if (!S) return done();
+          S.cancel();
+          const u = now = new SpeechSynthesisUtterance(text), v = voice();
+          if (v) u.voice = v;
+          u.lang = v ? v.lang : 'en-GB'; u.rate = rate;
+          u.onend = u.onerror = () => { if (now === u) { now = null; done(); } };
+          S.speak(u);
+        },
+        hush() { now = null; if (S) S.cancel(); },
+        hear(result) {
+          if (!R) return result('', 'unsupported');
+          if (rec) rec.abort();
+          const r = rec = new R(); let sent = false;
+          const end = (t, e) => { if (!sent) { sent = true; if (rec === r) rec = null; result(t, e); } };
+          r.lang = 'en-US'; r.maxAlternatives = 5; r.interimResults = false;
+          r.onresult = e => end(Array.from(e.results[0]).map(a => a.transcript).join('|'), '');
+          r.onerror = e => end('', e.error); r.onend = () => end('', 'no-speech');
+          try { r.start(); } catch (e) { end('', String(e)); }
+        },
+        stopHearing() { if (rec) rec.stop(); },
+      };
+    })();
+  </script>
 </head>
 <body>
   <!--

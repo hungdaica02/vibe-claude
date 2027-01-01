@@ -15,7 +15,7 @@ class _LearnScreenState extends State<LearnScreen> {
   int i = 0;
   Unit get u => widget.u;
   bool get sentence => i == u.words.length;
-  String get sound => sentence ? 'book/audio/t${u.track + 3}.mp3' : u.words[i].sound;
+  String get sound => sentence ? u.patternSound : u.words[i].sound;
   @override
   void initState() { super.initState(); Sound.play(sound); }
   void go(int d) { setState(() => i += d); Sound.play(sound); }
@@ -52,7 +52,7 @@ class _LearnScreenState extends State<LearnScreen> {
               SpeakerButton(onTap: () => Sound.play(sound)),
               const SizedBox(width: 20),
               Squishy(label: sentence ? 'Xong' : 'Từ tiếp', color: sentence ? pink : Colors.white, padding: const EdgeInsets.all(10),
-                  onTap: () => sentence ? celebrate(context, '${u.no}/learn') : go(1),
+                  onTap: () => sentence ? celebrate(context, u.key('learn')) : go(1),
                   child: Icon(sentence ? Icons.check_rounded : Icons.chevron_right_rounded, size: 40, color: sentence ? Colors.white : pink)),
             ]),
           ),
@@ -61,29 +61,34 @@ class _LearnScreenState extends State<LearnScreen> {
 
   Widget _word(Word w) => LayoutBuilder(builder: (_, b) {
         final text = [
-          WordText(w.en, u.letter, size: 64),
-          Text(w.ipa, style: const TextStyle(fontFamily: 'Andika', fontSize: 20, color: Color(0xFFAB8BBB))),
+          ConstrainedBox(constraints: BoxConstraints(maxWidth: b.maxWidth), child: WordText(w.en, u.letter, size: 64)),
+          Text(w.own || w.ipa.isEmpty ? w.ipa : '/${w.ipa}/', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Andika', fontSize: 20, color: Color(0xFFAB8BBB))),
           Text(w.vi, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: ink)),
         ];
         if (b.maxHeight < 320) {
           return Row(children: [
-            Expanded(child: WordPicture(w)),
+            Expanded(child: _picture(w)),
             Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: Column(children: text))),
           ]);
         }
-        return Column(children: [Expanded(child: WordPicture(w)), ...text]);
+        return Column(children: [Expanded(child: _picture(w)), ...text]);
       });
+
+  Widget _picture(Word w) => w.image == null ? Center(child: FittedBox(fit: BoxFit.scaleDown, child: Art(u.art, 150))) : WordPicture(w);
 
   Widget _sentence() => FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 400, child: Column(mainAxisSize: MainAxisSize.min, children: [
         const Art('rabbit_face', 130),
         const SizedBox(height: 10),
         const Text('Nói theo nhé!', style: TextStyle(fontSize: 22, color: ink)),
         const SizedBox(height: 14),
-        for (final s in u.sentences)
+        for (final (i, s) in u.sentences.indexed)
           Container(
             margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
             decoration: BoxDecoration(color: softPink, borderRadius: BorderRadius.circular(26)),
-            child: Text(s, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Andika', fontSize: 28, height: 1.35, color: ink)),
+            child: Column(children: [
+              Text(s, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Andika', fontSize: 28, height: 1.35, color: ink)),
+              if (i < u.sents.length) Text(u.sents[i].$2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, color: Color(0xFF8A6F98))),
+            ]),
           ),
       ])));
 }

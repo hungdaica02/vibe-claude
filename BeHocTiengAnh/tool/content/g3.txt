@@ -1,0 +1,233 @@
+# 1 | Hello | Xin chào | waving_hand
+w hello = xin chào ; hi = chào ; I = tôi ; you = bạn ; fine = khoẻ, tốt ; goodbye = tạm biệt ; bye = tạm biệt ; how = như thế nào ; thank you = cảm ơn ; one = số 1 ; two = số 2 ; three = số 3 ; four = số 4 ; five = số 5 ; six = số 6 ; seven = số 7 ; eight = số 8 ; nine = số 9 ; ten = số 10
+s Hello. I'm Mai. = Xin chào. Mình là Mai.
+s Hi, Mai. How are you? = Chào Mai. Bạn khoẻ không?
+s Fine, thank you. = Mình khoẻ, cảm ơn bạn.
+q How ___ you? | are | is | am | be
+q Hello. ___ Ben. | I'm | You | He | Are
+q How are you? - ___, thank you. | Fine | Hello | Bye | Name
+q Khi chia tay, em nói gì? | Goodbye | Hello | Hi | Fine
+q Hi. I ___ Lucy. | am | is | are | be
+q two + three = ___ | five | four | six | seven
+# 2 | Our names | Tên của chúng mình | label
+w name = tên ; what = cái gì ; your = của bạn ; my = của tôi ; our = của chúng tôi ; how old = bao nhiêu tuổi ; year = năm ; old = già, cũ
+s What's your name? = Bạn tên là gì?
+s My name's Mary. = Mình tên là Mary.
+s How old are you? = Bạn bao nhiêu tuổi?
+s I'm eight years old. = Mình tám tuổi.
+q What's ___ name? | your | you | I | are
+q ___ name's Minh. | My | I | You | Me
+q How ___ are you? | old | name | many | fine
+q How old are you? - I'm eight ___ old. | years | year | day | names
+q What's your name? - ___ | My name's Bill. | I'm fine. | I'm nine years old. | Goodbye.
+q How old ___ you? | are | is | am | do
+# 3 | Our friends | Bạn của chúng mình | handshake
+w this = đây, cái này ; that = kia, cái kia ; Mr = ông, thầy ; Ms = bà, cô ; yes = vâng, đúng ; no = không ; it = nó ; teacher = giáo viên ; friend = bạn bè
+s This is Tony. = Đây là Tony.
+s Is this our teacher? = Đây có phải thầy cô của chúng mình không?
+s No, it isn't. It's Mr Long. = Không phải. Đó là thầy Long.
+q This ___ my friend. | is | are | am | be
+q Is that Ms Hoa? - Yes, it ___. | is | isn't | are | am
+q Is this Nam? - No, it ___. | isn't | is | aren't | am
+q ___ is Mr Long. (ở xa) | That | This | I | You
+q Người dạy em ở lớp là ___. | teacher | friend | baby | doctor
+q ___ that your friend? | Is | Are | Am | Do
+# 4 | Our bodies | Cơ thể của chúng mình | nose
+w face = khuôn mặt ; nose = mũi ; eye = mắt ; ear = tai ; hand = bàn tay ; mouth = miệng ; hair = tóc ; touch = sờ, chạm ; open = mở
+s What's this? = Đây là cái gì?
+s It's an eye. = Đây là mắt.
+s Touch your face! = Chạm vào mặt của bạn!
+s Open your mouth! = Mở miệng ra!
+q I see with my ___. | eyes | ears | nose | hands
+q I hear with my ___. | ears | eyes | mouth | hair
+q What's this? - It's ___ ear. | an | a | two | some
+q ___ your mouth! | Open | Opens | Opening | Is
+q I smell with my ___. | nose | hand | hair | ear
+q What's this? - It's ___ hand. | a | an | two | are
+# 5 | My hobbies | Sở thích của em | artist_palette
+w hobby = sở thích ; singing = hát ; dancing = nhảy múa ; drawing = vẽ ; swimming = bơi ; cooking = nấu ăn ; walking = đi bộ ; painting = tô màu ; running = chạy ; like = thích
+s What's your hobby? = Sở thích của bạn là gì?
+s It's swimming. = Là bơi lội.
+s I like running. = Mình thích chạy.
+q What's your ___? - It's singing. | hobby | name | school | face
+q I like ___. | dancing | dance a | dances | danced
+q What's your hobby? - ___ cooking. | It's | I'm | You | They
+q I ___ swimming. | like | likes | am like | liking
+q Em ở dưới nước và chuyển động, đó là ___. | swimming | singing | cooking | walking
+q Dùng bút vẽ tranh là ___. | drawing | running | dancing | cooking
+# 6 | Our school | Trường của chúng mình | school
+w school = trường học ; classroom = lớp học ; playground = sân chơi ; library = thư viện ; art room = phòng mĩ thuật ; computer room = phòng máy tính ; music room = phòng âm nhạc ; gym = phòng thể dục
+s Is this our library? = Đây có phải thư viện của chúng mình không?
+s Let's go to the gym. = Chúng mình đến phòng thể dục nhé.
+s OK, let's go. = Được, đi thôi.
+q Let's ___ to the library. | go | goes | going | went
+q Em đọc sách ở ___. | library | gym | playground | music room
+q Em học hát ở ___. | music room | art room | computer room | gym
+q Is this our school? - Yes, it ___. | is | isn't | are | does
+q Em vẽ tranh ở ___. | art room | gym | library | music room
+q Let's go ___ the computer room. | to | at | on | of
+# 7 | Classroom instructions | Hiệu lệnh trong lớp | open_book
+w sit down = ngồi xuống ; stand up = đứng lên ; open your book = mở sách ra ; close your book = gấp sách lại ; go out = đi ra ngoài ; come in = đi vào ; speak = nói ; please = xin, làm ơn ; may = được phép ; can = có thể
+s May I come in? = Em vào lớp được không ạ?
+s Yes, you can. = Được, em vào đi.
+s No, you can't. = Không, em không được.
+s Sit down, please. = Mời ngồi.
+q May I ___ in? | come | comes | coming | go to
+q Stand ___, please. | up | down | in | out
+q Sit ___, please. | down | up | in | open
+q May I go out? - Yes, you ___. | can | are | do | is
+q May I speak Vietnamese? - No, you ___. | can't | can | aren't | isn't
+q ___ your book, please. Let's read. | Open | Sit | Stand | Come
+# 8 | My school things | Đồ dùng học tập | backpack
+w pen = bút mực ; pencil = bút chì ; school bag = cặp sách ; notebook = vở ; book = sách ; eraser = cục tẩy ; pencil case = hộp bút ; ruler = thước kẻ ; school things = đồ dùng học tập
+s I have a pen. = Mình có một cái bút mực.
+s Do you have a ruler? = Bạn có thước kẻ không?
+s Yes, I do. = Mình có.
+s No, I don't. = Mình không có.
+q I ___ a school bag. | have | has | am | is
+q Do you have a pen? - Yes, I ___. | do | am | have | can
+q I have ___ eraser. | an | a | two | some a
+q Em tẩy nét bút chì bằng ___. | eraser | ruler | pen | notebook
+q ___ you have a ruler? | Do | Are | Is | Does
+q Em để bút vào ___. | pencil case | eraser | ruler | book
+# 9 | Colours | Màu sắc | rainbow
+w colour = màu sắc ; blue = xanh dương ; red = đỏ ; yellow = vàng ; green = xanh lá ; orange = cam ; brown = nâu ; black = đen ; white = trắng
+s What colour is it? = Nó màu gì?
+s It's blue. = Nó màu xanh dương.
+s What colour are they? = Chúng màu gì?
+s They're orange. = Chúng màu cam.
+q What colour ___ it? | is | are | am | do
+q What colour are they? - ___ red. | They're | It's | I'm | He's
+q Quả chuối chín màu gì? | yellow | blue | black | green
+q Lá cây thường màu ___. | green | white | red | orange
+q What ___ is it? - It's brown. | colour | name | hobby | school
+q The pens ___ black. | are | is | am | be
+# 10 | Break time activities | Giờ ra chơi | soccer_ball
+w break time = giờ ra chơi ; play chess = chơi cờ ; play volleyball = chơi bóng chuyền ; play basketball = chơi bóng rổ ; play badminton = chơi cầu lông ; play football = chơi bóng đá ; play table tennis = chơi bóng bàn ; do word puzzles = chơi trò ô chữ ; chat with my friends = trò chuyện với bạn
+s What do you do at break time? = Bạn làm gì vào giờ ra chơi?
+s I play badminton. = Mình chơi cầu lông.
+s I chat with my friends. = Mình trò chuyện với các bạn.
+q What do you ___ at break time? | do | does | doing | are
+q I ___ chess at break time. | play | plays | playing | am play
+q I chat ___ my friends. | with | at | on | of
+q I ___ word puzzles. | do | play a | does | doing
+q What do you do ___ break time? | at | on | in the | to
+q Môn thể thao dùng chân đá bóng là ___. | football | chess | badminton | table tennis
+# 11 | My family | Gia đình em | house_with_garden
+w family = gia đình ; father = bố ; mother = mẹ ; sister = chị gái, em gái ; brother = anh trai, em trai ; eleven = số 11 ; twelve = số 12 ; thirteen = số 13 ; fourteen = số 14 ; fifteen = số 15 ; sixteen = số 16 ; seventeen = số 17 ; eighteen = số 18 ; nineteen = số 19 ; twenty = số 20
+s Who's this? = Đây là ai?
+s It's my sister. = Đây là chị gái mình.
+s How old is he? = Cậu ấy bao nhiêu tuổi?
+s He's fifteen years old. = Cậu ấy 15 tuổi.
+q ___ this? - It's my father. | Who's | What | How | Where
+q How old is she? - ___ twelve years old. | She's | He's | It's | They're
+q How old ___ your brother? | is | are | am | do
+q ten + nine = ___ | nineteen | eighteen | ninety | twenty
+q This is my mother. ___ is thirty. | She | He | It | They
+q It's ___ brother. | my | I | me | you
+# 12 | Jobs | Nghề nghiệp | stethoscope
+w job = nghề nghiệp ; doctor = bác sĩ ; teacher = giáo viên ; driver = tài xế ; nurse = y tá ; worker = công nhân ; singer = ca sĩ ; farmer = nông dân ; cook = đầu bếp ; pupil = học sinh
+s What's his job? = Anh ấy làm nghề gì?
+s He's a doctor. = Anh ấy là bác sĩ.
+s Is she a teacher? = Cô ấy là giáo viên phải không?
+s No, she isn't. She's a singer. = Không. Cô ấy là ca sĩ.
+q What's ___ job? - She's a nurse. | her | his | she | he
+q What's his job? - He's ___ driver. | a | an | two | the a
+q Is he a farmer? - Yes, he ___. | is | does | are | isn't
+q Người nấu ăn là ___. | cook | driver | singer | farmer
+q Người chữa bệnh là ___. | doctor | pupil | worker | cook
+q ___ she a singer? | Is | Are | Do | Am
+# 13 | My house | Ngôi nhà của em | house_with_garden
+w house = ngôi nhà ; bathroom = phòng tắm ; bedroom = phòng ngủ ; living room = phòng khách ; kitchen = nhà bếp ; here = ở đây ; there = ở đó ; chair = cái ghế ; table = cái bàn ; lamp = cái đèn
+s Where's the bathroom? = Phòng tắm ở đâu?
+s It's here. = Ở đây.
+s Where are the chairs? = Những cái ghế ở đâu?
+s They're in the kitchen. = Chúng ở trong nhà bếp.
+q Where ___ the chairs? | are | is | am | do
+q Where's the lamp? - ___ in the living room. | It's | They're | He's | I'm
+q Mẹ nấu ăn ở ___. | kitchen | bedroom | bathroom | living room
+q The table is ___ the kitchen. | in | on | at a | of
+q ___ the bedroom? - It's there. | Where's | Who's | What | How old
+q Em ngủ trong ___. | bedroom | kitchen | bathroom | living room
+# 14 | My bedroom | Phòng ngủ của em | bed
+w desk = bàn học ; bed = giường ngủ ; door = cửa ra vào ; window = cửa sổ ; big = to ; small = nhỏ ; new = mới ; old = cũ ; room = căn phòng
+s There is a desk in the room. = Có một cái bàn trong phòng.
+s There are two windows. = Có hai cửa sổ.
+s The bed is big. = Cái giường to.
+q There ___ a bed in the room. | is | are | am | be
+q There ___ two doors. | are | is | am | be
+q The opposite of "big" is ___. | small | new | old | long
+q The opposite of "new" is ___. | old | big | small | red
+q The windows ___ small. | are | is | am | has
+q There are two ___ in the room. | desks | desk | bed | door
+# 15 | At the dining table | Bên bàn ăn | fork_and_knife
+w rice = cơm ; juice = nước ép ; beans = đậu ; fish = cá ; meat = thịt ; eat = ăn ; drink = uống ; bread = bánh mì ; eggs = trứng ; chicken = thịt gà ; water = nước ; milk = sữa
+s Would you like some milk? = Bạn uống chút sữa nhé?
+s Yes, please. = Vâng, cho mình xin.
+s No, thanks. = Không, cảm ơn.
+s What would you like to eat? = Bạn muốn ăn gì?
+s I'd like some rice. = Mình muốn ăn cơm.
+q What would you like to ___? - I'd like some juice. | drink | eat | read | go
+q What would you like to eat? - I'd like some ___. | bread | water | milk | juice
+q Would you like some fish? - Yes, ___. | please | thanks you | no | like
+q I'd like ___ water. | some | an | two | a
+q Would you ___ some beans? | like | likes | liking | liked
+q Would you like some meat? - No, ___. | thanks | please | yes | do
+# 16 | My pets | Thú cưng của em | dog_face
+w pets = thú cưng ; dogs = những con chó ; cats = những con mèo ; parrots = những con vẹt ; birds = những con chim ; rabbits = những con thỏ ; goldfish = cá vàng ; some = một vài ; many = nhiều
+s Do you have any cats? = Bạn có con mèo nào không?
+s Yes, I do. = Mình có.
+s How many rabbits do you have? = Bạn có bao nhiêu con thỏ?
+s I have two. = Mình có hai con.
+q Do you have ___ parrots? | any | a | an | one
+q How ___ dogs do you have? | many | old | much | are
+q I have three ___. | birds | bird | a bird | birdes
+q Do you have any pets? - No, I ___. | don't | am not | can't | isn't
+q Con vật biết bơi là ___. | goldfish | parrot | rabbit | cat
+q How many cats ___ you have? | do | are | is | does
+# 17 | Our toys | Đồ chơi của chúng mình | teddy_bear
+w toy = đồ chơi ; car = ô tô ; doll = búp bê ; kite = con diều ; trains = những đoàn tàu ; planes = những chiếc máy bay ; trucks = những chiếc xe tải ; buses = những chiếc xe buýt ; ships = những con tàu thuỷ ; teddy bears = những con gấu bông
+s He has a car. = Cậu ấy có một chiếc ô tô.
+s She has a doll. = Cô ấy có một con búp bê.
+s They have some trucks. = Các bạn ấy có vài chiếc xe tải.
+q He ___ a kite. | has | have | is | are
+q They ___ some planes. | have | has | is | am
+q She has ___ doll. | a | an | two | some
+q Đồ chơi bay trên trời nhờ gió là ___. | kite | truck | train | doll
+q I ___ two ships. | have | has | am | is
+q Linh ___ a teddy bear. | has | have | are | do
+# 18 | Playing and doing | Chơi và làm | musical_notes
+w dancing = nhảy múa ; writing = viết ; singing = hát ; reading = đọc ; watching TV = xem ti vi ; listening to music = nghe nhạc ; playing basketball = chơi bóng rổ ; drawing a picture = vẽ tranh
+s What are you doing? = Bạn đang làm gì?
+s I'm reading. = Mình đang đọc sách.
+s What's he doing? = Cậu ấy đang làm gì?
+s He's singing. = Cậu ấy đang hát.
+q What are you doing? - I'm ___. | writing | write | writes | wrote
+q What's she ___? | doing | do | does | did
+q She ___ dancing. | is | are | am | do
+q I'm ___ TV. | watching | watch | reading | writing
+q I'm listening ___ music. | to | at | on | with
+q He's drawing a ___. | picture | music | TV | song
+# 19 | Outdoor activities | Hoạt động ngoài trời | bicycle
+w running = chạy bộ ; painting = tô màu ; walking = đi bộ ; playing badminton = chơi cầu lông ; park = công viên ; skating = trượt pa-tanh ; cycling = đạp xe ; flying a kite = thả diều ; skipping = nhảy dây ; playing volleyball = chơi bóng chuyền
+s What are they doing? = Các bạn ấy đang làm gì?
+s They're cycling. = Các bạn ấy đang đạp xe.
+s They're in the park. = Các bạn ấy ở công viên.
+q What ___ they doing? | are | is | am | do
+q They're ___ a kite. | flying | fly | riding | playing
+q They ___ skating in the park. | are | is | am | does
+q "nhảy dây" là ___. | skipping | skating | cycling | walking
+q They're playing ___. | badminton | a kite | cycling | running
+q He's running in the ___. | park | kite | bike | picture
+# 20 | At the zoo | Ở sở thú | tiger_face
+w zoo = vườn thú ; tiger = con hổ ; horse = con ngựa ; peacock = con công ; monkey = con khỉ ; elephant = con voi ; parrot = con vẹt ; counting = đếm ; climbing = leo trèo ; swinging = đu đưa
+s What can you see? = Bạn nhìn thấy gì?
+s I can see a peacock. = Mình nhìn thấy một con công.
+s What's the parrot doing? = Con vẹt đang làm gì?
+s It's counting. = Nó đang đếm.
+q What can you ___? | see | sees | seeing | saw
+q I can see ___ elephant. | an | a | two | some
+q What's the monkey doing? - ___ swinging. | It's | They're | I'm | You're
+q Con vật có vòi dài là ___. | elephant | tiger | horse | peacock
+q The monkey is ___ a tree. | climbing | climb | climbs | counting
+q What ___ you see? - I can see a tiger. | can | are | is | have

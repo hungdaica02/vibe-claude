@@ -4,8 +4,10 @@ import '../data.dart';
 import '../state.dart';
 import '../ui.dart';
 
+/// Trang chính của một lớp.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final Grade g;
+  const HomeScreen(this.g, {super.key});
   @override
   Widget build(BuildContext context) => Scene(
         title: '', home: true,
@@ -13,18 +15,17 @@ class HomeScreen extends StatelessWidget {
           listenable: Progress.instance,
           builder: (context, _) => LayoutBuilder(builder: (context, b) {
             final side = max(16.0, (b.maxWidth - 1040) / 2);
+            SliverGrid grid(List<Unit> l) => SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: b.maxWidth < 700 ? 2 : 4, mainAxisExtent: 216, crossAxisSpacing: 14, mainAxisSpacing: 16),
+                  delegate: SliverChildListDelegate([for (final u in l) _UnitCard(u)]),
+                );
             return CustomScrollView(slivers: [
-              SliverPadding(padding: EdgeInsets.symmetric(horizontal: side), sliver: SliverToBoxAdapter(child: _Header(b.maxWidth < 620))),
-              for (var g = 0; g < 4; g++) ...[
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(side, 10, side, 14),
-                  sliver: SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: b.maxWidth < 700 ? 2 : 4, mainAxisExtent: 216, crossAxisSpacing: 14, mainAxisSpacing: 16),
-                    delegate: SliverChildListDelegate([for (final u in units.sublist(g * 4, g * 4 + 4)) _UnitCard(u)]),
-                  ),
-                ),
-                SliverPadding(padding: EdgeInsets.fromLTRB(side, 2, side, 12), sliver: SliverToBoxAdapter(child: _ReviewCard(g + 1))),
+              SliverPadding(padding: EdgeInsets.symmetric(horizontal: side), sliver: SliverToBoxAdapter(child: _Header(g, b.maxWidth < 620))),
+              if (g.no > 1) SliverPadding(padding: EdgeInsets.fromLTRB(side, 10, side, 14), sliver: grid(g.units))
+              else for (var k = 0; k < 4; k++) ...[
+                SliverPadding(padding: EdgeInsets.fromLTRB(side, 10, side, 14), sliver: grid(g.units.sublist(k * 4, k * 4 + 4))),
+                SliverPadding(padding: EdgeInsets.fromLTRB(side, 2, side, 12), sliver: SliverToBoxAdapter(child: _ReviewCard(k + 1))),
               ],
               const SliverToBoxAdapter(child: SizedBox(height: 30)),
             ]);
@@ -34,47 +35,52 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
+  final Grade g;
   final bool narrow;
-  const _Header(this.narrow);
+  const _Header(this.g, this.narrow);
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 14, bottom: 10),
-        child: Column(children: [
-          Row(children: [
-            const Bobbing(child: Art('unicorn', 84)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Bé Học Tiếng Anh', style: TextStyle(fontSize: narrow ? 27 : 40, height: 1.1, fontWeight: FontWeight.w800, color: pink)),
-                Text('Hôm nay mình học gì nào?', style: TextStyle(fontSize: narrow ? 16 : 20, color: ink)),
-              ]),
-            ),
-            const StarBadge(),
-          ]),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: _Quick('Sticker của bé', 'ribbon', const Color(0xFFB388FF), '/stickers')),
-            const SizedBox(width: 14),
-            Expanded(child: _Quick('Cuốn sách', 'books', const Color(0xFF4DB6E8), '/book')),
-          ]),
-          const SizedBox(height: 14),
-          Row(children: [
-            Expanded(child: _Quick('Phiếu bài tập', 'artist_palette', const Color(0xFF4DBFA5), '/papers')),
-            const SizedBox(width: 14),
-            Expanded(child: _Quick('Bài kiểm tra', 'trophy', const Color(0xFFFF9E80), '/tests')),
-          ]),
+  Widget build(BuildContext context) {
+    final n = g.no;
+    Widget pair(Widget a, Widget b) => Padding(padding: const EdgeInsets.only(top: 14), child: Row(children: [Expanded(child: a), const SizedBox(width: 14), Expanded(child: b)]));
+    return Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 10),
+      child: Column(children: [
+        Row(children: [
+          Squishy(label: 'Chọn lớp khác', radius: 24, padding: const EdgeInsets.all(8),
+              onTap: () { final nav = Navigator.of(context); nav.canPop() ? nav.pop() : nav.pushReplacementNamed('/'); },
+              child: const Icon(Icons.arrow_back_rounded, color: pink, size: 30)),
+          const SizedBox(width: 10),
+          if (!narrow) const Bobbing(child: Art('unicorn', 84)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Tiếng Anh lớp $n', style: TextStyle(fontSize: narrow ? 25 : 40, height: 1.1, fontWeight: FontWeight.w800, color: pink)),
+              Text('Hôm nay mình học gì nào?', style: TextStyle(fontSize: narrow ? 15 : 20, color: ink)),
+            ]),
+          ),
+          const StarBadge(),
         ]),
-      );
+        pair(_Quick('Bài Học Hôm Nay', 'sun_with_face', const Color(0xFFFF8A3D), '/g/$n/today', tall: true),
+            _Quick('Ôn Tập Hôm Nay', 'crown', const Color(0xFFF0307F), '/g/$n/review', tall: true)),
+        pair(_Quick('Sticker của bé', 'ribbon', const Color(0xFFB388FF), '/stickers'),
+            n == 1 ? const _Quick('Cuốn sách', 'books', Color(0xFF4DB6E8), '/book')
+                : g.audio.isEmpty ? _Quick('Sách và phiếu', 'books', const Color(0xFF4DB6E8), '/g/$n/papers') : _Quick('Băng nghe', 'headphone', const Color(0xFF4DB6E8), '/g/$n/audio')),
+        if (n == 1) pair(const _Quick('Phiếu bài tập', 'artist_palette', Color(0xFF4DBFA5), '/papers'), const _Quick('Bài kiểm tra', 'trophy', Color(0xFFFF9E80), '/tests'))
+        else if (g.audio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity, child: _Quick('Sách, phiếu bài tập và đề', 'books', const Color(0xFF4DBFA5), '/g/$n/papers'))),
+      ]),
+    );
+  }
 }
 
 class _Quick extends StatelessWidget {
   final String text, art, to;
   final Color color;
-  const _Quick(this.text, this.art, this.color, this.to);
+  final bool tall;
+  const _Quick(this.text, this.art, this.color, this.to, {this.tall = false});
   @override
   Widget build(BuildContext context) => Squishy(
         color: color, label: text, onTap: () => Navigator.pushNamed(context, to),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+        padding: EdgeInsets.symmetric(vertical: tall ? 18 : 8, horizontal: 10),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -90,10 +96,10 @@ class _UnitCard extends StatelessWidget {
   const _UnitCard(this.u);
   @override
   Widget build(BuildContext context) {
-    final stars = Progress.instance.unitStars(u.no);
+    final stars = Progress.instance.unitStars(u);
     return Squishy(
       label: 'Bài ${u.no}: ${u.vi}',
-      onTap: () => Navigator.pushNamed(context, '/u/${u.no}'),
+      onTap: () => Navigator.pushNamed(context, u.route),
       padding: const EdgeInsets.all(10),
       child: Column(children: [
         Expanded(
@@ -107,7 +113,7 @@ class _UnitCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(color: u.color, borderRadius: BorderRadius.circular(14)),
-                  child: Text('${u.letter}${u.letter.toLowerCase()}',
+                  child: Text(u.letter.isEmpty ? '${u.no}' : u.letter.length > 1 ? u.letter.toLowerCase() : '${u.letter}${u.letter.toLowerCase()}',
                       style: const TextStyle(fontFamily: 'Andika', fontSize: 18, color: Colors.white)),
                 ),
               ),
@@ -121,7 +127,7 @@ class _UnitCard extends StatelessWidget {
         const SizedBox(height: 5),
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(value: stars / activities.length, minHeight: 9, color: const Color(0xFFFFC93C), backgroundColor: softPink),
+          child: LinearProgressIndicator(value: (stars / unitTotal(u)).clamp(0, 1).toDouble(), minHeight: 9, color: const Color(0xFFFFC93C), backgroundColor: softPink),
         ),
       ]),
     );

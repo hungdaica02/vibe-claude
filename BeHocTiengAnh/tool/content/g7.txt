@@ -1,0 +1,180 @@
+# 1 | Hobbies | Sở thích | guitar
+s I enjoy making models in my free time. = Tôi thích làm mô hình lúc rảnh.
+s My sister likes collecting teddy bears. = Chị tôi thích sưu tầm gấu bông.
+s He goes jogging every morning. = Sáng nào anh ấy cũng chạy bộ.
+s Does your mother like gardening? = Mẹ bạn có thích làm vườn không?
+q She enjoys ___ dollhouses. | building | build | builds | built
+q My brother ___ horse riding every Sunday. | goes | does | plays | makes
+q The sun ___ in the east. | rises | rise | rising | is rise
+q He doesn't ___ computer games. | play | plays | playing | played
+q Gardening can ___ stress. | reduce | grow | collect | make
+q Collecting coins is an ___ hobby. | interesting | interested | interest | interestingly
+r Gardening is one of the oldest outdoor activities. It is suitable for almost everyone, from young children to old people. When children garden, they learn to be patient and to take responsibility, because plants need care every day. They also learn about insects and how plants grow. Above all, gardening brings families together. My parents and I spend an hour in our garden every Sunday, and we talk a lot while we work.
+a Who is gardening suitable for? | almost everyone | only old people | only children
+a Why do children learn responsibility? | Plants need care every day. | Plants are expensive. | Insects are dangerous.
+a How long does the writer's family garden each week? | an hour | a day | ten minutes
+# 2 | Healthy living | Sống khoẻ | red_apple
+s Wash your face twice a day to avoid acne. = Rửa mặt hai lần mỗi ngày để tránh mụn.
+s She has chapped lips. = Cô ấy bị nứt môi.
+s Eat more fruit and vegetables. = Hãy ăn nhiều trái cây và rau hơn.
+s Keep your room tidy. = Hãy giữ phòng gọn gàng.
+q Too much ___ can cause sunburn. | sunlight | water | fruit | sleep
+q My lips are dry. I need some ___ balm. | lip | lips | mouth | skin
+q The Japanese eat a lot of fish, ___ they live long. | so | but | because | or
+q I want to eat some food, ___ I have a sore throat. | but | so | and so | or
+q Which is a simple sentence? | We play football. | I like it, but he doesn't. | It rained, so we left. | She reads and he sings.
+q Eating too much fast food can make you put on ___. | weight | height | health | light
+r Many teenagers worry about acne. It appears when the skin makes too much oil. Girls and boys both get it, usually from the age of eleven. To take care of your skin, go to bed early and wash your face with warm water and special soap, but not more than twice a day. Do not touch the spots with your hands. If the problem gets serious, see a doctor.
+a What causes acne? | too much oil in the skin | cold water | going to bed early
+a How often should you wash your face? | no more than twice a day | five times a day | once a week
+a What should you do if it gets serious? | see a doctor | touch the spots | use more soap
+# 3 | Community service | Hoạt động cộng đồng | sparkling_heart
+s We picked up litter on the beach last Sunday. = Chủ nhật trước chúng tôi nhặt rác trên bãi biển.
+s They donated books to village children. = Họ tặng sách cho trẻ em làng quê.
+s Did you help old people at the nursing home? = Bạn có giúp người già ở viện dưỡng lão không?
+s She tutored a group of primary students. = Cô ấy dạy kèm một nhóm học sinh tiểu học.
+q We ___ English to children last summer. | taught | teached | teach | teaching
+q They ___ clothes to homeless people yesterday. | gave | gived | give | given
+q ___ they plant trees last month? | Did | Do | Were | Have
+q I didn't ___ to the meeting. | go | went | goes | going
+q ___ people are old people. | Elderly | Homeless | Disabled | Young
+q Community service means helping the ___. | community | computer | money | country road
+r Every month, the "Warm Kitchen" club cooks meals for patients at the city hospital. It began in 2018, when three students saw that some families could not afford lunch. They asked the market sellers for vegetables and cooked at home. Now the club has sixty members. Last winter they also collected warm coats and gave them to children in the mountains. The members say that they feel happier and more confident after joining.
+a Who started the club? | three students | the hospital | market sellers
+a How many members does it have now? | sixty | three | 2018
+a What did they collect last winter? | warm coats | vegetables | money
+# 4 | Music and arts | Âm nhạc và nghệ thuật | musical_notes
+s Classical music is not as exciting as rock. = Nhạc cổ điển không sôi động bằng rock.
+s His painting is different from mine. = Tranh của anh ấy khác tranh của tôi.
+s She likes the same songs as me. = Cô ấy thích cùng những bài hát với tôi.
+s Water puppetry is a traditional art form. = Múa rối nước là loại hình nghệ thuật truyền thống.
+q This song is as ___ as that one. | good | better | best | well
+q My taste is different ___ yours. | from | as | to than | with
+q Her dress is the same ___ mine. | as | from | like of | than
+q A ___ writes music. | composer | painter | actor | photographer
+q Artists show their paintings in an art ___. | gallery | stage | concert | puppet
+q He isn't ___ tall as his father. | as | so than | more | like
+r Water puppetry began in the villages of the Red River Delta in the 11th century. The shows take place in a pool of water. The artists stand behind a screen and control the wooden puppets with long sticks, so the puppets seem to walk on the water. Most shows are about everyday life in the countryside: farming, fishing and festivals. Today visitors from all over the world come to Ha Noi to see them.
+a Where did water puppetry begin? | in the Red River Delta | in Ha Noi's theatres | abroad
+a Where do the artists stand? | behind a screen | in front of the audience | on a boat
+a What are the shows about? | country life | modern cities | space
+# 5 | Food and drink | Đồ ăn thức uống | steaming_bowl
+s How much butter do we need? = Chúng ta cần bao nhiêu bơ?
+s There are a lot of eggs in the basket. = Có rất nhiều trứng trong giỏ.
+s I'd like a bowl of beef noodle soup. = Cho tôi một tô phở bò.
+s There is some fish sauce on the table. = Có một ít nước mắm trên bàn.
+q How ___ bananas do you want? | many | much | some | lot
+q There is ___ lemonade in the jug. | some | many | a | an
+q How ___ salt do you need? - A teaspoon. | much | many | long | any
+q I don't have ___ onions. | any | some | much | a
+q Pho is made mainly with ___ noodles. | rice | egg | potato | corn
+q A ___ tells you how to cook a dish. | recipe | menu | bill | bowl
+r Pho is probably the most famous Vietnamese dish. People eat it for breakfast, lunch, dinner and even late at night. The noodles are made from rice. The broth takes many hours to cook, because the bones must stay in hot water for a long time. There are two main kinds: beef and chicken. In the south, people add more herbs and bean sprouts, while in the north the taste is simpler.
+a What are the noodles made from? | rice | wheat | eggs
+a Why does the broth take a long time? | The bones cook for hours. | The noodles are hard. | It needs many herbs.
+a What is pho like in the north? | simpler | sweeter with more herbs | spicier
+# 6 | A visit to a school | Tham quan trường học | school
+s The gate opens at seven in the morning. = Cổng mở lúc bảy giờ sáng.
+s Our school is in the centre of the city. = Trường chúng tôi ở trung tâm thành phố.
+s We have a meeting on Monday afternoon. = Chúng tôi có buổi họp vào chiều thứ Hai.
+s How long does the lesson last? = Tiết học kéo dài bao lâu?
+q The lesson starts ___ 7:30. | at | on | in | to
+q We have English ___ Tuesday. | on | at | in | by
+q The school was built ___ 1990. | in | on | at | of
+q See you ___ the school gate. | at | on | in of | to
+q Students do experiments in the science ___. | laboratory | library | gate | gym
+q Students must pass an ___ exam to enter this school. | entrance | enter | entry of | exit
+r Quoc Hoc - Hue is one of the oldest high schools in Viet Nam. It was founded in 1896 and stands beside the Perfume River. Its red buildings are surrounded by old trees. Many famous people studied there, including President Ho Chi Minh. Today the school has more than 50 classrooms, modern laboratories and a large library. Students from many provinces dream of passing its entrance exam.
+a When was the school founded? | 1896 | 1986 | 1950
+a What colour are its buildings? | red | white | yellow
+a Where is it? | by the Perfume River | by the Red River | in Ha Noi
+# 7 | Traffic | Giao thông | traffic_light
+s It is about five kilometres from my house to school. = Từ nhà tôi đến trường khoảng năm cây số.
+s You should wear a helmet when you ride a bike. = Bạn nên đội mũ bảo hiểm khi đi xe đạp.
+s We shouldn't cross the road here. = Chúng ta không nên qua đường ở đây.
+s How far is it from here to the station? = Từ đây đến ga bao xa?
+q ___ is about 3 km from here to the lake. | It | There | This is | That's
+q You ___ use your phone while driving. | shouldn't | should | are | do
+q ___ must obey traffic rules. | Road users | Road signs | Roads | Traffic
+q How ___ is it from Ha Noi to Hue? | far | long time | much | often
+q Fasten your ___ in the car. | seat belt | helmet | light | pavement
+q People walk on the ___. | pavement | traffic jam | red light | vehicle
+r Traffic is a serious problem in big cities. During rush hour, streets fill with cars and motorbikes, and it can take an hour to travel five kilometres. Traffic jams waste time and make the air dirty. Some cities are trying new ideas. In Ha Noi, people can now take the sky train, which carries hundreds of passengers and never gets stuck. Cycling lanes are another solution, because bicycles are cheap and clean.
+a When are the streets full? | during rush hour | at midnight | on holidays only
+a Why is the sky train useful? | It never gets stuck. | It is free. | It is slow.
+a What is good about bicycles? | They are cheap and clean. | They are fast. | They carry many people.
+# 8 | Films | Phim ảnh | party_popper
+s Although the film was long, I enjoyed it. = Mặc dù phim dài, tôi vẫn thích.
+s The acting was good. However, the story was boring. = Diễn xuất tốt. Tuy nhiên câu chuyện thì nhàm chán.
+s It's a comedy about a funny ghost. = Đó là phim hài về một con ma vui tính.
+s The ending was shocking. = Cái kết gây sốc.
+q ___ it was raining, we went to the cinema. | Although | However | But | Because of
+q The film is very old. ___, it's still popular. | However | Although | Because | So that
+q A ___ makes people laugh. | comedy | horror film | documentary | drama
+q I was ___ at the film. I nearly fell asleep. | bored | boring | bore | excited
+q The film was really ___. | frightening | frightened | frighten | fright
+q Who ___ in the film? | stars | star | starring is | acts like
+r I went to see "The Lost Island" yesterday. It is a fantasy film about a boy who finds a map in his grandfather's boat. The story is a little confusing at the beginning. However, the music is wonderful and the special effects are amazing. Although the main actor is only thirteen, his acting is moving, and I saw some people crying. I recommend this film to anyone who likes adventures.
+a What does the boy find? | a map | a ring | a treasure box
+a What is the problem with the story? | It is confusing at first. | It is too short. | It is not new.
+a How old is the main actor? | thirteen | thirty | sixteen
+# 9 | Festivals around the world | Lễ hội trên thế giới | fireworks
+s Did you enjoy the flower festival? = Bạn có thích lễ hội hoa không?
+s Do they have a parade every year? = Năm nào họ cũng có diễu hành à?
+s People throw tomatoes at each other. = Mọi người ném cà chua vào nhau.
+s Is Mid-Autumn Festival in September? = Tết Trung thu vào tháng Chín à?
+q ___ people eat moon cakes at Mid-Autumn Festival? | Do | Does | Are | Is
+q ___ you go to the festival last year? | Did | Do | Were | Have
+q ___ the parade start at 8 every year? | Does | Do | Is | Did be
+q Christians decorate a ___ at Christmas. | tree | tomato | moon cake | boat
+q At Thanksgiving, Americans eat ___. | turkey | moon cakes | tomatoes | pho
+q People wear ___ and dance in the street. | costumes | customs | candles | feasts
+r La Tomatina takes place every August in Buñol, a small town in Spain. On that day, thousands of people fill the streets and throw tomatoes at each other for one hour. The tomatoes must be squashed first, so nobody gets hurt. Many people wear goggles and old clothes. After the fight, fire trucks wash the streets with water. Because the festival became too crowded, visitors now have to buy tickets.
+a Where is the festival? | in Spain | in Italy | in Brazil
+a Why are the tomatoes squashed? | so nobody gets hurt | to make soup | to save money
+a Why do visitors need tickets? | It became too crowded. | Tomatoes are expensive. | It is at night.
+# 10 | Energy sources | Nguồn năng lượng | sun
+s They are installing solar panels on the roof. = Họ đang lắp pin mặt trời trên mái nhà.
+s Wind is a renewable source of energy. = Gió là nguồn năng lượng tái tạo.
+s We are trying to save electricity. = Chúng tôi đang cố tiết kiệm điện.
+s Turn off the lights when you leave the room. = Tắt đèn khi ra khỏi phòng.
+q Look! The workers ___ a wind farm. | are building | build | builds | built
+q Coal is a ___ source. | non-renewable | renewable | clean | free
+q Energy from the sun is ___ energy. | solar | hydro | nuclear | wind
+q Be quiet! The baby ___. | is sleeping | sleeps | slept | sleep
+q Energy from water is ___ energy. | hydro | solar | wind | coal
+q We can ___ energy by using low energy light bulbs. | save | waste | spend all | lose
+r Most of our energy still comes from oil, coal and gas. They are cheap and easy to use, but they are running out and they pollute the air. Scientists are looking for cleaner sources. In Ninh Thuan, where the sun shines nearly all year, large solar farms are producing electricity for thousands of homes. Wind turbines are also turning along the coast. These sources cost a lot to build, but they will never run out.
+a What is the problem with coal? | It pollutes the air. | It is too new. | It needs sunlight.
+a Why is Ninh Thuan good for solar farms? | It is sunny nearly all year. | It is near Ha Noi. | It has a lot of coal.
+a What is a disadvantage of solar farms? | They cost a lot to build. | They run out. | They are dirty.
+# 11 | Travelling in the future | Đi lại trong tương lai | rocket
+s We will travel by hyperloop in the future. = Trong tương lai ta sẽ đi bằng tàu siêu tốc trong ống.
+s Will cars fly? = Ô tô sẽ bay chứ?
+s This is my bike. That one is hers. = Đây là xe đạp của tôi. Chiếc kia của cô ấy.
+s Driverless cars won't need a driver. = Xe tự lái sẽ không cần tài xế.
+q Trains ___ faster in the future. | will be | are be | were | being
+q That isn't my ticket. It's ___. | yours | your | you | you're
+q We won't ___ petrol cars in 2060. | use | using | used | to use
+q ___ flying cars be popular? | Will | Do | Are | Does
+q ___ cars run without a driver. | Driverless | Driver | Drives | Driving
+q Her car is red and ___ is blue. | his | him | he | he's
+r A hyperloop is a transport system of the future. Passengers will sit in small pods that move through a tube. Because there is almost no air in the tube, the pods can travel at more than 1,000 kilometres per hour. There will be no traffic jams and no bad weather to stop them. Some people, however, worry about safety and about the cost. Engineers are still testing the system today.
+a Where do the pods move? | through a tube | on a road | in the sky
+a Why can they go so fast? | There is almost no air. | They are heavy. | They use petrol.
+a What do some people worry about? | safety and cost | the weather | traffic jams
+# 12 | English-speaking countries | Các nước nói tiếng Anh | globe_showing_asia_australia
+s Canada is the second largest country in the world. = Canada là nước lớn thứ hai thế giới.
+s The Maori are the native people of New Zealand. = Người Maori là dân bản địa của New Zealand.
+s We visited the Tower of London. = Chúng tôi đã thăm Tháp Luân Đôn.
+s Kangaroos live only in Australia and nearby islands. = Chuột túi chỉ sống ở Úc và các đảo lân cận.
+q ___ USA is a large country. | The | A | An | -
+q The capital of Australia is ___. | Canberra | Sydney | Melbourne | London
+q The ___ is a symbol of Australia. | kangaroo | panda | elephant | zebra
+q She bought ___ umbrella in London. | an | a | the a | -
+q People in Scotland sometimes wear ___. | kilts | kimonos | ao dai | hanboks
+q Ottawa is the ___ of Canada. | capital | island | flag | language
+r New Zealand is an island country in the Pacific Ocean. It is famous for its mountains, lakes and beaches, and many films have been made there. Around five million people live in the country, but there are about five times as many sheep! The native people are the Maori. They greet each other by touching noses. English and Maori are both official languages, and the capital city is Wellington.
+a What kind of country is New Zealand? | an island country | a desert country | a country in Europe
+a How do the Maori greet each other? | by touching noses | by bowing | by shaking hands
+a What is the capital? | Wellington | Auckland | Canberra

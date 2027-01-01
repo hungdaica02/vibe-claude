@@ -29,7 +29,7 @@ class MemoryGameState extends State<MemoryGame> {
     setState(() { if (same) done.add(cards[i].$1); open.clear(); });
     if (done.length == widget.u.words.length) {
       await Future.delayed(const Duration(milliseconds: 800));
-      if (mounted) celebrate(context, '${widget.u.no}/memory');
+      if (mounted) celebrate(context, widget.u.key('memory'));
     }
   }
 
@@ -37,12 +37,12 @@ class MemoryGameState extends State<MemoryGame> {
   Widget build(BuildContext context) => Scene(
         title: 'Lật thẻ', tint: const Color(0xFFD0B3FF),
         child: Column(children: [
-          const Text('Tìm hình và chữ giống nhau!', style: TextStyle(fontSize: 21, color: ink)),
+          const Text('Tìm cặp thẻ giống nhau!', style: TextStyle(fontSize: 21, color: ink)),
           Expanded(
             child: LayoutBuilder(builder: (_, b) {
               final n = cards.length;
-              final cols = b.maxWidth > b.maxHeight ? n ~/ 2 : 2;
-              final rows = n ~/ cols;
+              final cols = b.maxWidth > b.maxHeight ? n ~/ 2 : n > 8 ? 3 : 2;
+              final rows = (n / cols).ceil();
               final s = min((b.maxWidth - 32 - 14 * (cols - 1)) / cols, (b.maxHeight - 30 - 14 * (rows - 1)) / rows).clamp(50.0, 220.0);
               return Center(
                 child: SizedBox(

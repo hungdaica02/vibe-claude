@@ -1,0 +1,24 @@
+import 'dart:js_interop';
+
+@JS('beSpeech')
+external _Speech? get _speech;
+
+extension type _Speech(JSObject _) implements JSObject {
+  external bool get canListen;
+  external void say(String text, double rate, JSFunction done);
+  external void hush();
+  external void hear(JSFunction result);
+  external void stopHearing();
+}
+
+bool get canListen => _speech?.canListen ?? false;
+void say(String text, double rate, void Function() done) {
+  final s = _speech;
+  s == null ? done() : s.say(text, rate, done.toJS);
+}
+void hush() => _speech?.hush();
+void hear(void Function(String text, String error) result) {
+  final s = _speech;
+  s == null ? result('', 'unsupported') : s.hear(((JSString t, JSString e) => result(t.toDart, e.toDart)).toJS);
+}
+void stopHearing() => _speech?.stopHearing();

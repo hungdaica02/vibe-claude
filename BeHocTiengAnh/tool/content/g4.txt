@@ -1,0 +1,239 @@
+# 1 | My friends | Bạn bè của em | globe_showing_asia_australia
+w America = nước Mỹ ; Malaysia = nước Ma-lai-xi-a ; Australia = nước Úc ; Britain = nước Anh ; Japan = nước Nhật ; Singapore = nước Xin-ga-po ; Thailand = nước Thái Lan ; Viet Nam = nước Việt Nam
+s Where are you from? = Bạn đến từ đâu?
+s I'm from Viet Nam. = Mình đến từ Việt Nam.
+s Where's she from? = Cô ấy đến từ đâu?
+s She's from Japan. = Cô ấy đến từ Nhật Bản.
+q Where ___ you from? | are | is | do | am
+q I'm ___ Viet Nam. | from | in of | at | to
+q Where's he from? - ___ from Britain. | He's | She's | I'm | They're
+q Tokyo is in ___. | Japan | Thailand | America | Malaysia
+q Bangkok is in ___. | Thailand | Japan | Britain | Australia
+q ___ is she from? - She's from Singapore. | Where | What | Who | When
+# 2 | Time and daily routines | Giờ giấc hằng ngày | alarm_clock
+w o'clock = giờ đúng ; fifteen = số 15 ; thirty = số 30 ; forty-five = số 45 ; get up = thức dậy ; have breakfast = ăn sáng ; have lunch = ăn trưa ; have dinner = ăn tối ; wash my face = rửa mặt ; clean my teeth = đánh răng ; do homework = làm bài tập về nhà ; go to school = đi học ; go to bed = đi ngủ
+s What time is it? = Mấy giờ rồi?
+s It's six o'clock. = 6 giờ đúng.
+s What time do you get up? = Bạn thức dậy lúc mấy giờ?
+s I get up at five o'clock. = Mình dậy lúc 5 giờ.
+q What ___ is it? - It's seven o'clock. | time | day | colour | name
+q I get up ___ six o'clock. | at | on | in | to
+q 7:30 is seven ___. | thirty | fifteen | forty-five | three
+q What time do you ___ to bed? | go | goes | going | get
+q I ___ breakfast at six thirty. | have | has | am | do
+q In the evening, I do my ___. | homework | breakfast | school | bed
+# 3 | My week | Một tuần của em | calendar
+w Monday = thứ Hai ; Tuesday = thứ Ba ; Wednesday = thứ Tư ; Thursday = thứ Năm ; Friday = thứ Sáu ; Saturday = thứ Bảy ; Sunday = Chủ nhật ; today = hôm nay ; weekend = ngày cuối tuần ; do housework = làm việc nhà ; study at school = học ở trường ; listen to music = nghe nhạc
+s What day is it today? = Hôm nay là thứ mấy?
+s It's Monday. = Hôm nay là thứ Hai.
+s What do you do on Mondays? = Bạn làm gì vào thứ Hai?
+s I study at school. = Mình học ở trường.
+q What ___ is it today? - It's Friday. | day | time | month | year
+q What do you do ___ Sundays? | on | at | in | to
+q The day after Tuesday is ___. | Wednesday | Monday | Thursday | Sunday
+q The day before Sunday is ___. | Saturday | Monday | Friday | Tuesday
+q I listen ___ music on Saturdays. | to | at | on | with
+q Saturday and Sunday are the ___. | weekend | today | school | month
+# 4 | My birthday party | Tiệc sinh nhật của em | birthday_cake
+w January = tháng Một ; February = tháng Hai ; March = tháng Ba ; April = tháng Tư ; May = tháng Năm ; June = tháng Sáu ; July = tháng Bảy ; August = tháng Tám ; September = tháng Chín ; October = tháng Mười ; November = tháng Mười một ; December = tháng Mười hai ; birthday = sinh nhật ; party = buổi tiệc ; grapes = quả nho ; chips = khoai tây chiên ; jam = mứt
+s When's your birthday? = Sinh nhật bạn khi nào?
+s It's in May. = Vào tháng Năm.
+s What do you want to eat? = Bạn muốn ăn gì?
+s I want some grapes. = Mình muốn ăn nho.
+q When's your birthday? - It's ___ June. | in | on | at | to
+q ___ your birthday? - It's in May. | When's | What's | Who's | Where's
+q The first month of the year is ___. | January | June | December | March
+q What do you want to drink? - I want some ___. | juice | chips | grapes | jam
+q The month after July is ___. | August | June | September | October
+q I want ___ chips. | some | a | an | one
+# 5 | Things we can do | Những việc em làm được | guitar
+w ride a bike = đạp xe ; ride a horse = cưỡi ngựa ; play the guitar = chơi đàn ghi-ta ; play the piano = chơi đàn piano ; roller skate = trượt pa-tanh ; swim = bơi ; cook = nấu ăn ; draw = vẽ
+s Can you ride a bike? = Bạn biết đạp xe không?
+s Yes, I can. = Mình biết.
+s Can he roller skate? = Cậu ấy biết trượt pa-tanh không?
+s No, he can't, but he can swim. = Không, nhưng cậu ấy biết bơi.
+q Can you ride a bike? - Yes, I ___. | can | am | do | can't
+q She can play ___ piano. | the | a | an | to
+q Can he ___? | swim | swims | swimming | swam
+q He can't cook, ___ he can draw. | but | and | or | so
+q I can ___ a horse. | ride | play | cook | draw at
+q Can she roller skate? - No, she ___. | can't | can | isn't | don't
+# 6 | Our school facilities | Trường học của chúng em | school
+w city = thành phố ; mountains = vùng núi ; town = thị trấn ; village = ngôi làng ; building = toà nhà ; garden = khu vườn ; playground = sân chơi ; computer room = phòng máy tính
+s Where's your school? = Trường bạn ở đâu?
+s It's in the village. = Ở trong làng.
+s How many gardens are there at your school? = Trường bạn có bao nhiêu khu vườn?
+s There is one. = Có một.
+q Where's your school? - It's ___ the town. | in | on | at | to
+q How ___ buildings are there? | many | much | old | big
+q There ___ two gardens at my school. | are | is | am | have
+q There ___ one playground. | is | are | am | has
+q How many computer rooms ___ there? | are | is | do | have
+q Ha Noi is a big ___. | city | village | garden | building
+# 7 | Our timetables | Thời khoá biểu | books
+w subject = môn học ; English = môn Tiếng Anh ; Vietnamese = môn Tiếng Việt ; maths = môn Toán ; science = môn Khoa học ; art = môn Mĩ thuật ; music = môn Âm nhạc ; PE = môn Thể dục ; IT = môn Tin học ; history and geography = môn Lịch sử và Địa lí ; timetable = thời khoá biểu ; every school day = mỗi ngày đi học
+s What subjects do you have today? = Hôm nay bạn học môn gì?
+s I have English and maths. = Mình học Tiếng Anh và Toán.
+s When do you have art? = Khi nào bạn học Mĩ thuật?
+s I have it on Mondays. = Mình học vào thứ Hai.
+q What ___ do you have today? | subjects | days | times | months
+q ___ do you have music? - On Fridays. | When | What | Who | Where
+q I have it ___ Tuesdays. | on | in | at | to
+q We learn numbers in ___. | maths | art | music | PE
+q We draw and paint in ___. | art | maths | PE | IT
+q We use computers in ___. | IT | PE | music | Vietnamese
+# 8 | My favourite subjects | Môn học yêu thích | artist_palette
+w favourite = yêu thích ; why = tại sao ; because = bởi vì ; painter = hoạ sĩ ; English teacher = giáo viên Tiếng Anh ; maths teacher = giáo viên Toán
+s What's your favourite subject? = Môn học yêu thích của bạn là gì?
+s It's English. = Là Tiếng Anh.
+s Why do you like art? = Vì sao bạn thích Mĩ thuật?
+s Because I want to be a painter. = Vì mình muốn trở thành hoạ sĩ.
+q What's your favourite ___? - It's maths. | subject | day | food | colour
+q ___ do you like art? - Because I want to be a painter. | Why | When | What | Where
+q I like English ___ I want to be an English teacher. | because | but | or | when
+q I want to ___ a painter. | be | am | is | being
+q A ___ paints pictures. | painter | doctor | driver | farmer
+q Why ___ you like music? | do | are | is | does
+# 9 | Our sports day | Ngày hội thể thao | trophy
+w sports day = ngày hội thể thao ; race = cuộc đua ; team = đội ; winner = người chiến thắng ; relay = chạy tiếp sức ; medal = huy chương
+s Is your sports day in March? = Ngày hội thể thao của bạn vào tháng Ba à?
+s No, it isn't. It's in April. = Không. Vào tháng Tư.
+s When's your sports day? = Khi nào là ngày hội thể thao của bạn?
+q Is your sports day in May? - Yes, it ___. | is | isn't | does | are
+q ___ your sports day? - It's in October. | When's | What's | Who's | Why
+q Our sports day is ___ November. | in | on | at | to
+q Is it in June? - No, it ___. | isn't | is | aren't | don't
+q The ___ gets a gold medal. | winner | race | school | month
+q April comes after ___. | March | May | June | July
+# 10 | Our summer holidays | Kì nghỉ hè | beach_with_umbrella
+w at the zoo = ở sở thú ; on the beach = trên bãi biển ; at the campsite = ở khu cắm trại ; in the countryside = ở miền quê ; last = vừa rồi ; yesterday = hôm qua ; weekend = cuối tuần ; summer = mùa hè
+s Were you on the beach last weekend? = Cuối tuần trước bạn ở bãi biển phải không?
+s Yes, I was. = Đúng vậy.
+s Where were you last summer? = Hè năm ngoái bạn ở đâu?
+s I was in London. = Mình ở Luân Đôn.
+q Where ___ you last summer? | were | was | are | is
+q I ___ in Da Nang last summer. | was | were | am | is
+q Were you at the zoo yesterday? - Yes, I ___. | was | were | am | did
+q Were you at home? - No, I ___. | wasn't | weren't | isn't | don't
+q I was ___ the beach. | on | in to | of | with
+q We ___ at the campsite last weekend. | were | was | are | is
+# 11 | My home | Nhà của em | house_with_garden
+w road = con đường ; street = phố ; busy = đông đúc, nhộn nhịp ; noisy = ồn ào ; quiet = yên tĩnh ; live = sống ; big = to lớn
+s Where do you live? = Bạn sống ở đâu?
+s I live in Tran Hung Dao Street. = Mình sống ở phố Trần Hưng Đạo.
+s What's the street like? = Con phố đó thế nào?
+s It's a busy street. = Đó là một con phố nhộn nhịp.
+q Where do you ___? | live | lives | living | from
+q What's the street ___? - It's noisy. | like | likes | look | do
+q The opposite of "noisy" is ___. | quiet | busy | big | new
+q I live ___ 81 Tran Hung Dao Street. | at | on | of | to
+q It's a ___ street. | busy | live | road | where
+q Where ___ you live? | do | are | is | does
+# 12 | Jobs | Nghề nghiệp | briefcase
+w actor = nam diễn viên ; office worker = nhân viên văn phòng ; policeman = cảnh sát ; farmer = nông dân ; nurse = y tá ; gardener = người làm vườn ; farm = nông trại ; nursing home = viện dưỡng lão ; hospital = bệnh viện ; factory = nhà máy
+s What does he do? = Anh ấy làm nghề gì?
+s He's an actor. = Anh ấy là diễn viên.
+s Where does she work? = Cô ấy làm việc ở đâu?
+s She works at a nursing home. = Cô ấy làm ở viện dưỡng lão.
+q What ___ she do? | does | do | is | are
+q He's ___ office worker. | an | a | the a | some
+q Where does he ___? | work | works | working | worked
+q She ___ on a farm. | works | work | working | is work
+q A nurse works in a ___. | hospital | farm | garden | street
+q A ___ looks after plants. | gardener | policeman | actor | nurse
+# 13 | Appearance | Ngoại hình | mirror
+w short = thấp, ngắn ; slim = mảnh mai ; tall = cao ; big = to ; long = dài ; round = tròn ; look like = trông như thế nào ; hair = tóc ; face = khuôn mặt ; eyes = đôi mắt
+s What does he look like? = Cậu ấy trông như thế nào?
+s He's tall. = Cậu ấy cao.
+s She has long hair. = Cô ấy có mái tóc dài.
+s He has a round face. = Cậu ấy có khuôn mặt tròn.
+q What does she ___ like? | look | looks | looking | is
+q She ___ long hair. | has | have | is | are
+q He ___ tall. | is | has | have | are
+q The opposite of "tall" is ___. | short | slim | long | round
+q He has a ___ face. | round | tall | slim hair | years
+q The opposite of "long hair" is "___ hair". | short | big | round | slim
+# 14 | Daily activities | Hoạt động hằng ngày | broom
+w in the morning = vào buổi sáng ; at noon = vào buổi trưa ; in the afternoon = vào buổi chiều ; in the evening = vào buổi tối ; clean the floor = lau sàn nhà ; help with the cooking = phụ nấu ăn ; wash the clothes = giặt quần áo ; wash the dishes = rửa bát ; watch TV = xem ti vi
+s When do you watch TV? = Bạn xem ti vi khi nào?
+s I watch TV in the evening. = Mình xem ti vi vào buổi tối.
+s What do you do in the morning? = Bạn làm gì vào buổi sáng?
+s I clean the floor. = Mình lau sàn nhà.
+q I watch TV ___ the evening. | in | on | at | to
+q I have lunch ___ noon. | at | in | on | the
+q I wash the ___ after dinner. | dishes | floor TV | cooking | noon
+q I help ___ the cooking. | with | at | on | of
+q ___ do you wash the clothes? - In the afternoon. | When | Who | What | Why
+q What does he do in the morning? - He ___ the floor. | cleans | clean | cleaning | is clean
+# 15 | My family's weekends | Cuối tuần của gia đình | popcorn
+w cinema = rạp chiếu phim ; shopping centre = trung tâm mua sắm ; sports centre = trung tâm thể thao ; swimming pool = bể bơi ; cook meals = nấu ăn ; do yoga = tập yoga ; play tennis = chơi quần vợt ; watch films = xem phim
+s Where does he go on Saturdays? = Cậu ấy đi đâu vào thứ Bảy?
+s He goes to the cinema. = Cậu ấy đi xem phim.
+s What does she do on Sundays? = Cô ấy làm gì vào Chủ nhật?
+s She does yoga. = Cô ấy tập yoga.
+q He ___ to the cinema on Saturdays. | goes | go | going | is go
+q She ___ yoga on Sundays. | does | do | plays | goes
+q We watch films at the ___. | cinema | swimming pool | sports centre | kitchen
+q Where ___ your father go on Sundays? | does | do | is | are
+q My mother ___ meals at home. | cooks | cook | cooking | plays
+q They ___ tennis at the sports centre. | play | plays | do | does
+# 16 | Weather | Thời tiết | sun_behind_cloud
+w weather = thời tiết ; cloudy = có mây ; rainy = có mưa ; sunny = có nắng ; windy = có gió ; food stall = quầy đồ ăn ; supermarket = siêu thị ; bookshop = hiệu sách ; bakery = tiệm bánh mì ; water park = công viên nước ; buy = mua ; lovely = đáng yêu, đẹp
+s What was the weather like last weekend? = Cuối tuần trước thời tiết thế nào?
+s It was sunny. = Trời nắng.
+s Do you want to go to the bakery? = Bạn có muốn đến tiệm bánh không?
+s Great! Let's go. = Tuyệt! Đi thôi.
+q What ___ the weather like yesterday? | was | were | is | are
+q It was ___. We used umbrellas. | rainy | sunny | windy | lovely
+q Do you want ___ to the bookshop? | to go | go | going | goes
+q We buy bread at the ___. | bakery | bookshop | cinema | zoo
+q It ___ cloudy last Sunday. | was | were | is | are
+q Kites fly well when it is ___. | windy | rainy | cloudy | quiet
+# 17 | In the city | Trong thành phố | traffic_light
+w stop = dừng lại ; go straight = đi thẳng ; turn right = rẽ phải ; turn left = rẽ trái ; turn round = quay lại ; get to = đi đến ; light = đèn ; cross the road = qua đường ; excuse me = xin lỗi (khi hỏi) ; on the right = ở bên phải ; on the left = ở bên trái
+s What does it say? = Biển này nói gì?
+s It says 'stop'. = Nó nói "dừng lại".
+s How can I get to the bookshop? = Mình đến hiệu sách bằng cách nào?
+s Go straight and turn left. = Đi thẳng rồi rẽ trái.
+q What does the sign ___? - It says 'stop'. | say | says | saying | said
+q How can I ___ to the cinema? | get | gets | getting | got
+q When the light is red, you ___. | stop | go straight | turn round | run
+q Turn ___ at the traffic lights. | right | straight | round of | cross
+q It's ___ the left. | on | in | at | to
+q ___ me. How can I get to the zoo? | Excuse | Thank | Sorry for | Please
+# 18 | At the shopping centre | Ở trung tâm mua sắm | shopping_bags
+w gift shop = cửa hàng quà tặng ; pet shop = cửa hàng thú cưng ; clothes shop = cửa hàng quần áo ; near = gần ; opposite = đối diện ; between = ở giữa ; behind = đằng sau ; skirt = chân váy ; T-shirt = áo phông ; thousand = nghìn ; dong = đồng ; over there = đằng kia
+s Where's the bookshop? = Hiệu sách ở đâu?
+s It's near the gift shop. = Nó ở gần cửa hàng quà tặng.
+s How much is the T-shirt? = Chiếc áo phông giá bao nhiêu?
+s It's fifty thousand dong. = Năm mươi nghìn đồng.
+q How ___ is the skirt? | much | many | old | big
+q The gift shop is ___ the bakery and the bookshop. | between | near to of | opposite of | in
+q How much is the pen? - It's ten ___ dong. | thousand | shops | much | thousands
+q We buy a T-shirt at the ___. | clothes shop | pet shop | bakery | bookshop
+q Where's the pet shop? - It's ___ the gift shop. | behind | between | much | on of
+q How much ___ the skirt? | is | are | do | does
+# 19 | The animal world | Thế giới động vật | lion
+w giraffe = hươu cao cổ ; hippo = hà mã ; lion = sư tử ; crocodile = cá sấu ; neck = cổ ; leg = chân ; animals = động vật ; run quickly = chạy nhanh ; dance beautifully = nhảy đẹp ; roar loudly = gầm to ; sing merrily = hát vui vẻ
+s What are these animals? = Đây là những con gì?
+s They're giraffes. = Chúng là hươu cao cổ.
+s Why do you like peacocks? = Vì sao bạn thích chim công?
+s Because they dance beautifully. = Vì chúng nhảy rất đẹp.
+q What ___ these animals? | are | is | do | does
+q They're ___. | hippos | hippo | a hippo | an hippo
+q I like lions because they roar ___. | loudly | loud | louder | quiet
+q Con vật có cổ rất dài là ___. | giraffe | hippo | lion | crocodile
+q Why do you like birds? - ___ they sing merrily. | Because | But | So | When
+q Horses can run ___. | quickly | quick | slow | beautiful
+# 20 | At summer camp | Ở trại hè | camping
+w tent = lều ; build a campfire = đốt lửa trại ; put up a tent = dựng lều ; tell a story = kể chuyện ; play tug of war = chơi kéo co ; take a photo = chụp ảnh ; play card games = chơi bài ; sing songs = hát ; dance around the campfire = nhảy múa quanh lửa trại
+s What's she doing? = Cô ấy đang làm gì?
+s She's taking a photo. = Cô ấy đang chụp ảnh.
+s What are they doing? = Họ đang làm gì?
+s They're putting up a tent. = Họ đang dựng lều.
+q What ___ they doing? | are | is | do | does
+q He's ___ a story. | telling | tell | tells | told
+q They're putting ___ a tent. | up | on | in | at
+q They're ___ songs around the campfire. | singing | sing | sings | sang
+q She's ___ a photo. | taking | making | take | putting
+q What's he ___? | doing | do | does | did

@@ -31,6 +31,7 @@ Future<void> wait(WidgetTester t, [int ms = 1600]) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
+    grades[1] = Grade.parse(1, File('assets/book/g1/data.json').readAsStringSync());
     tests = parseTests(File('assets/book/tests.json').readAsStringSync());
     // Font thật, vì font giả của bộ test rộng hơn nhiều nên báo tràn sai.
     for (final (name, file) in [('Baloo', 'Baloo2'), ('Andika', 'Andika')]) {
@@ -49,7 +50,7 @@ void main() {
     for (final u in units) {
       need('assets/${u.letterSound}'); need('assets/art/${u.art}.png');
       for (final w in u.words) {
-        need(w.image); need('assets/${w.sound}');
+        need(w.image!); need('assets/${w.sound}');
         expect(w.en.contains(u.letter.toLowerCase()), isTrue, reason: w.en);
       }
     }
@@ -79,7 +80,7 @@ void main() {
     testWidgets('không tràn màn hình $size', (t) async {
       t.view.physicalSize = size; t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
-      final routes = ['/tests', '/test/17', '/papers', '/papers/week/0', '/papers/week/35', '/papers/botro/4', '/stickers', '/book', '/review/1', for (final n in [1, 14, 16]) ...['/u/$n', for (final a in activities) '/u/$n/${a.id}']];
+      final routes = ['/', '/g/1', '/g/1/today', '/g/1/review', '/tests', '/test/17', '/papers', '/papers/week/0', '/papers/week/35', '/papers/botro/4', '/stickers', '/book', '/review/1', for (final n in [1, 14, 16]) ...['/u/$n', for (final a in activities) '/u/$n/${a.id}']];
       for (final r in routes) {
         await open(t, r);
         expect(t.takeException(), isNull, reason: '$r $size');
@@ -165,7 +166,7 @@ void main() {
     for (final c in collections) {
       for (final s in c.sets) {
         expect(s.pages, isNotEmpty);
-        if (s.track != null) expect(File('assets/${s.track!.asset}').existsSync(), isTrue);
+        for (final k in s.tracks) { expect(File('assets/${k.asset}').existsSync(), isTrue); }
         for (final p in s.pages) { expect(File('assets/book/paper/$p.jpg').existsSync(), isTrue, reason: p); }
       }
     }

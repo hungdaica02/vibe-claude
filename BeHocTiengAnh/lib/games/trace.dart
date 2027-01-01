@@ -81,7 +81,7 @@ class TraceGameState extends State<TraceGame> {
     Sound.sfx('yes'); Sound.play(widget.u.letterSound);
     await Future.delayed(const Duration(milliseconds: 1500));
     if (!mounted) return;
-    if (i == 1) { celebrate(context, '${widget.u.no}/trace'); return; }
+    if (i == 1) { celebrate(context, widget.u.key('trace')); return; }
     setState(() { i = 1; done = false; strokes.clear(); left = []; total = 0; });
     _load();
   }

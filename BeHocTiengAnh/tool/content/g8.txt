@@ -1,0 +1,192 @@
+# 1 | Leisure time | Thời gian rảnh rỗi | puzzle_piece
+w keen on = say mê ; snowboarding = trượt ván tuyết ; cruel = độc ác ; message = nhắn tin ; origami = nghệ thuật gấp giấy ; outdoors = ngoài trời ; puzzle = trò chơi câu đố ; surf the net = lướt mạng
+s I'm keen on doing DIY. = Tôi rất thích tự làm đồ.
+s She doesn't mind helping others. = Cô ấy không ngại giúp người khác.
+s He prefers reading to playing games. = Anh ấy thích đọc sách hơn chơi trò chơi.
+s Do you fancy going to the cinema? = Bạn có muốn đi xem phim không?
+q I don't mind ___ the housework. | doing | do | to do | done
+q She is fond ___ making bracelets. | of | in | on | at
+q He is keen ___ snowboarding. | on | of | in | with
+q They dislike ___ in crowded places. | being | be | been | to being
+q I'm crazy ___ origami. | about | of | on | in
+q My friends and I often hang ___ together. | out | up | in | off
+r How do teenagers spend their free time? In a survey of 500 students, most said they used their phones first: they messaged friends and watched short videos. But nearly half also enjoyed doing something with their hands, such as baking, knitting or making models. Many of them started during the school holidays and discovered that these hobbies helped them relax. Experts advise teens to balance screen time with activities that involve the family or the outdoors.
+a How many students took part in the survey? | 500 | 50 | 5,000
+a What did nearly half enjoy? | making things by hand | swimming | shopping
+a What do experts advise? | balancing screen time | stopping all hobbies | buying new phones
+# 2 | Life in the countryside | Cuộc sống ở nông thôn | leaf_fluttering_in_wind
+w combine harvester = máy gặt đập liên hợp ; cultivate = trồng trọt ; hospitable = hiếu khách ; cattle = gia súc ; crop = vụ mùa ; paddy field = ruộng lúa ; harvest = thu hoạch ; picturesque = đẹp như tranh
+s Farmers work harder during harvest time. = Nông dân làm việc vất vả hơn vào mùa gặt.
+s A combine harvester works more quickly than people. = Máy gặt làm nhanh hơn con người.
+s People in my village are hospitable. = Người dân làng tôi hiếu khách.
+s The cattle are grazing in the field. = Đàn gia súc đang gặm cỏ ngoài đồng.
+q She sings ___ than her sister. | more beautifully | beautifuller | more beautiful | most beautifully
+q He runs ___ than me. | faster | more fast | fastly | fastest
+q Please speak ___. I can't hear you. | more loudly | loud of | most loud | louder than
+q Farmers ___ buffaloes to the field. | herd | harvest | milk of | dry
+q They dry the rice ___ sunny days. | on | in | at | to
+q Villagers are ___; they welcome visitors. | hospitable | hospital | rude | busy
+r Last summer I spent a week in my uncle's village in Thai Binh. In the early morning, farmers loaded rice onto trucks while buffaloes walked slowly to the fields. I learnt to fish in the pond and to fly a kite made from old newspapers. Life there moves more slowly than in the city, but nobody is lazy: people work from sunrise. At night, we lay outside and counted the stars, which I never see at home.
+a What was the kite made from? | old newspapers | plastic | cloth
+a How does life in the village move? | more slowly | faster | more noisily
+a What can't the writer see at home? | stars | ponds | trucks
+# 3 | Teenagers | Tuổi thanh thiếu niên | backpack
+w peer pressure = áp lực bạn bè ; stressful = căng thẳng ; forum = diễn đàn ; bully = kẻ bắt nạt ; concentrate = tập trung ; session = phiên, buổi ; upload = tải lên ; account = tài khoản
+s She studies hard; therefore, she gets good marks. = Cô ấy học chăm; vì vậy cô ấy đạt điểm tốt.
+s I have a test tomorrow, so I must study tonight. = Mai tôi có bài kiểm tra nên tối nay phải học.
+s Some teens face peer pressure. = Một số bạn trẻ chịu áp lực từ bạn bè.
+s He joined the arts and crafts club. = Cậu ấy tham gia câu lạc bộ mĩ thuật và thủ công.
+q I was tired; ___, I went to bed early. | therefore | however | but | although
+q He likes chess, ___ he doesn't like football. | but | so | or so | therefore
+q Hurry up, ___ you'll be late. | or | and so | but | therefore
+q She felt ___ before the exam. | stressed | stressful | stress | stressing
+q Too much homework is ___. | stressful | stressed | stress | stressfully
+q It rained heavily; ___, we enjoyed the trip. | however | therefore | so | because
+r Social media is part of every teenager's life. It helps them keep in touch and learn new things; however, it can also cause problems. Some students check their phones every few minutes, so they cannot concentrate. Others feel sad because their friends' lives look perfect online. At Ha's school, the counsellor started a "Talk Time" club. Students meet weekly without phones and share their worries. Ha says she now sleeps better and feels less stressed.
+a Why can't some students concentrate? | They check their phones too often. | They sleep too much. | They have no friends.
+a What is the rule at "Talk Time"? | no phones | no talking | no food
+a How has the club helped Ha? | She sleeps better. | She has a new phone. | She gets more homework.
+# 4 | Ethnic groups of Viet Nam | Các dân tộc Việt Nam | sparkles
+w minority group = dân tộc thiểu số ; stilt house = nhà sàn ; communal house = nhà rông, nhà chung ; costume = trang phục ; weaving = dệt vải ; terraced field = ruộng bậc thang ; gong = cồng chiêng ; highland = cao nguyên
+s How many ethnic groups are there in Viet Nam? = Việt Nam có bao nhiêu dân tộc?
+s They live in stilt houses. = Họ sống trong nhà sàn.
+s Why do they use gongs? = Vì sao họ dùng cồng chiêng?
+s There is little water in the dry season. = Mùa khô có rất ít nước.
+q There are ___ ethnic groups in Viet Nam. | 54 | 45 | 24 | 64
+q The Kinh is the ___ group. | largest | larger | large | most large
+q How many ___ are there in the village? | people | peoples of | water | rice
+q ___ do they live? - In the Central Highlands. | Where | What | When | Who
+q The Thai women weave beautiful ___. | cloth | gongs | houses | rice
+q A house built on posts is a ___ house. | stilt | communal | town | terraced
+r The Ede people live mainly in the Central Highlands. They are known for their longhouses, which are built on stilts and can be over thirty metres long. Several generations of a family share one house. When a daughter gets married, the house is made longer. In Ede families, children take their mother's family name. Their gong music is played at festivals, and it is recognised by UNESCO as part of world culture.
+a What are Ede houses like? | long and on stilts | small and round | made of stone
+a When is the house made longer? | when a daughter marries | every year | when a son is born
+a Whose family name do children take? | their mother's | their father's | their grandfather's
+# 5 | Our customs and traditions | Phong tục và truyền thống | moon_cake
+w custom = phong tục ; ancestor = tổ tiên ; worship = thờ cúng ; offering = đồ cúng ; break with tradition = phá vỡ truyền thống ; longevity = sự trường thọ ; release = thả, phóng sinh ; table manners = phép tắc ăn uống
+s It's a custom to worship our ancestors. = Thờ cúng tổ tiên là một phong tục.
+s We have the tradition of visiting family at Tet. = Chúng tôi có truyền thống thăm gia đình dịp Tết.
+s She is wearing an ao dai. = Cô ấy đang mặc áo dài.
+s Breakfast is important for children. = Bữa sáng quan trọng với trẻ em.
+q There is a tradition ___ we clean the house before Tet. | that | what | who | which of
+q He goes to school by ___ bike. | - | a | the | an
+q People release ___ on the 23rd of the last lunar month. | carp | cats | birds only | ducks
+q She broke ___ tradition by going abroad at Tet. | with | of | to | at
+q My mother is ___ doctor. | a | an | the | -
+q We should respect old people and follow family ___. | traditions | traditional | traditionally | tradition of
+r Table manners differ from country to country. In Viet Nam, children invite older people to start the meal. You should hold your bowl in your hand and never stand your chopsticks up in the rice, because it looks like an offering to the dead. In Britain, people eat with a knife and fork, and it is rude to talk with your mouth full. When you travel, watch what others do first. Most people will forgive a mistake if you smile.
+a Who starts the meal in Viet Nam? | older people | children | guests only
+a Why shouldn't you stand chopsticks in rice? | It looks like an offering. | They may break. | It is hard to do.
+a What should you do when you travel? | watch others first | eat alone | bring chopsticks
+# 6 | Lifestyles | Lối sống | bicycle
+w lifestyle = lối sống ; greet = chào hỏi ; igloo = lều tuyết ; dogsled = xe chó kéo ; nomadic = du mục ; street food = đồ ăn đường phố ; habit = thói quen ; online learning = học trực tuyến
+s If you eat healthily, you will stay fit. = Nếu ăn uống lành mạnh, bạn sẽ khoẻ mạnh.
+s We will have dinner at seven tonight. = Tối nay chúng ta sẽ ăn lúc bảy giờ.
+s Unless you hurry, you will miss the bus. = Nếu không nhanh, bạn sẽ lỡ xe buýt.
+s People greet each other in different ways. = Mọi người chào nhau theo những cách khác nhau.
+q If it ___ tomorrow, we will go out. | doesn't rain | won't rain | didn't rain | not rain
+q ___ you study harder, you will fail. | Unless | If | Although | So
+q If she has time, she ___ us. | will visit | visits will | visited | visiting
+q Nomadic people often ___ from place to place. | move | stay | build | greet
+q An igloo is a house made of ___. | snow | wood | stone | glass
+q He is in the habit ___ getting up early. | of | in | on | to
+r In northern Alaska, some people still use dogsleds to travel across the snow. Every winter, hundreds of visitors come to try this way of life. They learn to feed the dogs, to build a fire and to sleep in a warm tent. Before modern roads, dogsleds carried food and medicine to lonely villages. Now most families use snowmobiles, but they keep dogs because they are proud of their traditions. If the winters get warmer, however, this lifestyle may disappear.
+a What did dogsleds carry in the past? | food and medicine | tourists only | wood
+a Why do families still keep dogs? | They are proud of traditions. | Dogs are cheaper. | There are no roads.
+a What may end this lifestyle? | warmer winters | more snow | fewer visitors
+# 7 | Environmental protection | Bảo vệ môi trường | potted_plant
+w carbon footprint = dấu chân carbon ; ecosystem = hệ sinh thái ; endangered species = loài có nguy cơ tuyệt chủng ; extinction = sự tuyệt chủng ; habitat = môi trường sống ; pollution = sự ô nhiễm ; protect = bảo vệ ; release = thải ra ; single-use = dùng một lần ; toxic = độc hại
+s When I got home, I turned on the lights. = Khi về nhà, tôi bật đèn.
+s We should cut down on single-use plastic. = Chúng ta nên giảm đồ nhựa dùng một lần.
+s Wait here until the rain stops. = Chờ ở đây đến khi tạnh mưa.
+s Habitat loss threatens many species. = Mất môi trường sống đe doạ nhiều loài.
+q I'll call you ___ I arrive. | when | until | while of | during
+q Wash your hands ___ you eat. | before | after of | until | while
+q Saola is an ___ species. | endangered | danger | dangerous | endanger
+q We can reduce our carbon ___ by cycling. | footprint | foot | print | food
+q He was reading ___ I was cooking. | while | until | before of | during
+q Factories ___ harmful gases into the air. | release | protect | save | plant
+r The saola was discovered in Viet Nam in 1992. It is so rare that scientists have hardly ever seen one in the wild. It lives in the forests along the border with Laos. Hunters do not usually look for saola, but the animals die in traps set for other species. Today, rangers walk through the forest and remove thousands of traps every year. Until the traps disappear, the saola will stay in danger of extinction.
+a When was the saola discovered? | 1992 | 1929 | 2002
+a How do most saola die? | in traps | from cold | from hunger
+a What do rangers do? | remove traps | feed saola | build roads
+# 8 | Shopping | Mua sắm | shopping_bags
+w bargain = mặc cả ; convenience store = cửa hàng tiện lợi ; customer = khách hàng ; discount shop = cửa hàng giảm giá ; price tag = nhãn giá ; on sale = đang giảm giá ; shopaholic = người nghiện mua sắm ; farmers' market = chợ nông sản ; advertisement = quảng cáo ; complaint = lời phàn nàn
+s She often goes to the open-air market. = Cô ấy thường đi chợ trời.
+s The train leaves at six tomorrow morning. = Tàu khởi hành lúc sáu giờ sáng mai.
+s You can bargain at the market. = Bạn có thể mặc cả ở chợ.
+s These shoes are on sale. = Đôi giày này đang giảm giá.
+q The supermarket ___ at 8 a.m. tomorrow. | opens | will opening | open | opened
+q She ___ goes shopping online. She hates it. | rarely | always | usually | often
+q The ___ shows how much an item costs. | price tag | discount | customer | shelf
+q A person who can't stop shopping is a ___. | shopaholic | shopkeeper | customer | seller
+q What time ___ the sale start tomorrow? | does | do | is | are
+q At a market, you can ___ with the seller. | bargain | pay back of | price | complain on
+r On the Cai Rang river in Can Tho, people do their shopping by boat. The floating market begins before sunrise and is almost over by nine o'clock. Each seller hangs a sample of the goods on a tall pole, so buyers can see from far away what is for sale: pineapples, pumpkins or cabbages. Small boats sell hot coffee and noodles for breakfast. Although supermarkets are more convenient now, visitors still love the lively atmosphere.
+a When is the market nearly over? | by nine | at noon | at sunrise
+a What is the pole for? | showing the goods | moving the boat | drying clothes
+a Why do visitors love it? | It is lively. | It is cheap. | It is indoors.
+# 9 | Natural disasters | Thiên tai | water_wave
+w natural disaster = thiên tai ; earthquake = động đất ; flood = lũ lụt ; landslide = sạt lở đất ; tornado = lốc xoáy ; tsunami = sóng thần ; volcanic eruption = núi lửa phun trào ; victim = nạn nhân ; rescue worker = nhân viên cứu hộ ; warn = cảnh báo ; damage = thiệt hại ; emergency kit = bộ đồ dùng khẩn cấp
+s I was sleeping when the earthquake happened. = Tôi đang ngủ thì động đất xảy ra.
+s What were you doing at eight last night? = Tám giờ tối qua bạn đang làm gì?
+s The storm destroyed hundreds of houses. = Cơn bão phá huỷ hàng trăm ngôi nhà.
+s Prepare an emergency kit. = Hãy chuẩn bị bộ đồ khẩn cấp.
+q We ___ dinner when the lights went out. | were having | had | have | are having
+q What ___ you doing at 9 p.m. yesterday? | were | was | did | are
+q While I was walking home, it ___ to rain. | started | was starting | starts | start
+q A very large sea wave is a ___. | tsunami | tornado | landslide | drought
+q The ___ shook the whole building. | earthquake | flood | drought | victim
+q Rescue workers helped the ___. | victims | disasters | damages | warnings
+r At half past one in the afternoon, Mr Ly was feeding his pigs when he heard a noise like a train. He looked up and saw a dark column of wind moving towards the village. He called his family and they ran into the small stone kitchen. The tornado lasted only three minutes, but it took the roofs off twenty houses. Luckily, nobody was killed. The next day, soldiers arrived with food and helped people rebuild.
+a What was Mr Ly doing when it came? | feeding his pigs | sleeping | cooking
+a Where did the family hide? | in the kitchen | in the field | under the bed
+a How long did the tornado last? | three minutes | an hour | half an hour
+# 10 | Communication in the future | Giao tiếp trong tương lai | speech_balloon
+w video conference = họp trực tuyến ; instantly = ngay lập tức ; holography = công nghệ hình ảnh ba chiều ; telepathy = thần giao cách cảm ; translation machine = máy dịch ; voice message = tin nhắn thoại ; webcam = máy quay mạng ; social network = mạng xã hội ; emoji = biểu tượng cảm xúc ; internet connection = kết nối mạng ; face to face = trực tiếp ; live = trực tiếp (phát)
+s We had a video call with our teacher. = Chúng tôi gọi video với thầy giáo.
+s My phone has run out of battery. = Điện thoại của tôi hết pin.
+s This laptop is mine, not yours. = Máy tính này của tôi, không phải của bạn.
+s The meeting is at ten on Friday morning. = Cuộc họp lúc mười giờ sáng thứ Sáu.
+q I will be there ___ ten minutes. | in | on | at | for to
+q Is this tablet ___? | yours | your | you | you're
+q The picture is hanging ___ the wall. | on | in | at | of
+q Talking without words, only by thoughts, is ___. | telepathy | holography | a webcam | an emoji
+q We need a strong Internet ___ for the call. | connection | connect | connected | connecting
+q I prefer talking face ___ face. | to | by | on | at
+r Lina's grandmother lives in Canada and speaks little Vietnamese. In the past, they wrote letters that took three weeks to arrive. Now they meet on a video call every Sunday, and a translation app shows the words on the screen in both languages. Sometimes the app makes funny mistakes, and they laugh together. Lina hopes that one day a hologram of her grandmother will sit at the dinner table. "But nothing," she says, "will replace a real hug."
+a How long did letters take? | three weeks | three days | a year
+a What does the app do? | translates words | sends letters | plays music
+a What can't be replaced? | a real hug | the phone | the app
+# 11 | Science and technology | Khoa học và công nghệ | rocket
+w robot teacher = giáo viên rô-bốt ; breakout room = phòng thảo luận nhóm trực tuyến ; biometric = thuộc về sinh trắc học ; face recognition = nhận diện khuôn mặt ; fingerprint = dấu vân tay ; discover = khám phá ; invent = phát minh ; invention = phát minh ; experiment = thí nghiệm ; solution = giải pháp ; digital communication = giao tiếp kĩ thuật số ; truancy = trốn học ; feedback = phản hồi ; cheat = gian lận
+s He said that he was busy. = Anh ấy nói rằng anh ấy bận.
+s She told me that she would come the next day. = Cô ấy bảo tôi hôm sau cô ấy sẽ đến.
+s Alexander Graham Bell invented the telephone. = Alexander Graham Bell phát minh ra điện thoại.
+s Our school uses fingerprint scanners. = Trường tôi dùng máy quét vân tay.
+q "I am tired," he said. = He said that he ___ tired. | was | is | were | has
+q "I will help you," she said. = She said she ___ help me. | would | will | can | is
+q He told me he was going there the ___ day. | next | tomorrow | yesterday | last
+q Scientists do ___ in the lab. | experiments | inventions | feedbacks | solutions
+q Edison ___ the light bulb popular. | made | did | invented to | discovered
+q Face ___ can check who you are. | recognition | fingerprint | invention | screen
+r Would you like a robot as your teacher? In one school in Korea, robots help children practise English pronunciation. The robots never get tired or angry, and shy pupils feel braver when they speak to a machine. The head teacher said that the robots were good helpers but could not replace real teachers. They cannot see that a child is sad, and they often stop working. Parents said they wanted robots to assist, not to lead, the class.
+a What do the robots help with? | pronunciation | maths | sport
+a Who feels braver with robots? | shy pupils | teachers | parents
+a What can't robots do? | notice a sad child | repeat words | speak English
+# 12 | Life on other planets | Sự sống trên các hành tinh khác | rocket
+w alien = người ngoài hành tinh ; planet = hành tinh ; galaxy = thiên hà ; Mars = Sao Hoả ; Venus = Sao Kim ; Jupiter = Sao Mộc ; Saturn = Sao Thổ ; Mercury = Sao Thuỷ ; Neptune = Sao Hải Vương ; gravity = trọng lực ; telescope = kính thiên văn ; spaceship = tàu vũ trụ ; crater = miệng hố ; atmosphere = khí quyển ; temperature = nhiệt độ ; UFO = vật thể bay không xác định ; commander = chỉ huy ; habitable = có thể sống được
+s She asked me if I believed in aliens. = Cô ấy hỏi tôi có tin vào người ngoài hành tinh không.
+s He asked where the spaceship was. = Anh ấy hỏi tàu vũ trụ ở đâu.
+s Mars is called the Red Planet. = Sao Hoả được gọi là Hành tinh Đỏ.
+s There may be water under the surface. = Có thể có nước dưới bề mặt.
+q He asked me where I ___. | lived | live do | did live | living
+q She asked me ___ I liked science. | if | that | what | which
+q The biggest planet in our solar system is ___. | Jupiter | Mars | Venus | Earth
+q We look at stars through a ___. | telescope | microscope | spaceship | crater
+q He asked what my name ___. | was | is be | were | did
+q The Red Planet is ___. | Mars | Venus | Saturn | Neptune
+r Of all the planets near us, Mars seems the most likely place for humans to live. A day there lasts just over 24 hours, and it has seasons like Earth. However, it is very cold: the average temperature is about minus 60 degrees Celsius. The air is thin and has almost no oxygen, and the gravity is only about one third of Earth's. Before people can move there, scientists must find ways to make water, air and food.
+a How long is a day on Mars? | just over 24 hours | 60 hours | 12 hours
+a What is its temperature like? | very cold | very hot | the same as Earth's
+a What does the air have almost none of? | oxygen | dust | gas

@@ -23,7 +23,7 @@ class _MovieScreenState extends State<MovieScreen> with TickerProviderStateMixin
     curtain.forward();
     clock.value = 0;
     clock.animateTo(600, duration: const Duration(seconds: 600));
-    Sound.play('book/audio/t${u.track + offset}.mp3');
+    Sound.play(u.trackAt(offset));
   }
 
   @override
@@ -58,7 +58,7 @@ class _MovieScreenState extends State<MovieScreen> with TickerProviderStateMixin
             child: Wrap(spacing: 12, runSpacing: 14, alignment: WrapAlignment.center, children: [
               BigButton('Bài vè', art: 'microphone', color: const Color(0xFFB388FF), onTap: () => start(1)),
               BigButton('Bài hát', art: 'musical_notes', color: const Color(0xFF4DB6E8), onTap: () => start(4)),
-              BigButton('Xong', art: 'star', onTap: started ? () => celebrate(context, '${u.no}/movie') : null),
+              BigButton('Xong', art: 'star', onTap: started ? () => celebrate(context, u.key('movie')) : null),
             ]),
           ),
         ]),

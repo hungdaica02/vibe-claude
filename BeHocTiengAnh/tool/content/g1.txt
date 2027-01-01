@@ -1,0 +1,116 @@
+# 1
+s Hi, I'm Bill. = Chào, mình là Bill.
+s Bye, Bill. = Tạm biệt Bill.
+q Hi, ___ Bill. | I'm | bye | ball
+q Khi chia tay, em nói gì? | Bye! | Hi! | Ball!
+q _all: điền chữ còn thiếu. | b | c | d
+q Từ nào là "xe đạp"? | bike | book | ball
+q Từ nào bắt đầu bằng chữ b? | book | cat | apple
+# 2
+s I have a car. = Mình có một chiếc ô tô.
+q I ___ a car. | have | am | bye
+q c_p: điền chữ còn thiếu. | u | e | i
+q Từ nào là "con mèo"? | cat | car | cup
+q I have a ___. (cái bánh) | cake | cat | bike
+q Từ nào bắt đầu bằng chữ c? | cup | ball | dog
+# 3
+s This is my bag. = Đây là cặp của mình.
+q This is ___ bag. | my | I | have
+q _pple: điền chữ còn thiếu. | a | o | u
+q Từ nào là "cái mũ"? | hat | bag | can
+q This ___ my hat. | is | am | have
+q Từ nào có chữ a ở đầu? | apple | bag | hat
+# 4
+s This is a dog. = Đây là một con chó.
+q This is ___ dog. | a | I | am
+q du_k: điền chữ còn thiếu. | c | b | t
+q Từ nào là "cửa ra vào"? | door | desk | duck
+q Con nào kêu "quack quack"? | duck | dog | cat
+q _esk: điền chữ còn thiếu. | d | b | p
+# 5
+s I like milk. = Mình thích sữa.
+q I ___ milk. | like | is | am
+q Cái nào để uống? | milk | fish | chips
+q f_sh: điền chữ còn thiếu. | i | a | u
+q Từ nào là "thịt gà"? | chicken | chips | milk
+q I like ___. (khoai tây chiên) | chips | fish | door
+# 6
+s It's a red pen. = Đó là một cây bút đỏ.
+q It's ___ red pen. | a | I | like
+q p_n: điền chữ còn thiếu. | e | o | u
+q Từ nào là một màu? | red | pen | bell
+q Từ nào là "bút chì"? | pencil | pen | bell
+q It's a ___ pen. | red | milk | dog
+# 7
+s There's a garden. = Có một khu vườn.
+q ___ a garden. | There's | I | Like
+q _oat: điền chữ còn thiếu. | g | c | d
+q Từ nào là "cô bé"? | girl | goat | gate
+q Con vật là từ nào? | goat | gate | garden
+q There's a ___. (cổng) | gate | girl | goat
+# 8
+s Touch your hair. = Hãy chạm vào tóc của em.
+q Touch ___ hair. | your | I | am
+q h_nd: điền chữ còn thiếu. | a | e | u
+q Từ nào là "đầu"? | head | hand | horse
+q Con vật là từ nào? | horse | hair | head
+q ___ your hand. | Touch | Like | Have
+# 9
+s How many clocks? = Có bao nhiêu cái đồng hồ?
+s Two. = Hai cái.
+q How ___ clocks? | many | like | is
+q cl_cks: điền chữ còn thiếu. | o | a | i
+q Từ nào là "những cái nồi"? | pots | mops | locks
+q One, ___, three | two | ten | six
+q How many ___? (ổ khoá) | locks | mops | pots
+# 10
+s That's a monkey. = Kia là một con khỉ.
+q ___ a monkey. | That's | How | Many
+q m_nkey: điền chữ còn thiếu. | o | i | e
+q Từ nào là "mẹ"? | mother | mouse | monkey
+q Quả nào ăn được? | mango | mother | mouse
+q That's a ___. (con chuột) | mouse | mango | monkey
+# 11
+s He's running. = Bạn ấy (nam) đang chạy.
+s She's running. = Bạn ấy (nữ) đang chạy.
+q She's ___. | running | bus | sun
+q s_n: điền chữ còn thiếu. | u | e | o
+q Từ nào là "ô tô tải"? | truck | bus | sun
+q Bạn nam đang chạy: ___ running. | He's | She's | I'm
+q Cái nào ở trên trời? | sun | bus | truck
+# 12
+s Look at the lemons. = Hãy nhìn những quả chanh.
+q Look ___ the lemons. | at | am | is
+q l_ke: điền chữ còn thiếu (hồ nước). | a | e | o
+q Từ nào là "lá cây"? | leaf | lake | lemons
+q ___ at the leaf. | Look | Like | Bye
+q Quả nào chua? | lemons | bananas | mango
+# 13
+s She's having noodles. = Bạn ấy đang ăn mì.
+q She's ___ noodles. | having | run | look
+q n_ts: điền chữ còn thiếu. | u | e | i
+q Từ nào là "những quả chuối"? | bananas | noodles | nuts
+q She's having ___. (mì) | noodles | nuts | bananas
+q Khỉ thích ăn quả gì? | bananas | books | clocks
+# 14
+s I can see a tiger. = Mình nhìn thấy một con hổ.
+q I can ___ a tiger. | see | is | bye
+q t_p: điền chữ còn thiếu (con quay). | o | e | i
+q Từ nào là "con rùa"? | turtle | tiger | top
+q I ___ see a turtle. | can | am | is
+q Con nào đi chậm? | turtle | tiger | horse
+# 15
+s Point to your hand. = Hãy chỉ vào bàn tay của em.
+q Point ___ your hand. | to | is | a
+q f_ce: điền chữ còn thiếu. | a | o | u
+q Từ nào là "bố"? | father | foot | face
+q ___ to your foot. | Point | Look | Have
+q Em đá quả gì? | football | apple | lemon
+# 16
+s How many windows can you see? = Em nhìn thấy bao nhiêu cửa sổ?
+s I can see six. = Mình nhìn thấy sáu cái.
+q How many windows ___ you see? | can | is | am
+q w_ter: điền chữ còn thiếu. | a | e | i
+q Từ nào là "cửa sổ"? | window | water | washing
+q I can see ___. (sáu) | six | two | ten
+q Khi khát, em uống gì? | water | window | washing

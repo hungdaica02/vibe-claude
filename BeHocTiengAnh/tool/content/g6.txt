@@ -1,0 +1,180 @@
+# 1 | My new school | Trường học mới | school
+s I go to school by bike every day. = Hằng ngày tôi đi học bằng xe đạp.
+s She is wearing a new uniform. = Cô ấy đang mặc đồng phục mới.
+s We usually do our homework in the evening. = Chúng tôi thường làm bài tập vào buổi tối.
+s He never plays football on Mondays. = Cậu ấy không bao giờ đá bóng vào thứ Hai.
+q He ___ football every afternoon. | plays | play | playing | is play
+q She ___ English on Mondays. | has | have | having | is have
+q I ___ late for school. | am never | never am | never is | don't never
+q ___ you like your new school? | Do | Does | Are | Is
+q They ___ study on Sundays. | don't | doesn't | aren't | isn't
+q We ___ judo in the gym. | do | play | have | make
+r Nga is a new student at An Son School. It is a boarding school, so she lives there from Monday to Friday. The school has a large library, a swimming pool and a garden where students grow vegetables. Classes start at eight. Nga's favourite subject is science because her teacher often does experiments with the class. At the weekend, she goes home and tells her parents everything.
+a When does Nga live at school? | on weekdays | only at weekends | all year without a break
+a What do students grow in the garden? | vegetables | roses | trees
+a Why does she like science? | There are experiments. | It is easy. | There is no homework.
+# 2 | My house | Ngôi nhà của tôi | house_with_garden
+s There is a sofa next to the window. = Có một ghế sô-pha cạnh cửa sổ.
+s The cat is sleeping under the table. = Con mèo đang ngủ dưới gầm bàn.
+s My grandmother's room is on the first floor. = Phòng của bà tôi ở tầng một.
+s There aren't any pictures on the wall. = Không có bức tranh nào trên tường.
+q The dog is ___ the chair and the table. | between | in | on of | next
+q There ___ two lamps in the bedroom. | are | is | has | have
+q This is ___ room. (của Nam) | Nam's | Nam | Nams | Nams'
+q There isn't ___ fridge in the room. | a | any | some | many
+q The clock is ___ the wall. | on | in | under of | between
+q We keep food cold in the ___. | fridge | wardrobe | sink | sofa
+r My family moved to a country house last month. It has two floors. Downstairs there is a living room, a kitchen and a small bathroom. My bedroom is upstairs, next to my brother's. I put my desk in front of the window because I can see the rice fields when I study. Behind the house there is a pond with some ducks. The only problem is that the shops are far away.
+a When did they move? | last month | last year | last week
+a Where is the writer's desk? | in front of the window | behind the door | next to the bed
+a What is the problem? | The shops are far away. | The house is small. | The ducks are noisy.
+# 3 | My friends | Bạn bè của tôi | handshake
+s What are you doing this weekend? = Cuối tuần này bạn làm gì?
+s She has long black hair and big eyes. = Cô ấy có mái tóc đen dài và đôi mắt to.
+s My best friend is very creative. = Bạn thân của tôi rất sáng tạo.
+s They are having a picnic now. = Bây giờ họ đang đi dã ngoại.
+q She ___ a book at the moment. | is reading | reads | read | reading
+q They ___ swimming tomorrow. | are going | goes | go to | going
+q He likes making new friends. He's ___. | friendly | shy | lazy | quiet of
+q Look! The bus ___. | is coming | comes yesterday | come | coming
+q She has ___ hair. | short blonde | blonde short | shorts | blonde of
+q A ___ person always does things for others. | caring | careless | noisy | shy
+r Every summer, my friend Lan goes to a camp for teenagers. This year, she is sharing a tent with Chloe, a girl from Australia. Chloe is tall with curly hair and a loud laugh. She is confident and likes talking to everyone. Lan is shy, but Chloe is helping her to speak more English. Tonight they are performing a short play together.
+a Where is Chloe from? | Australia | America | Viet Nam
+a What is Chloe like? | confident | shy | quiet
+a What are they doing tonight? | performing a play | cooking dinner | going home
+# 4 | My neighbourhood | Khu phố của tôi | shopping_bags
+s This street is noisier than that one. = Phố này ồn hơn phố kia.
+s The square is more crowded at weekends. = Quảng trường đông hơn vào cuối tuần.
+s Could you show me the way to the temple? = Bạn chỉ giúp tôi đường đến ngôi đền được không?
+s Turn right at the traffic lights. = Rẽ phải ở chỗ đèn giao thông.
+q My street is ___ than yours. | wider | wide | more wide | widest
+q This house is ___ than that one. | more modern | moderner | modern | most modern
+q Go ___ and turn left. | straight | straightly | along of | cross
+q The city is ___ than the village. | noisier | noisyer | more noisy than | noisy
+q We can see old paintings in an art ___. | gallery | station | temple road | cinema
+q Her flat is ___ expensive than mine. | more | most | much of | many
+r There are good and bad things about my neighbourhood. It is near the sea, so the air is fresh and there are many seafood restaurants. The people are friendly and the shops stay open late. However, in summer it becomes much busier because of the tourists, and the streets are noisier at night. I still think it is more interesting than the quiet town where I was born.
+a Why is the air fresh? | It is near the sea. | There are no cars. | It rains a lot.
+a When is it busiest? | in summer | in winter | in spring
+a What does the writer think of the neighbourhood? | It is interesting. | It is boring. | It is dangerous.
+# 5 | Natural wonders of Viet Nam | Kì quan thiên nhiên Việt Nam | national_park
+s You must wear strong boots. = Bạn phải đi giày bốt chắc chắn.
+s You mustn't swim here. It's dangerous. = Bạn không được bơi ở đây. Nguy hiểm lắm.
+s How many islands are there in Ha Long Bay? = Vịnh Hạ Long có bao nhiêu hòn đảo?
+s There isn't much water in the bottle. = Không còn nhiều nước trong chai.
+q You ___ litter in the park. | mustn't | must | mustn't to | are
+q There are ___ caves in Quang Binh. | many | much | a little | any
+q How ___ time do we have? | much | many | few | lot
+q You must ___ a compass. | bring | to bring | bringing | brings
+q There isn't ___ rain in the desert. | much | many | a few | some
+q A very high place covered with rock is a ___. | mountain | river | beach | desert of sand
+r Ganh Da Dia is an amazing place in Phu Yen. Thousands of rocks stand next to each other near the sea. Most of them have five or six sides, like a giant honeycomb. They were made by a volcano millions of years ago. Visitors must be careful because the rocks are wet and slippery. You must not take any stones home. The best time to go is early morning, when it is cool and quiet.
+a What do the rocks look like? | a honeycomb | a tree | a house
+a What made the rocks? | a volcano | people | the wind
+a Why must visitors be careful? | The rocks are slippery. | There are snakes. | It is dark.
+# 6 | Our Tet holiday | Tết của chúng ta | fireworks
+s We should clean our house before Tet. = Chúng ta nên dọn nhà trước Tết.
+s Children shouldn't ask for lucky money. = Trẻ em không nên đòi tiền lì xì.
+s There are some flowers in the living room. = Có vài bông hoa ở phòng khách.
+s Is there any juice in the fridge? = Có nước ép nào trong tủ lạnh không?
+q You ___ eat too many sweets. | shouldn't | should | should to | aren't
+q There isn't ___ milk left. | any | some | many | a
+q We need ___ eggs to make the cake. | some | any | much | a
+q You should ___ "Happy New Year". | say | to say | saying | says
+q At Tet, children get lucky ___. | money | moneys | wish | luck
+q Families have a ___ on New Year's Eve. | gathering | gather | gathered | together
+r In Japan, people celebrate New Year on the first of January. Before that day, they clean their homes carefully. At midnight, temples ring their bells 108 times. Families eat long noodles because they stand for a long life. Children receive money in small envelopes, just like in Viet Nam. Many people send cards to their friends and wait for the first sunrise of the year.
+a How many times do the bells ring? | 108 | 12 | 100
+a What do long noodles stand for? | a long life | money | good marks
+a What is the same in Viet Nam? | Children receive money. | Bells ring at midnight. | People send cards.
+# 7 | Television | Truyền hình | joker
+s What time is the cartoon on? = Phim hoạt hình chiếu lúc mấy giờ?
+s I like this show because it is funny. = Tôi thích chương trình này vì nó vui.
+s Who is your favourite character? = Nhân vật yêu thích của bạn là ai?
+s She's tired, so she isn't watching TV. = Cô ấy mệt nên không xem ti vi.
+q ___ is the weather forecast on? - At 7 p.m. | What time | What | Who | How many
+q I like comedies ___ they make me laugh. | because | but | so | although of
+q The film was long, ___ it was interesting. | but | because | so | or of
+q ___ do you watch TV? - Twice a week. | How often | How long is | How many | Who
+q A ___ tells viewers about the weather. | weatherman | comedian | character | singer
+q It was late, ___ I turned off the TV. | so | because | but | or
+r Children in many countries watch educational programmes on TV. "Green Planet Kids" is one of them. In each programme, two young presenters visit a different country and learn about its animals. There are games at the end, and viewers can send in their answers. The programme lasts thirty minutes and is on every Saturday morning. Parents like it because children learn while they are having fun.
+a Who presents the programme? | two young people | a teacher | animals
+a How long is it? | thirty minutes | an hour | ten minutes
+a Why do parents like it? | Children learn and have fun. | It is short. | It is on at night.
+# 8 | Sports and games | Thể thao và trò chơi | soccer_ball
+s Did you watch the match last night? = Tối qua bạn có xem trận đấu không?
+s We won the competition last month. = Tháng trước chúng tôi thắng cuộc thi.
+s Don't be late for training! = Đừng đến tập muộn!
+s Put on your helmet. = Đội mũ bảo hiểm vào.
+q They ___ the match yesterday. | won | win | winned | wins
+q ___ you go to the gym last week? | Did | Do | Were | Was
+q ___ run in the corridor! | Don't | Not | Doesn't | No
+q He ___ karate three times a week. | does | plays | goes | makes
+q We ___ swimming last Sunday. | went | goed | go | gone
+q You need ___ to play badminton. | a racket | goggles | skis | a boat
+r Pelé was born in Brazil in 1940. His family was poor, so he played football with a sock full of paper. His father taught him to play. At the age of fifteen, he joined a famous club called Santos. Two years later, he won his first World Cup with Brazil. He scored more than a thousand goals in his life and many people call him "The King of Football".
+a What did he play with as a child? | a sock full of paper | a tennis ball | a balloon
+a Who taught him to play? | his father | his teacher | his brother
+a How old was he when he joined Santos? | fifteen | seventeen | twelve
+# 9 | Cities of the world | Các thành phố trên thế giới | castle
+s It's the oldest building in the city. = Đó là toà nhà cổ nhất thành phố.
+s What a beautiful view! = Khung cảnh đẹp quá!
+s This is my camera and that is yours. = Đây là máy ảnh của tôi còn kia là của bạn.
+s The food here is the best in the world. = Đồ ăn ở đây ngon nhất thế giới.
+q This is ___ city in the country. | the biggest | bigger | the most big | big
+q It's the ___ expensive hotel in town. | most | more | much | best
+q Their house is big. ___ is small. | Ours | Our | We | Us
+q What ___ amazing city! | an | a | the | -
+q Ha Noi is a ___ of Viet Nam. It's the capital. | city | country | continent | village
+q This book is ___. | mine | my | me | I
+r London is one of the most visited cities in the world. The River Thames runs through it and there are more than thirty bridges. Many tourists take a ride on a red double-decker bus to see Big Ben and Tower Bridge. The underground, called the "Tube", is the oldest in the world. It opened in 1863. The weather changes quickly, so always carry an umbrella.
+a What is the "Tube"? | the underground | a bus | a bridge
+a When did it open? | 1863 | 1963 | 1830
+a Why should you carry an umbrella? | The weather changes quickly. | It is always hot. | It snows every day.
+# 10 | Our houses in the future | Ngôi nhà tương lai | rocket
+s We will live in smart homes. = Chúng ta sẽ sống trong những ngôi nhà thông minh.
+s Robots might cook our meals. = Rô-bốt có thể sẽ nấu ăn cho chúng ta.
+s My house won't have a fridge. = Nhà tôi sẽ không có tủ lạnh.
+s It will be on the Moon. = Nó sẽ ở trên Mặt Trăng.
+q In 2050, people ___ in houses under the sea. | will live | live | lived | living
+q I'm not sure. It ___ rain tomorrow. | might | will be | is | does
+q ___ your house have a smart TV? | Will | Is | Are | Does will
+q We ___ have to clean. Robots will do it. | won't | willn't | don't will | aren't
+q A ___ home can turn off the lights itself. | smart | cheap | small | old
+q He might ___ on Mars. | live | lives | living | to live
+r My future house will float on the sea. It will have glass walls, so I will be able to watch the fish from my bed. Solar panels on the roof will give me all the electricity I need. A robot called Kiki will do the housework and grow vegetables in a small garden. I might have a boat that drives itself to take me to the city. My friends will visit me every summer.
+a Where will the house be? | on the sea | on the Moon | in a forest
+a Where will the electricity come from? | the sun | the wind | the sea
+a What might the writer have? | a self-driving boat | a flying car | a big dog
+# 11 | Our greener world | Thế giới xanh hơn | potted_plant
+s If we plant more trees, the air will be cleaner. = Nếu trồng nhiều cây hơn, không khí sẽ sạch hơn.
+s We should reuse plastic bottles. = Chúng ta nên dùng lại chai nhựa.
+s Don't throw away old clothes. Give them to charity. = Đừng vứt quần áo cũ. Hãy tặng cho từ thiện.
+s There's an apple on the table. The apple is red. = Có một quả táo trên bàn. Quả táo đó màu đỏ.
+q If it ___, we will stay at home. | rains | will rain | rained | raining
+q If we recycle more, we ___ the Earth. | will help | help will | helped | helping
+q I saw ___ elephant at the zoo. | an | a | the a | -
+q The 3Rs are reduce, reuse and ___. | recycle | repeat | remove | return
+q Bring a ___ bag when you go shopping. | reusable | reuse | plastic | paper of
+q ___ sun is very hot today. | The | A | An | -
+r Students at Green Hill School started a "Zero Waste Week". They brought lunch in boxes and water in reusable bottles. On Wednesday, they swapped old books and clothes instead of buying new ones. On Friday, they made lanterns from plastic bottles. At the end of the week, the school had only one bag of rubbish. Before, it had twelve! The students will do it again next term.
+a How did they bring water? | in reusable bottles | in paper cups | in plastic bags
+a What did they do on Wednesday? | swapped old things | cleaned the beach | planted trees
+a How many bags of rubbish were there at the end? | one | twelve | two
+# 12 | Robots | Rô-bốt | robot
+s This robot is the smartest in the show. = Rô-bốt này thông minh nhất buổi triển lãm.
+s Robots can do many things for us. = Rô-bốt có thể làm nhiều việc cho chúng ta.
+s Home robots are the most useful. = Rô-bốt gia đình là hữu ích nhất.
+s It could only move slowly five years ago. = Năm năm trước nó chỉ có thể di chuyển chậm.
+q This is the ___ robot of all. | strongest | stronger | most strong | strong
+q It is the ___ interesting machine here. | most | more | much | best
+q Robots ___ lift heavy things. | can | can to | are can | is
+q My robot is ___ than yours. | faster | fast | fastest | more fast
+q A robot doctor can help ___ people. | sick | sickness | sickly of | health
+q This is the ___ robot in the world. (tốt nhất) | best | better | good | most good
+r There are many kinds of robots today. Home robots clean floors and cut grass. Worker robots build cars in factories and never get tired. Doctor robots help surgeons do difficult operations. There are also space robots, which explore other planets. However, robots cannot feel love or make friends like humans. They need people to design them and tell them what to do.
+a What do worker robots do? | build cars | cut grass | teach children
+a Where do space robots work? | on other planets | in homes | in hospitals
+a What can't robots do? | feel love | clean floors | help doctors

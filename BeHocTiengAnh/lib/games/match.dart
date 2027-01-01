@@ -28,30 +28,30 @@ class MatchGameState extends State<MatchGame> {
     setState(() => done.add(pic));
     if (done.length < pics.length) return;
     await Future.delayed(const Duration(milliseconds: 1200));
-    if (mounted) celebrate(context, '${widget.u.no}/match');
+    if (mounted) celebrate(context, widget.u.key('match'));
   }
 
   @override
   Widget build(BuildContext context) => Scene(
         title: 'Kéo thả', tint: const Color(0xFFFFC98A),
         child: Column(children: [
-          const Text('Kéo chữ vào đúng hình nhé!', style: TextStyle(fontSize: 21, color: ink)),
+          Text(widget.u.grade == 1 ? 'Kéo chữ vào đúng hình nhé!' : 'Kéo chữ vào đúng ô nhé!', style: const TextStyle(fontSize: 21, color: ink)),
           Expanded(
             child: LayoutBuilder(builder: (_, b) {
-              final cols = b.maxWidth > b.maxHeight * 1.5 ? pics.length : 2;
+              final cols = b.maxWidth > b.maxHeight * 1.5 ? pics.length : pics.length > 4 && b.maxWidth > 480 ? 3 : 2;
               final rows = (pics.length / cols).ceil();
               final s = min((b.maxWidth - 32 - 16 * (cols - 1)) / cols, (b.maxHeight - 20 - 16 * (rows - 1)) / rows - 44).clamp(56.0, 240.0);
               return Center(
-                child: SizedBox(
+                child: SingleChildScrollView(child: SizedBox(
                   width: s * cols + 16 * (cols - 1) + 1,
                   child: Wrap(alignment: WrapAlignment.center, spacing: 16, runSpacing: 16, children: [for (final w in pics) _pic(w, s)]),
-                ),
+                )),
               );
             }),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-            child: Wrap(spacing: 12, runSpacing: 14, alignment: WrapAlignment.center, children: [
+            child: Wrap(spacing: 12, runSpacing: widget.u.words.length > 4 ? 10 : 14, alignment: WrapAlignment.center, children: [
               for (final w in tags)
                 if (!done.contains(w))
                   Draggable<Word>(
@@ -61,7 +61,7 @@ class MatchGameState extends State<MatchGame> {
                     child: Squishy(
                       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8), label: w.en,
                       color: picked == w ? const Color(0xFFFFD6E8) : Colors.white, onTap: () => grab(w),
-                      child: Text(w.en, style: const TextStyle(fontFamily: 'Andika', fontSize: 28, height: 1.3, color: ink))),
+                      child: Text(w.en, style: TextStyle(fontFamily: 'Andika', fontSize: w.en.length > 12 ? 19 : w.own ? 28 : 23, height: 1.3, color: ink))),
                   ),
             ]),
           ),
@@ -71,7 +71,7 @@ class MatchGameState extends State<MatchGame> {
   Widget _tag(Word w, bool up) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
         decoration: BoxDecoration(color: up ? const Color(0xFFFFD6E8) : Colors.white, borderRadius: BorderRadius.circular(28)),
-        child: Text(w.en, style: const TextStyle(fontFamily: 'Andika', fontSize: 28, height: 1.3, color: ink)));
+        child: Text(w.en, style: TextStyle(fontFamily: 'Andika', fontSize: w.en.length > 12 ? 19 : w.own ? 28 : 23, height: 1.3, color: ink)));
 
   Widget _pic(Word w, double s) => DragTarget<Word>(
         key: ValueKey('pic-${w.en}'),

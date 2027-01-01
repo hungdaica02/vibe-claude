@@ -35,7 +35,7 @@ class BubbleGameState extends State<BubbleGame> with SingleTickerProviderStateMi
     setState(() => popped = w);
     await Future.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
-    if (i + 1 == queue.length) { celebrate(context, '${widget.u.no}/bubble'); return; }
+    if (i + 1 == queue.length) { celebrate(context, widget.u.key('bubble')); return; }
     setState(() { i++; _deal(); });
   }
 
@@ -93,7 +93,9 @@ class BubbleGameState extends State<BubbleGame> with SingleTickerProviderStateMi
             decoration: BoxDecoration(shape: BoxShape.circle,
               gradient: RadialGradient(center: const Alignment(-.35, -.45), colors: [Colors.white, tint]),
               border: Border.all(color: Colors.white, width: 4)),
-            child: ClipOval(child: Image.asset(w.image, fit: BoxFit.cover, semanticLabel: w.vi)),
+            child: w.image == null ? Center(child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 130, child: Text(w.vi, textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 21, height: 1.15, fontWeight: FontWeight.w700, color: ink)))))
+                : ClipOval(child: Image.asset(w.image!, fit: w.own ? BoxFit.cover : BoxFit.contain, semanticLabel: w.vi)),
           ),
         ),
       ]),

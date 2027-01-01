@@ -1,0 +1,302 @@
+# 1 | All about me! | Tất cả về tôi | smiling_face_with_smiling_eyes
+s Can you tell me about yourself? = Bạn giới thiệu về mình được không?
+s I'm in Class 5A. = Mình học lớp 5A.
+s I live in the city. = Mình sống ở thành phố.
+s What's your favourite sport? = Môn thể thao yêu thích của bạn là gì?
+s It's table tennis. = Là bóng bàn.
+q Can you tell me ___ yourself? | about | at | with | of
+q I live ___ the countryside. | in | on | at | to
+q What's your favourite ___? - It's pink. | colour | food | animal | sport
+q What's your favourite animal? - It's a ___. | dolphin | sandwich | table tennis | pink
+q I'm ___ Class 5B. | in | on | of | to
+q My favourite food ___ a sandwich. | is | are | am | be
+r Hello! My name is Hoa. I am ten years old and I am in Class 5C. I live in the mountains with my parents and my little brother. My favourite colour is blue and my favourite animal is the dolphin. At the weekend, I play table tennis with my friends.
+a How old is Hoa? | ten | nine | five
+a Where does she live? | in the mountains | in the city | by the sea
+a What sport does she play at the weekend? | table tennis | football | volleyball
+# 2 | Our homes | Nhà của chúng mình | house_with_garden
+s Do you live in this building? = Bạn sống ở toà nhà này à?
+s No, I don't. = Không.
+s What's your address? = Địa chỉ của bạn là gì?
+s It's 93 Hoa Binh Street. = Số 93 phố Hoà Bình.
+q What's your ___? - It's 20 Le Loi Street. | address | name | job | house is
+q Do you live in that flat? - Yes, I ___. | do | am | live | does
+q I live ___ 116 Green Street. | at | in on | of | to
+q A tall ___ can have many floors. | building | street | address | garden
+q Does she ___ in this house? | live | lives | living | lived
+q ___ you live in this flat? | Do | Are | Is | Does
+r Ben lives in a big city. His home is a flat in a tall building. The address is 52 River Street. There are twenty floors, and Ben's flat is on the tenth floor. It has two bedrooms, a kitchen and a living room. Ben likes his flat because he can see the river from his window.
+a What is Ben's home? | a flat | a farmhouse | a tent
+a Which floor does he live on? | the tenth floor | the second floor | the twentieth floor
+a What can he see from his window? | the river | the sea | a school
+# 3 | My foreign friends | Bạn bè nước ngoài | globe_showing_asia_australia
+s What nationality is he? = Bạn ấy là người nước nào?
+s He's Japanese. = Bạn ấy là người Nhật.
+s What's she like? = Bạn ấy là người thế nào?
+s She's friendly. = Bạn ấy thân thiện.
+q What ___ is he? - He's American. | nationality | name | country from | address
+q People from Japan are ___. | Japanese | Japan | Japaner | Chinese
+q What's she ___? - She's helpful. | like | likes | look | do
+q Mary comes from Australia. She is ___. | Australian | Australia | American | British
+q A ___ boy always helps other people. | helpful | helps | tall | Malaysian
+q What nationality ___ they? | are | is | do | am
+r Nam has a new friend at school. Her name is Akiko and she is Japanese. She is ten years old. Akiko is clever and friendly. She can speak Japanese, English and a little Vietnamese. After school, she often teaches Nam to write his name in Japanese. Nam thinks she is very helpful.
+a What nationality is Akiko? | Japanese | American | Malaysian
+a How many languages can she speak? | three | two | one
+a What does she teach Nam? | to write his name | to cook | to swim
+# 4 | Our free-time activities | Hoạt động lúc rảnh | soccer_ball
+s What do you like doing in your free time? = Bạn thích làm gì lúc rảnh?
+s I like surfing the Internet. = Mình thích lướt mạng.
+s What do you do at the weekend? = Bạn làm gì vào cuối tuần?
+s I often go for a walk. = Mình thường đi dạo.
+q What do you like ___ in your free time? | doing | do a | does | did
+q I like ___ the violin. | playing | plays | played | to playing
+q 100% = ___ | always | often | never | sometimes
+q 0% = ___ | never | usually | always | often
+q She often ___ for a walk. | goes | go | going | gone
+q He always ___ the flowers in the garden. | waters | water | watering | is water
+r Linh is busy at school, but she has free time at the weekend. On Saturday morning, she usually waters the flowers with her grandfather. In the afternoon, she plays the violin. She sometimes goes for a walk in the park on Sunday. She never surfs the Internet before bedtime.
+a Who waters the flowers with Linh? | her grandfather | her mother | her friend
+a What does she play? | the violin | the piano | football
+a What does she never do before bedtime? | surf the Internet | read books | go for a walk
+# 5 | My future job | Nghề tương lai của em | stethoscope
+s What would you like to be in the future? = Sau này bạn muốn làm nghề gì?
+s I'd like to be a firefighter. = Mình muốn làm lính cứu hoả.
+s Why would you like to be a teacher? = Vì sao bạn muốn làm giáo viên?
+s Because I'd like to teach children. = Vì mình muốn dạy trẻ em.
+q What would you like to ___ in the future? | be | being | is | do a
+q I'd like to be ___ writer. | a | an | two | the a
+q A ___ grows flowers. | gardener | writer | reporter | pilot
+q A firefighter ___ out fires. | puts | takes | grows | writes
+q Why ___ you like to be a reporter? | would | do are | is | does
+q A ___ reports the news. | reporter | gardener | singer | farmer
+r Minh loves stories. He reads every evening and keeps a small notebook for his ideas. In the future, he would like to be a writer because he wants to write stories for children. His sister Mai would like to be a gardener. She loves plants and she grows roses behind the house.
+a What would Minh like to be? | a writer | a teacher | a gardener
+a What does he keep in his notebook? | his ideas | his money | his photos
+a What does Mai grow? | roses | rice | apples
+# 6 | Our school rooms | Các phòng ở trường | school
+s Where's the library? = Thư viện ở đâu?
+s It's on the second floor. = Ở tầng hai.
+s Could you tell me the way to the music room, please? = Bạn chỉ giúp mình đường đến phòng nhạc được không?
+s Go upstairs. Turn right. = Đi lên lầu. Rẽ phải.
+q It's ___ the first floor. | on | in | at | to
+q Go ___ to the third floor. | upstairs | left of | past to | along up
+q Could you tell me the ___ to the library? | way | floor | street name | room
+q Turn ___. It's on the left. | left | up | along | past
+q Go ___ the corridor. | along | up to of | on | at
+q Where ___ the computer room? | is | are | do | does
+r Our school has three floors. The teachers' office and the library are on the ground floor. The computer room is on the first floor, next to the art room. If you go upstairs to the second floor, you will find the music room. It is at the end of the corridor, far from the library, so nobody hears the noise.
+a Where is the library? | on the ground floor | on the first floor | on the second floor
+a What is next to the computer room? | the art room | the library | the music room
+a Why is the music room far from the library? | because it is noisy | because it is small | because it is new
+# 7 | Our favourite school activities | Hoạt động yêu thích ở trường | puzzle_piece
+s What school activity does he like? = Bạn ấy thích hoạt động nào ở trường?
+s He likes doing projects. = Bạn ấy thích làm dự án.
+s Why does she like reading books? = Vì sao bạn ấy thích đọc sách?
+s Because she thinks it's interesting. = Vì bạn ấy thấy thú vị.
+q What school activity ___ she like? | does | do | is | are
+q He likes ___ games. | playing | plays | played | is play
+q I like solving maths problems because it's ___. | good for group work | boring of | bad | interest
+q She thinks it's ___. | fun | funs | funning | to fun
+q They like ___ projects. | doing | does | did | making do
+q ___ does he like reading? - Because it's interesting. | Why | What | Who | Where
+r Class 5A has a fun lesson every Friday. The pupils work in groups and do projects. Last week, one group made a map of the school. Another group wrote a short play. Quan likes solving maths problems, but his favourite activity is group work because he can share ideas with his friends.
+a When is the fun lesson? | on Friday | on Monday | every day
+a What did one group make? | a map | a cake | a kite
+a Why does Quan like group work? | He can share ideas. | It is easy. | It is short.
+# 8 | In our classroom | Trong lớp học | pencil
+s Where are the crayons? = Bút màu sáp ở đâu?
+s They're under the table. = Chúng ở dưới bàn.
+s Whose pencil sharpener is this? = Cái gọt bút chì này của ai?
+s It's Mary's. = Của Mary.
+q Where ___ the pencil sharpeners? | are | is | do | am
+q ___ glue stick is this? | Whose | Who | Who's | Where
+q It's ___. (của Nam) | Nam's | Nam | Nams | to Nam
+q The picture is ___ the board. | above | between | of | to
+q The set squares are ___ the desk. | on | of | to | into at
+q Whose crayons are ___? | these | this | that | it
+r It is the end of the lesson and the classroom is a mess! The crayons are under the table and a glue stick is beside the door. There is a pencil sharpener on the teacher's desk. It is Lan's. Everyone helps to tidy up. After five minutes, all the school things are back in the cupboard.
+a Where are the crayons? | under the table | on the desk | in the bag
+a Whose pencil sharpener is it? | Lan's | the teacher's | Nam's
+a How long does it take to tidy up? | five minutes | ten minutes | an hour
+# 9 | Our outdoor activities | Hoạt động ngoài trời | sun
+s Were you at the campsite yesterday? = Hôm qua bạn ở khu cắm trại à?
+s Yes, we were. = Đúng vậy.
+s What did you do there? = Các bạn đã làm gì ở đó?
+s We danced around the campfire. = Bọn mình nhảy múa quanh lửa trại.
+q Were they at the theatre? - No, they ___. | weren't | wasn't | aren't | didn't
+q What ___ you do yesterday? | did | do | were | are
+q We ___ around the campfire. | danced | dance yesterday | dancing | dances
+q I ___ to music last night. | listened | listen | listens | listening
+q ___ you at the aquarium yesterday? | Were | Was | Did | Are
+q They ___ a film last Sunday. | watched | watch | watching | watches
+r Yesterday Class 5B was at the aquarium. They were very excited. First, they watched the dolphins play with a ball. Then they walked through a glass tunnel and looked at the sharks. At noon, they had lunch in the garden. Tom took many photos, but he dropped his hat in the turtle pool!
+a Where was Class 5B yesterday? | at the aquarium | at the theatre | at the campsite
+a What did the dolphins play with? | a ball | a hat | a fish
+a What did Tom drop? | his hat | his camera | his lunch
+# 10 | Our school trip | Chuyến đi của trường | bus
+s Did they go to Hoan Kiem Lake? = Các bạn ấy có đi hồ Hoàn Kiếm không?
+s Yes, they did. = Có.
+s What did they do there? = Các bạn ấy đã làm gì ở đó?
+s They walked around the lake. = Các bạn ấy đi dạo quanh hồ.
+q ___ they go to Ba Na Hills? | Did | Do went | Were | Was
+q Did she visit the old buildings? - Yes, she ___. | did | does | was | visited
+q Did they ___ to Ha Long? | go | went | goes | going
+q They ___ trees in the park. | planted | plant yesterday | planting | plants
+q What did they do? - They ___ to Bai Dinh Pagoda. | went | go | goes | gone
+q We ___ there by bus. | went | go last week | going | goed
+r Last month, my class went to Hoan Kiem Lake. We left school at seven o'clock and went there by bus. In the morning, we visited Ngoc Son Temple and listened to a story about a golden turtle. In the afternoon, we walked around the lake and bought ice cream. We came home tired but happy.
+a How did they go there? | by bus | by train | on foot
+a What was the story about? | a golden turtle | a dragon | a king's hat
+a When did they buy ice cream? | in the afternoon | in the morning | at night
+# 11 | Family time | Thời gian bên gia đình | growing_heart
+s Where did your family go last summer? = Hè trước gia đình bạn đi đâu?
+s We went to Nha Trang. = Nhà mình đi Nha Trang.
+s What did you do in the evening? = Các bạn làm gì vào buổi tối?
+s We ate seafood. = Nhà mình ăn hải sản.
+q We ___ seafood in the evening. | ate | eat last night | eated | eating
+q They ___ souvenirs for their friends. | bought | buyed | buy yesterday | buying
+q She ___ photos of her family. | took | taked | take last week | taking
+q Did your family go to the beach? - No, we ___. | didn't | weren't | don't | wasn't
+q We collected ___ on the beach. | seashells | seafood stalls | boats | hotels
+q Where ___ your family go last summer? | did | do | was | were
+r Last July, Mai's family spent four days by the sea. Every morning they swam and collected seashells. One day they took a boat trip around the bay and saw beautiful islands. In the evening they ate seafood at a small restaurant. Mai bought a shell necklace for her grandmother.
+a How long was the trip? | four days | a week | two days
+a How did they see the islands? | by boat | by bike | by plane
+a Who was the necklace for? | her grandmother | her teacher | her mother
+# 12 | Our Tet holiday | Tết của chúng mình | fireworks
+s Will you visit your grandparents at Tet? = Tết này bạn có đi thăm ông bà không?
+s Yes, I will. = Có.
+s Where will you go at Tet? = Tết bạn sẽ đi đâu?
+s I'll go to the flower festival. = Mình sẽ đi hội hoa.
+q Will you make spring rolls? - Yes, we ___. | will | do | are | did
+q We'll ___ the house before Tet. | decorate | decorates | decorated | decorating
+q Where ___ you go at Tet? | will | are | did be | does
+q I will ___ new clothes for Tet. | buy | buys | bought | buying
+q No, I ___. I'll stay at home. | won't | willn't | don't | am not
+q At Tet, children get ___ money. | lucky | luck | happy | red of
+r Tet is coming. This Saturday, Lan's family will clean and decorate the house. Her father will buy a peach blossom branch and her mother will make banh chung. On the first day of Tet, they will visit Lan's grandparents and wish them good health. In the evening, the family will watch the fireworks together.
+a What will they do on Saturday? | clean the house | go to the beach | visit grandparents
+a Who will buy the peach blossom? | her father | her mother | Lan
+a What will they watch in the evening? | the fireworks | a football match | a play
+# 13 | Our special days | Những ngày đặc biệt | birthday_cake
+s What will you do on Sports Day? = Bạn sẽ làm gì vào Ngày hội thể thao?
+s I'll play badminton. = Mình sẽ chơi cầu lông.
+s What will you have at the party? = Các bạn sẽ có món gì ở bữa tiệc?
+s We'll have burgers and lemonade. = Bọn mình sẽ có bánh mì kẹp và nước chanh.
+q What will you do ___ Children's Day? | on | in | at | to
+q We'll ___ pizza and milk tea at the party. | have | has | had | having
+q On Teachers' Day, we give flowers to our ___. | teachers | pets | brothers | toys
+q I ___ sing a song on Teachers' Day. | will | am | does | did
+q What ___ they have for the party? | will | are | does | is
+q The ___ Festival is in the middle of autumn. | Mid-Autumn | Tet | Summer | Sports
+r On the twentieth of November, our class will have a party for our teachers. Some pupils will sing and others will dance. We will give the teachers flowers and cards that we made ourselves. For food, we will have apple juice, grapes and a big cake. I will read a poem, so I am a little nervous.
+a Who is the party for? | the teachers | the parents | the babies
+a Who made the cards? | the pupils | the teachers | a shop
+a How does the writer feel? | nervous | angry | bored
+# 14 | Staying healthy | Giữ gìn sức khoẻ | red_apple
+s How does he stay healthy? = Bạn ấy giữ sức khoẻ bằng cách nào?
+s He drinks fresh juice. = Bạn ấy uống nước ép tươi.
+s How often does she do yoga? = Bao lâu cô ấy tập yoga một lần?
+s She does yoga twice a week. = Cô ấy tập yoga hai lần một tuần.
+q How ___ do you do morning exercise? | often | much | old | many
+q one time = ___ | once | twice | three | first
+q two times = ___ | twice | once | second | two
+q She eats ___ food to stay healthy. | healthy | health | healthily of | unhealthy
+q He ___ sports three times a week. | plays | play | playing | does play
+q How does she ___ healthy? | stay | stays | staying | stayed
+r My grandfather is seventy, but he is very strong. He gets up at five and does morning exercise every day. He eats vegetables and fish, and he drinks green tea, not soft drinks. He goes swimming twice a week. Before bed, he drinks a glass of warm milk. He says, "A healthy body makes a happy mind."
+a How old is the grandfather? | seventy | fifty | sixty-five
+a How often does he go swimming? | twice a week | every day | once a month
+a What does he drink before bed? | warm milk | green tea | juice
+# 15 | Our health | Sức khoẻ của chúng ta | stethoscope
+s What's the matter? = Bạn bị làm sao thế?
+s I have a toothache. = Mình bị đau răng.
+s You should go to the dentist. = Bạn nên đi khám nha sĩ.
+s You shouldn't eat sweets. = Bạn không nên ăn kẹo.
+q What's the ___? - I have a headache. | matter | time | day | name
+q I have ___ sore throat. | a | an | some of | two
+q You ___ go to the doctor. | should | shouldn't to | are | does
+q I have a toothache. - You shouldn't eat ___. | sweets | rice | vegetables | soup
+q She has a fever. She should ___. | have a rest | play football | swim | run
+q You should drink ___ water. | warm | sugar of | cold ice | dirty
+r Peter is not at school today. He has a fever and a sore throat. Yesterday he played in the rain and didn't wear a raincoat. The doctor says he should stay in bed and drink warm water. He shouldn't eat ice cream. Peter feels sad because there is a football match this afternoon.
+a What is the matter with Peter? | He has a fever. | He has a toothache. | He has a stomach ache.
+a What didn't he wear? | a raincoat | a hat | shoes
+a What shouldn't he eat? | ice cream | soup | rice
+# 16 | Seasons and the weather | Mùa và thời tiết | sun_behind_cloud
+s How many seasons are there in Ha Noi? = Hà Nội có mấy mùa?
+s There are four. = Có bốn mùa.
+s How's the weather in Ha Noi in winter? = Mùa đông ở Hà Nội thời tiết thế nào?
+s It's usually cold. = Trời thường lạnh.
+s What do you usually wear in winter? = Mùa đông bạn thường mặc gì?
+q Ho Chi Minh City has ___ seasons. | two | four | twelve | seven
+q In winter, it's ___ in Ha Noi. | cold | hot | sunny hot | warm of
+q I wear a ___ when it's cold. | coat | T-shirt | swimsuit | sandals
+q How's the weather ___ summer? | in | on | at | of
+q Leaves fall from trees in ___. | autumn | spring | summer | rainy
+q What ___ you usually wear in spring? | do | are | is | does
+r There are four seasons in the north of Viet Nam. Spring is warm and flowers open everywhere. Summer is hot, so people wear shorts and go to the beach. Autumn is cool and dry, and many visitors come to Ha Noi then. Winter is cold. In Sa Pa, it sometimes snows! The south has only two seasons: dry and rainy.
+a What is autumn like in the north? | cool and dry | hot and wet | cold and snowy
+a Where does it sometimes snow? | in Sa Pa | in Ho Chi Minh City | at the beach
+a How many seasons does the south have? | two | three | four
+# 17 | Stories for children | Truyện thiếu nhi | open_book
+s What are the main characters in the story? = Nhân vật chính trong truyện là ai?
+s They're a fox and a crow. = Là một con cáo và một con quạ.
+s Why do you like the story? = Vì sao bạn thích truyện đó?
+s Because the crow is clever. = Vì con quạ thông minh.
+q The main ___ are a hare and a tortoise. | characters | pages | books | names of
+q How did the tortoise run? - It ran ___. | slowly | slow | fastly | quick
+q The hare ran ___. | fast | fastly | slow | slowness
+q How did she sing? - She sang ___. | beautifully | beautiful | beauty | bad
+q The tortoise ___ the race. | won | win yesterday | winned | wins last week
+q Who ___ the main character? | is | are | do | does
+r A hungry fox saw a crow with a piece of meat. "You sing so beautifully," said the fox. "Please sing for me!" The crow was clever. She put the meat under her foot first and then she sang loudly. The fox waited and waited, but the meat did not fall. In the end, he walked away slowly.
+a What did the crow have? | a piece of meat | a flower | a book
+a Where did she put the meat? | under her foot | in her mouth | on the ground
+a How did the fox walk away? | slowly | happily | quickly
+# 18 | Means of transport | Phương tiện đi lại | bicycle
+s Where do you want to visit? = Bạn muốn đi thăm nơi nào?
+s I want to visit Trang Tien Bridge. = Mình muốn thăm cầu Trường Tiền.
+s How can I get to Ho Chi Minh City? = Tôi đến Thành phố Hồ Chí Minh bằng cách nào?
+s You can get there by plane. = Bạn có thể đi bằng máy bay.
+q You can get there ___ train. | by | on a by | in | with
+q How can I ___ to Da Nang? | get | gets | got | getting
+q We go to the islands by ___. | boat | bicycle | taxi | car
+q I walk to school. I go ___ foot. | on | by | in | at
+q The fastest way from Ha Noi to Hue is by ___. | plane | bicycle | bus | motorbike
+q Where do you want to ___? | visit | visits | visiting | visited
+r Tourists can get around Hue in many ways. Some people take a taxi from the airport to the city. In the old town, you can walk or ride a bicycle because the streets are small and quiet. A boat on the Perfume River is slow but very relaxing. My favourite way to see Hue is by bicycle.
+a How can tourists go from the airport? | by taxi | by boat | by train
+a Why is it easy to cycle in the old town? | The streets are small and quiet. | The bikes are free. | It is never hot.
+a What is a boat trip like? | slow and relaxing | fast and noisy | short and cold
+# 19 | Places of interest | Địa điểm tham quan | castle
+s What do you think of Ba Be Lake? = Bạn nghĩ gì về hồ Ba Bể?
+s I think it's beautiful. = Mình nghĩ nó đẹp.
+s How far is it from Ha Noi to Hai Phong? = Từ Hà Nội đến Hải Phòng bao xa?
+s It's about 120 kilometres. = Khoảng 120 ki-lô-mét.
+q What do you think ___ Ha Long Bay? | of | at | to | in
+q How ___ is it from here to the lake? | far | long time | much | many
+q It's ___ 50 kilometres. | about | of | at | on
+q The opposite of "noisy" is ___. | peaceful | busy | crowded | loud
+q I think it's ___. | attractive | attract | attracts | attraction
+q It's 300 metres ___ my house to school. | from | of | at | on
+r Mike and his parents are planning a trip. Mike wants to visit Con Dao Islands because he loves the sea. His mother thinks the islands are far away. She would like to go to Trang An, which is about 90 kilometres from Ha Noi. They can take a boat through the caves there. In the end, Mike agrees.
+a Why does Mike like Con Dao? | He loves the sea. | It is near. | It is cheap.
+a How far is Trang An from Ha Noi? | about 90 kilometres | about 9 kilometres | about 900 kilometres
+a Where will they go? | Trang An | Con Dao | Hai Phong
+# 20 | Our summer holidays | Kì nghỉ hè | beach_with_umbrella
+s Where are you going to visit this summer? = Hè này bạn định đi đâu?
+s I'm going to visit Phong Nha. = Mình định đi Phong Nha.
+s What are you going to do? = Bạn định làm gì?
+s I'm going to join a music club. = Mình định tham gia câu lạc bộ âm nhạc.
+q What ___ you going to do this summer? | are | is | do | will
+q I'm going ___ visit my grandparents. | to | for | at | on
+q She ___ going to join an English club. | is | are | am | does
+q They are going to ___ in the mountains. | camp | camps | camped | camping of
+q He's going to ___ eco-farm. | visit an | visit a | visits | visited an
+q ___ are you going? - To Da Lat. | Where | What | Who | How old
+r School finishes next week and everyone has plans. Trang is going to practise swimming because she wants to join the school team. Duc is going to stay on his uncle's eco-farm and look after the cows. I am going to read ten books and write about them. My teacher is going to give a prize for the best report!
+a Why will Trang practise swimming? | to join the school team | to visit the sea | to win a book
+a Where is Duc going to stay? | on his uncle's farm | in a hotel | at school
+a How many books will the writer read? | ten | two | twenty

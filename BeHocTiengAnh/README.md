@@ -1,6 +1,7 @@
 # Bé Học Tiếng Anh
 
-Web app Flutter cho học sinh lớp 1, theo sách Tiếng Anh 1 Global Success (16 bài, 60 từ).
+Web app Flutter học tiếng Anh lớp 1 đến lớp 9 theo sách Global Success. Mỗi lớp có Bài Học Hôm Nay,
+Ôn Tập Hôm Nay, trò chơi từ vựng, luyện nghe, nói, đọc, viết, cùng sách, phiếu và băng nghe.
 
 Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (không cần mã)
 
@@ -35,6 +36,13 @@ bản gốc `assets/book/` bị gitignore, chỉ bản mã hoá `book_enc/` đư
 App web có gắn sẵn khoá giải mã, nên ai có link đều xem được nội dung.
 
 `tool/build_assets.py` và `tool/build_tests.py` tạo `assets/book/` từ tài liệu gốc (bình thường không cần chạy lại).
+Lớp 2-9: `tool/build_media.py` nén trang và băng nghe, `tool/build_grades.py` gộp từ vựng trong tài liệu với
+nội dung tự soạn ở `tool/content/` (mẫu câu, câu hỏi, bài đọc, phiên âm; cú pháp trong `tool/content/README.txt`).
+Muốn thêm câu hỏi thì sửa `tool/content/gN.txt` rồi chạy lại `build_grades.py`.
+
+Luật soạn bài hằng ngày ở `lib/daily.dart`, ngân hàng câu hỏi ở `lib/tasks.dart`.
+Giọng đọc và chấm phát âm dùng tính năng có sẵn của trình duyệt (`lib/speech_web.dart`, `web/index.html`).
+
 Đáp án in sai đã sửa trong `tool/build_tests.py`: đề 1 (a book), đề 3 (câu nghe 1).
 
 Sao, điểm và nét vẽ lưu trong trình duyệt của từng máy, không đồng bộ giữa các máy.

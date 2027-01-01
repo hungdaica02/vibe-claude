@@ -211,14 +211,14 @@ class WordText extends StatelessWidget {
   const WordText(this.word, this.letter, {super.key, this.size = 48});
   @override
   Widget build(BuildContext context) {
-    final i = word.indexOf(letter.toLowerCase());
+    final i = letter.isEmpty ? -1 : word.indexOf(letter.toLowerCase());
     final st = TextStyle(fontFamily: 'Andika', fontSize: size, height: 1.25, color: ink);
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Text.rich(TextSpan(style: st, children: i < 0 ? [TextSpan(text: word)] : [
         TextSpan(text: word.substring(0, i)),
-        TextSpan(text: word[i], style: const TextStyle(color: Color(0xFFF0307F))),
-        TextSpan(text: word.substring(i + 1)),
+        TextSpan(text: word.substring(i, i + letter.length), style: const TextStyle(color: Color(0xFFF0307F))),
+        TextSpan(text: word.substring(i + letter.length)),
       ])),
     );
   }
@@ -230,7 +230,23 @@ class WordPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: Image.asset(word.image, fit: BoxFit.contain, semanticLabel: word.vi));
+      child: word.image == null ? MeaningCard(word.vi) : Image.asset(word.image!, fit: BoxFit.contain, semanticLabel: word.vi));
+}
+
+/// Từ không có hình thì hiện nghĩa tiếng Việt thay cho hình.
+class MeaningCard extends StatelessWidget {
+  final String text;
+  const MeaningCard(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (_, b) => Container(
+      width: double.infinity, height: double.infinity, alignment: Alignment.center, padding: const EdgeInsets.all(6), color: softPink,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: max(110, min(b.maxWidth, 320))),
+          child: Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, height: 1.2, fontWeight: FontWeight.w700, color: ink)),
+        ),
+      )));
 }
 
 class ProgressDots extends StatelessWidget {
@@ -284,7 +300,7 @@ class _PartyState extends State<_Party> with SingleTickerProviderStateMixin {
   void dispose() { c.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) {
-    final s = widget.sticker;
+    final s = widget.sticker, big = (currentGrade?.no ?? 1) > 5;
     return Stack(children: [
       Positioned.fill(
         child: IgnorePointer(
@@ -307,8 +323,8 @@ class _PartyState extends State<_Party> with SingleTickerProviderStateMixin {
               padding: const EdgeInsets.fromLTRB(28, 22, 28, 26),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Art(s ?? 'glowing_star', 130),
-                const Text('Bé giỏi quá!', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: pink)),
-                Text(s == null ? 'Bé hoàn thành rồi!' : 'Bé có sticker mới!',
+                Text(big ? 'Tuyệt vời!' : 'Bé giỏi quá!', style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: pink)),
+                Text(s == null ? (big ? 'Hoàn thành rồi!' : 'Bé hoàn thành rồi!') : (big ? 'Em có sticker mới!' : 'Bé có sticker mới!'),
                     style: const TextStyle(fontSize: 19, color: ink)),
                 const SizedBox(height: 18),
                 Wrap(spacing: 12, runSpacing: 14, alignment: WrapAlignment.center, children: [

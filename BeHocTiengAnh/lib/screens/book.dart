@@ -61,7 +61,7 @@ class _BookScreenState extends State<BookScreen> {
             Padding(padding: const EdgeInsets.symmetric(horizontal: 22),
                 child: Text('Trang $page', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink))),
             if (last && u != null)
-              BigButton('Xong', art: 'star', onTap: () => celebrate(context, '${u.no}/book'))
+              BigButton('Xong', art: 'star', onTap: () => celebrate(context, u.key('book')))
             else
               Squishy(label: 'Trang sau', padding: const EdgeInsets.all(8), onTap: last ? null : () => go(1),
                   child: Icon(Icons.chevron_right_rounded, size: 36, color: last ? Colors.black12 : pink)),

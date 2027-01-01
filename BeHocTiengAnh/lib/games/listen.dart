@@ -7,8 +7,14 @@ import '../ui.dart';
 /// Chọn [n] từ nhiễu khác [w]; thiếu thì lấy thêm từ các bài khác.
 List<Word> options(Word w, List<Word> pool, int n, Random r) {
   final near = pool.where((x) => x != w).toList()..shuffle(r);
-  final far = allWords.where((x) => x != w && !pool.contains(x)).toList()..shuffle(r);
-  return ([w, ...near.followedBy(far).take(n)])..shuffle(r);
+  final all = w.own ? allWords : currentGrade?.words ?? pool;
+  final far = all.where((x) => x != w && !pool.contains(x)).toList()..shuffle(r);
+  final out = [w];
+  for (final x in near.followedBy(far)) { // hai đáp án không được trùng chữ hoặc trùng nghĩa
+    if (out.length > n) break;
+    if (out.every((y) => y.en.toLowerCase() != x.en.toLowerCase() && y.vi != x.vi && y.say.toLowerCase() != x.say.toLowerCase())) out.add(x);
+  }
+  return out..shuffle(r);
 }
 
 /// Xếp lượt hỏi sao cho mọi từ đều được hỏi và không lặp liền nhau.
@@ -73,7 +79,7 @@ class ListenGameState extends State<ListenGame> {
           SizedBox(
             height: 50,
             child: right ? WordText(target.en, widget.letter.isEmpty ? '#' : widget.letter, size: 38)
-                : const Text('Nghe rồi chọn hình đúng nhé!', style: TextStyle(fontSize: 21, color: ink)),
+                : Text(target.own ? 'Nghe rồi chọn hình đúng nhé!' : 'Nghe rồi chọn nghĩa đúng nhé!', style: const TextStyle(fontSize: 21, color: ink)),
           ),
           Expanded(
             child: LayoutBuilder(builder: (_, b) {

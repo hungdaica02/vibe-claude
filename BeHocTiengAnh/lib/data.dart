@@ -1,22 +1,69 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class Word {
   final String en, ipa, vi;
-  const Word(this.en, this.ipa, this.vi);
+  final String? pic; // hình trong assets/, chỉ cho từ nạp từ data.json
+  final bool own; // từ của lớp 1, có sẵn hình và file đọc
+  const Word(this.en, this.ipa, this.vi) : pic = null, own = true;
+  const Word.doc(this.en, this.ipa, this.vi, [this.pic]) : own = false;
   String get key => en.replaceAll(' ', '_');
-  String get image => 'assets/book/words/$key.jpg';
-  String get sound => 'book/say/$key.mp3';
+  String? get image => own ? 'assets/book/words/$key.jpg' : pic == null ? null : 'assets/$pic';
+
+  /// Phần đọc thành tiếng: bỏ chú thích trong ngoặc và các từ đồng nghĩa phía sau.
+  String get say {
+    final t = en.replaceAll(RegExp(r'\([^)]*\)'), ' ').split(RegExp(r'\s*[/=–]\s*')).firstWhere((x) => x.trim().isNotEmpty, orElse: () => en);
+    return t.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+  String get sound => own ? 'book/say/$key.mp3' : 'tts:$say';
+
+  /// Từ đủ gọn để ghép chữ và gõ lại.
+  bool get spellable => say == en && RegExp(r"^[A-Za-z][A-Za-z' -]*$").hasMatch(en) && en.length <= 14;
 }
 
+/// Câu tiếng Anh kèm nghĩa; câu hỏi là [câu hỏi, đáp án đúng, các đáp án sai].
+typedef Sentence = (String en, String vi);
+class Reading {
+  final String text;
+  final List<List<String>> qs;
+  const Reading(this.text, this.qs);
+}
+
+const partSize = 6;
+
 class Unit {
-  final int no, page, track;
+  final int no, page, track, grade, part;
   final String title, vi, letter, art;
   final List<String> sentences;
   final List<Word> words;
+  final List<Sentence> sents;
+  final List<List<String>> qs;
+  final List<Reading> reads;
+  final List<Track> tracks;
   const Unit(this.no, this.title, this.vi, this.letter, this.art, this.page,
-      this.track, this.sentences, this.words);
-  String get letterSound => 'book/say/letter_${letter.toLowerCase()}.mp3';
+      this.track, this.sentences, this.words, {this.grade = 1, this.part = 0,
+      this.sents = const [], this.qs = const [], this.reads = const [], this.tracks = const []});
+  String get letterSound => grade == 1 ? 'book/say/letter_${letter.toLowerCase()}.mp3' : 'tts:$letter';
   Color get color => unitColors[(no - 1) % unitColors.length];
+  String get route => grade == 1 ? '/u/$no' : '/g/$grade/u/$no';
+  String key(String activity) => '${grade == 1 ? '' : 'g$grade/'}$no/$activity${part == 0 ? '' : '~$part'}';
+
+  // Bài vè, mẫu câu, bài hát: thứ tự track cố định trong sách lớp 1 và 2.
+  String trackAt(int i) => grade == 1 ? 'book/audio/t${track + i}.mp3' : tracks[i].asset;
+  bool get hasSongs => grade <= 2;
+  String get patternSound => hasSongs ? trackAt(3) : 'tts:${sentences.join(' ')}';
+
+  int get parts => (words.length / partSize).ceil().clamp(1, 999);
+
+  /// Nhóm từ thứ [i], chia đều để không có nhóm quá ít từ.
+  Unit partOf(int i) {
+    int at(int k) => (words.length * k / parts).round();
+    return _with(words: words.sublist(at(i), at(i + 1)), part: i);
+  }
+  Unit _with({List<Word>? words, int? part, List<Sentence>? sents, List<List<String>>? qs, List<Reading>? reads}) =>
+      Unit(no, title, vi, letter, art, page, track, sentences, words ?? this.words, grade: grade, part: part ?? this.part,
+          sents: sents ?? this.sents, qs: qs ?? this.qs, reads: reads ?? this.reads, tracks: tracks);
 }
 
 const unitColors = [
@@ -25,6 +72,7 @@ const unitColors = [
 ];
 
 /// Trang sách in trùng chỉ số ảnh pN.jpg; track là số track đầu tiên của bài.
+const units1 = units;
 const units = <Unit>[
   Unit(1, 'In the school playground', 'Ở sân trường', 'B', 'balloon', 6, 2,
       ["Hi, I'm Bill.", 'Bye, Bill.'], [
@@ -175,6 +223,15 @@ class Activity {
   const Activity(this.id, this.label, this.art);
 }
 
+/// Bốn kĩ năng và câu hỏi tổng hợp, lớp nào cũng có.
+const skillActivities = [
+  Activity('ear', 'Luyện nghe', 'ear'),
+  Activity('speak', 'Luyện nói', 'microphone'),
+  Activity('read', 'Luyện đọc', 'blue_book'),
+  Activity('write', 'Luyện viết', 'pencil'),
+  Activity('quiz', 'Đố vui', 'joker'),
+];
+
 const activities = [
   Activity('learn', 'Học từ mới', 'books'),
   Activity('listen', 'Nghe và chọn', 'headphone'),
@@ -187,7 +244,103 @@ const activities = [
   Activity('book', 'Sách của bé', 'blue_book'),
   Activity('work', 'Vở bài tập', 'artist_palette'),
   Activity('test', 'Kiểm tra', 'trophy'),
+  ...skillActivities,
 ];
+
+/// Trò chơi theo từng nhóm từ (lớp 2 trở lên).
+List<Activity> wordActivities(Unit part) => [
+  for (final a in activities.take(7))
+    if (a.id != 'trace' && (a.id != 'spell' || part.words.any((w) => w.spellable))) a,
+];
+
+/// Hoạt động chung của cả bài (lớp 2 trở lên).
+List<Activity> unitActivities(Unit u) => [
+  ...skillActivities,
+  if (u.hasSongs && u.letter.length == 1) activities[5],
+  if (u.hasSongs) activities[7],
+  const Activity('papers', 'Sách và phiếu', 'books'),
+  if (u.tracks.isNotEmpty) const Activity('audio', 'Băng nghe', 'musical_notes'),
+];
+
+int unitTotal(Unit u) => u.grade == 1 ? activities.length
+    : unitActivities(u).where((a) => a.id != 'papers' && a.id != 'audio').length +
+        [for (var i = 0; i < u.parts; i++) wordActivities(u.partOf(i)).length].fold(0, (a, b) => a + b);
+
+// ---------------------------------------------------------------- sách, phiếu
+
+class PaperSet {
+  final String label, title, doneKey;
+  final List<String> pages;
+  final List<Track> tracks;
+  final bool parents;
+  final int unit; // 0 nếu không thuộc riêng bài nào
+  const PaperSet(this.label, this.title, this.pages, {this.doneKey = '', this.tracks = const [], this.parents = false, this.unit = 0});
+}
+
+class Collection {
+  final String id, title, note, art;
+  final Color color;
+  final List<PaperSet> sets;
+  const Collection(this.id, this.title, this.note, this.art, this.color, this.sets);
+}
+
+String pageAsset(String page) => page.contains('/') ? 'assets/book/$page.webp' : 'assets/book/paper/$page.jpg';
+
+// ---------------------------------------------------------------- các lớp
+
+class Grade {
+  final int no;
+  final List<Unit> units;
+  final List<Collection> docs;
+  final List<(String, List<Track>)> audio;
+  Grade(this.no, this.units, [this.docs = const [], this.audio = const []]);
+  late final List<Word> words = [for (final u in units) ...u.words];
+
+  factory Grade.parse(int no, String json) {
+    final d = jsonDecode(json) as Map<String, dynamic>;
+    List<List<String>> rows(dynamic l) => [for (final r in l as List) List<String>.from(r as List)];
+    final heard = (d['tracks'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, [
+          for (final (i, t) in rows(v).indexed) Track(i, t[0], t[0].startsWith('Thuyết') ? 'microphone' : 'headphone', 'book/g$no/a/${t[1]}.mp3'),
+        ]));
+    final list = <Unit>[];
+    for (final (i, u) in (d['units'] as List).indexed) {
+      final sents = [for (final s in rows(u['sents'])) (s[0], s[1])];
+      final reads = [for (final r in u['reads'] as List) Reading(r['text'] as String, rows(r['qs']))];
+      if (no == 1) {
+        list.add(units1[i]._with(sents: sents, qs: rows(u['qs']), reads: reads));
+        continue;
+      }
+      list.add(Unit(u['no'] as int, u['title'] as String, u['vi'] as String, u['letter'] as String, u['art'] as String, 0, 0,
+          [for (final s in sents) s.$1], [for (final w in rows(u['words'])) Word.doc(w[0], w[1], w[2], w.length > 3 ? w[3] : null)],
+          grade: no, sents: sents, qs: rows(u['qs']), reads: reads, tracks: heard['${u['no']}'] ?? const []));
+    }
+    final docs = <Collection>[];
+    for (final (i, c) in (d['docs'] as List? ?? []).indexed) {
+      final id = c['id'] as String;
+      final sets = c['sets'] as List;
+      docs.add(Collection(id, c['title'] as String, sets.length > 1 ? '${sets.length} phần' : '', c['art'] as String, unitColors[i % unitColors.length], [
+        for (final s in sets)
+          PaperSet(s['label'] as String, '${c['title']}: ${s['label']}', [for (final p in s['pages'] as List) 'g$no/p/$p'],
+              doneKey: 'g$no/$id/${s['label']}', parents: s['k'] == 'key', unit: s['k'] is int ? s['k'] as int : 0,
+              tracks: id.startsWith('sgk') ? heard['${s['k']}'] ?? const []
+                  : [for (final t in rows(s['tracks'] ?? const [])) Track(0, t[0], 'headphone', 'book/g$no/a/${t[1]}.mp3')]),
+      ]));
+    }
+    String name(String k) => int.tryParse(k) != null ? 'Bài $k' : k[0] == 'r' ? 'Ôn tập ${k.substring(1)}' : 'Mở đầu';
+    final order = heard.keys.toList()..sort((a, b) => _rank(a).compareTo(_rank(b)));
+    return Grade(no, list, docs, [for (final k in order) (name(k), heard[k]!)]);
+  }
+
+  static double _rank(String k) => double.tryParse(k) ?? (k[0] == 'r' ? 100 + double.parse(k.substring(1)) : 0);
+}
+
+final grades = <int, Grade>{};
+
+/// Lớp đang mở, để lấy từ gây nhiễu đúng trình độ.
+Grade? currentGrade;
+
+Future<Grade> loadGrade(AssetBundle bundle, int no) async =>
+    grades[no] ??= Grade.parse(no, await bundle.loadString('assets/book/g$no/data.json'));
 
 const starsPerSticker = 5;
 const stickers = [

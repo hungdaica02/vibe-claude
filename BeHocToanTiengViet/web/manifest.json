@@ -1,0 +1,35 @@
+{
+    "name": "Bé Học Toán và Tiếng Việt",
+    "short_name": "Toán - TV",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#8E6BE8",
+    "theme_color": "#8E6BE8",
+    "description": "Bé học Toán và Tiếng Việt lớp 1",
+    "orientation": "any",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
