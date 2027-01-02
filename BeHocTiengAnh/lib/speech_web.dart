@@ -5,16 +5,20 @@ external _Speech? get _speech;
 
 extension type _Speech(JSObject _) implements JSObject {
   external bool get canListen;
-  external void say(String text, double rate, JSFunction done);
+  external void say(String text, double rate, JSFunction done, String lang);
+  external bool get hasEnglish;
+  external void awake(bool on);
   external void hush();
   external void hear(JSFunction result);
   external void stopHearing();
 }
 
 bool get canListen => _speech?.canListen ?? false;
-void say(String text, double rate, void Function() done) {
+bool get hasEnglish => _speech?.hasEnglish ?? false;
+void awake(bool on) => _speech?.awake(on);
+void say(String text, double rate, void Function() done, [String lang = 'en']) {
   final s = _speech;
-  s == null ? done() : s.say(text, rate, done.toJS);
+  s == null ? done() : s.say(text, rate, done.toJS, lang);
 }
 void hush() => _speech?.hush();
 void hear(void Function(String text, String error) result) {

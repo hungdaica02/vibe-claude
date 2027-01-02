@@ -28,8 +28,9 @@ jobs:
       - run: |
           find newtube -type d \( -path '*/src/test' -o -path '*/src/androidTest' \) -prune -exec rm -rf {} +
           rm -rf deskflow-android-drag/source/iconics-typeface-library/src/main/res/font
-      # Băng nghe và trang ảnh của kho đề: app đọc thẳng từ repo (BeHocTiengAnh/lib/book_bundle.dart).
-      - run: find BeHocTiengAnh/book_enc -path '*/g[0-9]/[ap]/x*' -delete
+      # Băng nghe, trang ảnh của kho đề và giọng giảng: app đọc thẳng từ repo (BeHocTiengAnh/lib/book_bundle.dart).
+      - run: find BeHocTiengAnh/book_enc \( -path '*/g[0-9]/a/*' -o -path '*/g[0-9]/p/x*' \) -delete
+      - run: rm -rf BeHocTiengAnh/book_enc/v
       - run: du -sm . --exclude=.git
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

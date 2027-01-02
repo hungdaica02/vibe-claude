@@ -1,0 +1,376 @@
+import 'dart:async';
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../daily.dart';
+import '../data.dart';
+import '../remote.dart';
+import '../speech.dart' as speech;
+import '../state.dart';
+import '../teach.dart';
+import '../ui.dart';
+
+/// "Tự dạy": bấm một lần, app tự giảng Bài Học Hôm Nay từ đầu đến hết.
+class TeachScreen extends StatefulWidget {
+  final Grade g;
+  final int? past;
+  const TeachScreen(this.g, {super.key, this.past});
+  @override
+  State<TeachScreen> createState() => TeachScreenState();
+}
+
+class TeachScreenState extends State<TeachScreen> {
+  late final day = Daily.open(widget.g);
+  late final Lesson lesson = widget.past == null ? day.current : day.learned[widget.past! - 1];
+  late final List<TeachStep> steps = TeachWriter(widget.g).script(lesson);
+  final own = <String, Uint8List>{}; // bản thu có sẵn của từ lớp 1
+  int step = 0, line = 0, _run = 0;
+  bool loading = true, silent = false, paused = false, ended = false;
+  late bool waiting = !Remote.touched; // trình duyệt chỉ cho phát tiếng sau lần bấm đầu tiên
+  late bool fast = Progress.instance.read('teachFast') == true;
+  Timer? _timer;
+  Completer<void>? _sleep;
+
+  Say get say => steps[step].says[line];
+
+  @override
+  void initState() { super.initState(); speech.awake(true); }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (loading && _run == 0) { _run = 1; _load(); }
+  }
+  @override
+  void dispose() { _run++; _cancel(); Sound.stop(); speech.awake(false); super.dispose(); }
+
+  Future<void> _load() async {
+    final b = DefaultAssetBundle.of(context);
+    setState(() { loading = true; silent = false; });
+    try {
+      await Voices.forLesson(b, widget.g, lesson);
+    } catch (e) {
+      debugPrint('Chưa tải được giọng giảng: $e');
+      silent = true;
+    }
+    for (final a in {for (final s in steps) for (final x in s.says) ?x.asset}) {
+      try { own[a] = Uint8List.sublistView(await b.load('assets/$a')); } catch (e) { debugPrint('$a: $e'); }
+    }
+    if (!mounted) return;
+    setState(() => loading = false);
+    if (!waiting) _play();
+  }
+
+  void _cancel() {
+    _timer?.cancel();
+    final s = _sleep; _sleep = null;
+    if (s != null && !s.isCompleted) s.complete();
+  }
+  Future<void> _rest(int ms) {
+    _cancel();
+    final c = _sleep = Completer<void>();
+    _timer = Timer(Duration(milliseconds: ms), () { if (!c.isCompleted) c.complete(); });
+    return c.future;
+  }
+
+  int pauseOf(Say s) => fast ? s.wait * 7 ~/ 10 : s.wait;
+
+  Future<void> _play() async {
+    final my = ++_run;
+    _cancel();
+    paused = waiting = ended = false;
+    while (true) {
+      if (!mounted) return;
+      setState(() {});
+      final s = say;
+      if (s.text.isNotEmpty) await _speak(s);
+      if (my != _run) return;
+      await _rest(pauseOf(s));
+      if (my != _run || !mounted) return;
+      if (line + 1 < steps[step].says.length) { line++; }
+      else if (step + 1 < steps.length) { step++; line = 0; }
+      else { return setState(() => ended = true); }
+    }
+  }
+
+  /// Đọc một lời. Thiếu bản thu thì nhờ giọng của máy, máy im thì vẫn chờ đủ lâu để đọc chữ trên màn hình.
+  Future<void> _speak(Say s) async {
+    final b = own[s.asset] ?? Voices.clip(s.id);
+    final rate = s.rate * (fast ? 1.15 : 1);
+    if (b != null && Sound.enabled) {
+      if (await Sound.clip(b, rate)) return;
+      if (!mounted) return;
+    }
+    final my = _run, least = 500 + s.text.length * 60;
+    if (b == null && Sound.enabled) speech.say(s.text, .85 * rate, () {}, s.lang);
+    await _rest(b == null && Sound.enabled ? least + s.text.length * 30 : least);
+    if (my == _run && Sound.enabled) speech.hush();
+  }
+
+  void toggle() {
+    if (ended) return again();
+    if (loading) return;
+    if (waiting || paused) { _play(); return; }
+    _run++; _cancel(); Sound.stop();
+    setState(() => paused = true);
+  }
+  void go(int d) {
+    if (loading) return;
+    _run++; _cancel(); Sound.stop();
+    setState(() {
+      // Bấm lùi khi màn đang chạy dở thì dạy lại màn đó trước.
+      if (d < 0 && (ended || line > 1)) { line = 0; } else { step = (step + d).clamp(0, steps.length - 1); line = 0; }
+      ended = false;
+    });
+    _play();
+  }
+  void again() { step = line = 0; _play(); }
+  void speed() {
+    setState(() => fast = !fast);
+    Progress.instance.write('teachFast', fast);
+  }
+  void learned() {
+    Sound.stop(); Sound.sfx('win');
+    Progress.instance.complete('day/${widget.g.no}/${lesson.no}');
+    day.markLearned();
+    Navigator.pushReplacementNamed(context, '/g/${widget.g.no}/teach');
+  }
+
+  @override
+  Widget build(BuildContext context) => CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.mediaPlayPause): toggle,
+          const SingleActivator(LogicalKeyboardKey.mediaPlay): () { if (paused || waiting) toggle(); },
+          const SingleActivator(LogicalKeyboardKey.mediaPause): () { if (!paused) toggle(); },
+          const SingleActivator(LogicalKeyboardKey.mediaTrackNext): () => go(1),
+          const SingleActivator(LogicalKeyboardKey.mediaTrackPrevious): () => go(-1),
+        },
+        child: Scene(
+          title: 'Tự dạy: Bài số ${lesson.no}', tint: const Color(0xFFFFC98A),
+          child: loading ? _message('headphone', 'Đang chuẩn bị giọng giảng...', const [CircularProgressIndicator(color: pink)])
+              : waiting ? _message('sun_with_face', 'Bài số ${lesson.no} đã sẵn sàng', [BigButton('Bấm OK để bắt đầu', key: const ValueKey('start'), art: 'star', autofocus: true, onTap: _play)])
+              : ended ? _end() : _lesson(),
+        ),
+      );
+
+  Widget _message(String art, String text, List<Widget> more) => Center(child: SingleChildScrollView(child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Art(art, 120), const SizedBox(height: 12),
+          Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: pink)),
+          const SizedBox(height: 20), ...more,
+        ]))));
+
+  Widget _end() => _message('glowing_star', 'Học xong bài số ${lesson.no} rồi!', [
+        Wrap(spacing: 16, runSpacing: 16, alignment: WrapAlignment.center, children: [
+          BigButton('Dạy lại bài này', key: const ValueKey('again'), art: 'magic_wand', color: const Color(0xFFB388FF), autofocus: true, onTap: again),
+          if (widget.past == null) BigButton('Đã học, sang bài mới', key: const ValueKey('learned'), art: 'star', onTap: learned),
+        ]),
+        if (widget.past == null) const Padding(padding: EdgeInsets.only(top: 14),
+            child: Text('Chưa thuộc thì để mai học lại, bài vẫn còn ở đây.', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, color: ink))),
+      ]);
+
+  Widget _lesson() => LayoutBuilder(builder: (context, b) {
+        final wide = b.maxWidth > b.maxHeight * 1.1, tiny = b.maxHeight < 360;
+        final s = steps[step];
+        return Column(children: [
+          if (silent) Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Flexible(child: Text('Chưa tải được giọng giảng.', style: TextStyle(fontSize: 16, color: ink))),
+              TextButton(onPressed: () { _run++; _cancel(); Sound.stop(); _load(); }, child: const Text('Tải lại')),
+            ]),
+          ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 10, vertical: 4),
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  child: FittedBox(
+                    key: ValueKey(step),
+                    child: Container(
+                      width: wide ? 1040 : 460,
+                      constraints: BoxConstraints(minHeight: wide ? 440 : 400),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .93), borderRadius: BorderRadius.circular(36)),
+                      child: _Stage(s, say, wide, pauseOf(say), paused),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, tiny ? 2 : 8, 16, tiny ? 6 : 14),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(
+                  value: (step + line / s.says.length) / steps.length, minHeight: tiny ? 6 : 10, color: pink, backgroundColor: Colors.white)),
+              SizedBox(height: tiny ? 6 : 12),
+              FittedBox(child: Row(mainAxisSize: MainAxisSize.min, children: [
+                _button('Lùi lại', Icons.skip_previous_rounded, () => go(-1)),
+                const SizedBox(width: 14),
+                Squishy(
+                  key: const ValueKey('pause'), label: paused ? 'Dạy tiếp' : 'Tạm dừng', color: pink, radius: 26, autofocus: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6), onTap: toggle,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, color: Colors.white, size: 38), const SizedBox(width: 6),
+                    Text(paused ? 'Dạy tiếp' : 'Tạm dừng', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ]),
+                ),
+                const SizedBox(width: 14),
+                _button('Qua phần sau', Icons.skip_next_rounded, () => go(1)),
+                const SizedBox(width: 14),
+                Squishy(
+                  key: const ValueKey('speed'), label: 'Tốc độ', radius: 26, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), onTap: speed,
+                  child: Text(fast ? 'Nhanh' : 'Chậm', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)),
+                ),
+              ])),
+            ]),
+          ),
+        ]);
+      });
+
+  Widget _button(String label, IconData icon, VoidCallback f) => Squishy(
+      label: label, radius: 26, padding: const EdgeInsets.all(6), onTap: f, child: Icon(icon, color: pink, size: 38));
+}
+
+const _en = TextStyle(fontFamily: 'Andika', height: 1.3, color: ink);
+const _vi = TextStyle(fontSize: 30, height: 1.25, fontWeight: FontWeight.w600, color: Color(0xFF8A5FA0));
+
+/// Phần nội dung to ở giữa màn hình, đổi theo lời đang đọc.
+class _Stage extends StatelessWidget {
+  final TeachStep s;
+  final Say say;
+  final bool wide, paused;
+  final int rest;
+  const _Stage(this.s, this.say, this.wide, this.rest, this.paused);
+
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+        if (s.show != Show.title && s.show != Show.quiz) Text(s.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: pink)),
+        switch (s.show) { Show.title => _title(), Show.word => _word(), Show.recap => _recap(), Show.sentence => _sentence(), Show.reading => _reading(), Show.quiz => _quiz() },
+        if (s.show != Show.title) SizedBox(height: 66, child: Center(child: _turn())),
+      ]);
+
+  /// Nhắc đến lượt học sinh, hoặc lời cô đang nói.
+  Widget _turn() => switch (say.cue) {
+        Cue.turn => const Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.mic_rounded, color: Color(0xFFF0307F), size: 42), SizedBox(width: 8),
+            Text('Đọc theo nào!', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFFF0307F)))]),
+        Cue.think => say.text.isNotEmpty || paused ? const Text('Nghĩ xem nào...', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: pink))
+            : TweenAnimationBuilder<double>(
+                tween: Tween(begin: 1, end: 0), duration: Duration(milliseconds: rest),
+                builder: (_, v, _) => Row(mainAxisSize: MainAxisSize.min, children: [
+                  SizedBox(width: 44, height: 44, child: CircularProgressIndicator(value: v, strokeWidth: 7, color: pink, backgroundColor: softPink)),
+                  const SizedBox(width: 12),
+                  Text('${max(1, (v * rest / 1000).ceil())}', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: pink)),
+                ])),
+        _ => say.lang == 'vi'
+            ? SizedBox(width: wide ? 980 : 410, child: Text(say.text, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 21, height: 1.25, color: ink)))
+            : const Icon(Icons.volume_up_rounded, color: pink, size: 40),
+      };
+
+  Widget _title() => Column(mainAxisSize: MainAxisSize.min, children: [
+        Art(s.art, 170), const SizedBox(height: 10),
+        Text(s.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 56, height: 1.2, fontWeight: FontWeight.w800, color: pink)),
+        Text(s.sub, textAlign: TextAlign.center, style: _vi),
+        const SizedBox(height: 16),
+        Text(say.text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, color: ink)),
+      ]);
+
+  Widget _word() {
+    final w = s.word!, size = wide ? 330.0 : 230.0;
+    final width = !wide ? 410.0 : w.image == null ? 940.0 : 600.0;
+    final spelling = say.mark >= 0 && say.mark < 100;
+    final text = Column(mainAxisSize: MainAxisSize.min, children: [
+      SizedBox(width: width, child: FittedBox(fit: BoxFit.scaleDown, child: Text.rich(TextSpan(style: _en.copyWith(fontSize: wide ? 104 : 76), children: [
+        if (!spelling) TextSpan(text: w.en)
+        else for (var i = 0; i < w.say.length; i++)
+          TextSpan(text: w.say[i], style: TextStyle(color: i == say.mark ? const Color(0xFFF0307F) : i < say.mark ? ink : const Color(0x555B3A6B))),
+      ])))),
+      if (w.ipa.isNotEmpty) Text('/${w.ipa.replaceAll('/', '')}/', textAlign: TextAlign.center, style: _en.copyWith(fontSize: 26, color: const Color(0xFFAB8BBB))),
+      SizedBox(width: width, child: Text(w.vi, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: _vi.copyWith(fontSize: w.vi.length > 40 ? 28 : 38))),
+      if (s.lines.isNotEmpty) AnimatedOpacity(
+        opacity: say.mark == 100 ? 1 : 0, duration: const Duration(milliseconds: 300),
+        child: Container(
+          width: width, margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: const Color(0xFFFFF3C4), borderRadius: BorderRadius.circular(22)),
+          child: Column(children: [
+            Text(s.lines[0], textAlign: TextAlign.center, style: _en.copyWith(fontSize: 28)),
+            Text(s.lines[1], textAlign: TextAlign.center, style: _vi.copyWith(fontSize: 21)),
+          ]),
+        ),
+      ),
+    ]);
+    if (w.image == null) return text;
+    final pic = SizedBox(width: size, height: size, child: WordPicture(w));
+    return wide ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [pic, const SizedBox(width: 30), text]) : Column(children: [pic, const SizedBox(height: 8), text]);
+  }
+
+  Widget _recap() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Wrap(spacing: 12, runSpacing: 12, alignment: WrapAlignment.center, children: [
+          for (final (i, w) in s.words.indexed)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              width: wide ? 236 : 200, height: 104, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(color: i == say.mark ? const Color(0xFFFFE08A) : softPink, borderRadius: BorderRadius.circular(22)),
+              child: Row(children: [
+                if (w.image != null) ...[SizedBox(width: 74, height: 74, child: WordPicture(w)), const SizedBox(width: 8)],
+                Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 230),
+                  child: Column(children: [
+                    Text(w.en, textAlign: TextAlign.center, style: _en.copyWith(fontSize: 30)),
+                    Text(w.vi, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: _vi.copyWith(fontSize: 18)),
+                  ]),
+                ))),
+              ]),
+            ),
+        ]),
+      );
+
+  Widget _sentence() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 26),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Art('speech_balloon', 90), const SizedBox(height: 14),
+          Text(s.lines[0], textAlign: TextAlign.center, style: _en.copyWith(fontSize: wide ? 54 : 38)),
+          const SizedBox(height: 12),
+          Text(s.lines[1], textAlign: TextAlign.center, style: _vi),
+        ]),
+      );
+
+  Widget _reading() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Text.rich(TextSpan(children: [
+          for (final (i, x) in s.lines.indexed)
+            TextSpan(text: '$x ', style: TextStyle(
+                color: say.mark < 0 || i == say.mark ? ink : const Color(0x775B3A6B),
+                backgroundColor: i == say.mark ? const Color(0xFFFFE08A) : null)),
+        ]), style: _en.copyWith(fontSize: wide ? 36 : 25, height: 1.45)),
+      );
+
+  Widget _quiz() {
+    final open = say.cue == Cue.reveal;
+    final long = s.lines.any((o) => o.length > 26);
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Text(open && s.sub.isNotEmpty ? s.sub : s.title, textAlign: TextAlign.center, style: _en.copyWith(fontSize: wide ? 44 : 31)),
+      const SizedBox(height: 20),
+      Wrap(spacing: 16, runSpacing: 14, alignment: WrapAlignment.center, children: [
+        for (final (i, o) in s.lines.indexed)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            width: long || !wide ? (wide ? 760 : 400) : 300, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: open && i == s.answer ? const Color(0xFFB9F0CF) : !open && i == say.mark ? const Color(0xFFFFE08A) : softPink,
+              borderRadius: BorderRadius.circular(24)),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              if (open && i == s.answer) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.check_circle_rounded, color: Color(0xFF1B8A4B), size: 34)),
+              Flexible(child: Text(o, textAlign: TextAlign.center, style: _en.copyWith(fontSize: 31, color: open && i != s.answer ? const Color(0x775B3A6B) : ink))),
+            ]),
+          ),
+      ]),
+      const SizedBox(height: 10),
+    ]);
+  }
+}

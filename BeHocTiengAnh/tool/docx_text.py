@@ -91,6 +91,7 @@ class Doc:
         if on(g('vanish')): return []
         col = g('color'); col = (col.get(W + 'val') or '').upper() if col is not None else ''
         hi = g('highlight'); hi = hi is not None and hi.get(W + 'val') not in ('none', 'white')
+        sh = g('shd'); hi = hi or (sh is not None and (sh.get(W + 'fill') or '').upper() in ('FFFF00', '00FFFF', '00FF00'))  # tô nền kiểu shading
         def warm(c): return len(c) == 6 and re.fullmatch('[0-9A-F]{6}', c) and int(c[:2], 16) > 170 and int(c[2:4], 16) < 110 and int(c[4:], 16) < 110
         f = (B if flag('b') else '') + (U if flag('u') else '') + (I if flag('i') else '') + (C if hi or warm(col) else '')
         out = []

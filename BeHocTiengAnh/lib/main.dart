@@ -8,6 +8,7 @@ import 'games/match.dart';
 import 'games/memory.dart';
 import 'games/spell.dart';
 import 'games/trace.dart';
+import 'remote.dart';
 import 'screens/book.dart';
 import 'screens/daily.dart';
 import 'screens/grades.dart';
@@ -17,6 +18,7 @@ import 'screens/movie.dart';
 import 'screens/exams.dart';
 import 'screens/papers.dart';
 import 'screens/task.dart';
+import 'screens/teach.dart';
 import 'screens/test.dart';
 import 'screens/unit.dart';
 import 'screens/retry.dart';
@@ -100,6 +102,9 @@ Widget _gradePage(Grade g, List<String> p) {
     case 'today':
       final ok = n != null && n >= 1 && n <= Daily.open(g).learned.length;
       return DailyScreen(g, past: ok ? n : null);
+    case 'teach':
+      final ok = n != null && n >= 1 && n <= Daily.open(g).learned.length;
+      return TeachScreen(g, past: ok ? n : null);
     case 'review': return ReviewScreen(g);
     case 'exams' when g.no > 2: return p.length > 1 ? ExamScreen(g.no, p[1]) : ExamsScreen(g.no);
     case 'audio': return AudioScreen('Băng nghe lớp ${g.no}', g.audio);
@@ -138,11 +143,14 @@ Route<dynamic> _route(String name) => PageRouteBuilder(
 
 class App extends StatelessWidget {
   const App({super.key});
+  static final nav = GlobalKey<NavigatorState>();
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Bé Học Tiếng Anh',
         debugShowCheckedModeBanner: false,
         theme: _theme,
+        navigatorKey: nav,
+        builder: (_, child) => Remote(nav: nav, child: child!),
         onGenerateRoute: (s) => _route(s.name ?? '/'),
         onGenerateInitialRoutes: (name) {
           final p = Uri.parse(name).pathSegments;

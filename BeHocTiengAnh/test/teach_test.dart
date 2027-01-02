@@ -1,0 +1,169 @@
+import 'dart:io';
+import 'dart:math';
+import 'package:be_hoc_tieng_anh/daily.dart';
+import 'package:be_hoc_tieng_anh/data.dart';
+import 'package:be_hoc_tieng_anh/main.dart';
+import 'package:be_hoc_tieng_anh/remote.dart';
+import 'package:be_hoc_tieng_anh/screens/daily.dart';
+import 'package:be_hoc_tieng_anh/screens/home.dart';
+import 'package:be_hoc_tieng_anh/screens/teach.dart';
+import 'package:be_hoc_tieng_anh/state.dart';
+import 'package:be_hoc_tieng_anh/teach.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Không tải giọng thật trong test giao diện.
+class _Quiet extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) => key.startsWith('assets/book/v/') || key.startsWith('assets/book/say/')
+      ? Future.value(ByteData.sublistView(Uint8List.fromList([2, 0, 0, 0, 123, 125]))) : rootBundle.load(key);
+}
+
+Future<TeachScreenState> start(WidgetTester t, int g, {bool touched = true}) async {
+  Remote.touched = touched;
+  await t.pumpWidget(DefaultAssetBundle(key: UniqueKey(), bundle: _Quiet(), child: MaterialApp(
+      theme: ThemeData(fontFamily: 'Baloo', fontFamilyFallback: const ['Andika']),
+      onGenerateRoute: (s) => MaterialPageRoute(settings: s, builder: (_) => pageFor(s.name!)), home: TeachScreen(grades[g]!))));
+  for (var i = 0; i < 30; i++) { await t.pump(const Duration(milliseconds: 20)); }
+  return t.state<TeachScreenState>(find.byType(TeachScreen));
+}
+
+Future<void> close(WidgetTester t) async { await t.pumpWidget(const SizedBox()); await t.pump(const Duration(seconds: 1)); }
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    for (var g = 1; g <= 9; g++) { grades[g] = Grade.parse(g, File('assets/book/g$g/data.json').readAsStringSync()); }
+    for (final (name, file) in [('Baloo', 'Baloo2'), ('Andika', 'Andika')]) {
+      await (FontLoader(name)..addFont(rootBundle.load('assets/fonts/$file.ttf'))).load();
+    }
+  });
+  setUp(() async {
+    Sound.enabled = false;
+    SharedPreferences.setMockInitialValues({});
+    await Progress.instance.load();
+  });
+
+  test('mọi lời giảng của mọi bài đều có bản thu trong gói của bài đó', () {
+    final files = <String, Map<String, Uint8List>>{};
+    Map<String, Uint8List> pack(String p) => files[p] ??= readPack(ByteData.sublistView(File('assets/book/v/$p.bin').readAsBytesSync()));
+    for (var n = 1; n <= 9; n++) {
+      final g = grades[n]!, m = VoiceMap(g), w = TeachWriter(g), r = Random(n);
+      final done = <Lesson>[];
+      for (var i = 0; i < 150; i++) {
+        final l = Daily.compose(g, done, r);
+        done.add(l);
+        final have = {for (final p in m.of(l)) ...pack(p).keys};
+        for (final s in w.script(l)) { for (final x in s.says) {
+          if (x.text.isNotEmpty) expect(have, contains(x.id), reason: 'lớp $n bài ${l.no}: ${x.lang} ${x.text}');
+        } }
+      }
+      expect(w.script(Lesson(999, '2027-01-01', [], [], [], [])).first.says.first.id, isIn(pack(m.packs.keys.first)));
+    }
+    for (final f in Directory('assets/book/v').listSync().whereType<File>()) {
+      for (final c in pack(f.uri.pathSegments.last.replaceAll('.bin', '')).values) { expect(clipMs(c), inInclusiveRange(300, 20000)); }
+    }
+  });
+
+  test('cách đọc câu hỏi và nghĩa', () {
+    expect(spokenVi('đứng; chỗ đứng'), 'đứng, chỗ đứng');
+    expect(spokenVi('(tên riêng của người)'), 'tên riêng của người');
+    expect(spokenVi('vâng/có (thân mật)'), 'vâng hoặc có');
+    expect(fullAnswer('du_k: điền chữ còn thiếu.', 'c'), 'duck');
+    expect(fullAnswer('___ you at home?', 'were'), 'Were you at home?');
+    expect(fullAnswer("She's having ___. (mì)", 'noodles'), "She's having noodles.");
+    expect(sentencesOf('Hi, I am Mr. Brown. I like tea! Do you?'), ['Hi, I am Mr. Brown.', 'I like tea!', 'Do you?']);
+    expect(clipId('en', 'cat'), isNot(clipId('vi', 'cat')));
+  });
+
+  testWidgets('bấm một lần là dạy từ đầu đến hết, không cần bấm thêm', (t) async {
+    for (final g in [1, 6]) {
+      final s = await start(t, g);
+      final seen = <int>{};
+      var sec = 0;
+      while (!s.ended && sec < 3600) { seen.add(s.step); await t.pump(const Duration(seconds: 1)); sec++; }
+      expect(s.ended, isTrue); expect(seen.length, s.steps.length);
+      debugPrint('lớp $g: ${s.steps.length} màn, khoảng ${(sec / 60).toStringAsFixed(1)} phút');
+      expect(sec, greaterThan(120));
+      expect(Daily.open(grades[g]!).learned, isEmpty, reason: 'không tự đánh dấu đã học');
+      await t.pump(const Duration(seconds: 1));
+      await t.tap(find.byKey(const ValueKey('learned')));
+      for (var i = 0; i < 40; i++) { await t.pump(const Duration(milliseconds: 50)); }
+      expect(Daily.open(grades[g]!).learned.length, 1);
+      expect(t.state<TeachScreenState>(find.byType(TeachScreen)).lesson.no, 2);
+      await close(t);
+    }
+  });
+
+  testWidgets('tạm dừng, qua phần sau, lùi, và nút bắt đầu khi chưa chạm màn hình', (t) async {
+    var s = await start(t, 3, touched: false);
+    expect(s.waiting, isTrue);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter); await t.pump();
+    expect(s.waiting, isFalse);
+    await close(t);
+    s = await start(t, 3);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter); await t.pump(); // OK trên remote = tạm dừng
+    expect(s.paused, isTrue);
+    final at = (s.step, s.line);
+    await t.pump(const Duration(seconds: 60));
+    expect((s.step, s.line), at);
+    s.toggle(); await t.pump(); expect(s.paused, isFalse);
+    s.go(1); await t.pump(); expect((s.step, s.line), (1, 0));
+    s.go(-1); await t.pump(); expect(s.step, 0);
+    await t.pump(const Duration(seconds: 30)); expect(s.step, greaterThan(0));
+    await close(t);
+  });
+
+  for (final size in const [Size(320, 568), Size(390, 844), Size(667, 375), Size(568, 320), Size(820, 1180), Size(1280, 720), Size(1920, 1080)]) {
+    testWidgets('Tự dạy không tràn màn hình $size', (t) async {
+      t.view.physicalSize = size; t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      for (var g = 1; g <= 9; g++) {
+        for (var k = 0; k < 20; k++) { Daily.open(grades[g]!, Random(k)).markLearned(Random(k + 50)); }
+        final s = await start(t, g);
+        for (var i = 0; i < s.steps.length; i++) {
+          s.step = i; s.line = s.steps[i].says.length - 2 < 0 ? 0 : s.steps[i].says.length - 2;
+          s.toggle(); await t.pump(const Duration(milliseconds: 400));
+          if (s.paused) s.toggle();
+          await t.pump(const Duration(milliseconds: 30));
+          expect(t.takeException(), isNull, reason: 'lớp $g màn $i');
+        }
+        await close(t);
+      }
+    });
+  }
+
+  testWidgets('chỉ dùng mũi tên và OK: từ trang chủ vào Tự dạy, Back để quay lại', (t) async {
+    t.view.physicalSize = const Size(1280, 720); t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Remote.touched = false;
+    await t.pumpWidget(DefaultAssetBundle(bundle: _Quiet(), child: const App()));
+    Future<void> key(LogicalKeyboardKey k) async { await t.sendKeyEvent(k); for (var i = 0; i < 12; i++) { await t.pump(const Duration(milliseconds: 50)); } }
+    await key(LogicalKeyboardKey.arrowDown); await key(LogicalKeyboardKey.enter);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    String? focused() => FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<Semantics>()?.properties.label;
+    for (var i = 0; i < 6 && !(focused() ?? '').startsWith('Tự dạy'); i++) { await key(LogicalKeyboardKey.arrowDown); }
+    expect(focused(), startsWith('Tự dạy'));
+    await key(LogicalKeyboardKey.enter);
+    final s = t.state<TeachScreenState>(find.byType(TeachScreen));
+    expect(s.waiting, isFalse); expect(s.paused, isFalse);
+    await key(LogicalKeyboardKey.arrowRight); await key(LogicalKeyboardKey.select);
+    expect(s.step, greaterThan(0));
+    await key(LogicalKeyboardKey.escape);
+    expect(find.byType(TeachScreen), findsNothing); expect(find.byType(HomeScreen), findsOneWidget);
+    // Xuống hết trang chủ: nút ngoài màn hình cũng tới được.
+    for (var i = 0; i < 25; i++) { await key(LogicalKeyboardKey.arrowDown); }
+    expect(focused(), 'Ôn tập 4', reason: 'đang ở ${focused()}');
+    await close(t);
+  });
+
+  testWidgets('trang bài học có nút Tự dạy', (t) async {
+    await start(t, 2);
+    Navigator.of(t.element(find.byType(TeachScreen))).pushNamed('/g/2/today');
+    for (var i = 0; i < 20; i++) { await t.pump(const Duration(milliseconds: 50)); }
+    expect(find.descendant(of: find.byType(DailyScreen), matching: find.text('Tự dạy bài này')), findsOneWidget);
+    await close(t);
+  });
+}

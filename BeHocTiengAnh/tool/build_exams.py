@@ -80,8 +80,8 @@ def term(s):
     return k, half
 
 GROUPS = [('unit', 'Phiếu theo bài', 'sunflower'), ('tu', 'Kiểm tra theo bài', 'artist_palette'), ('15', 'Đề 15 phút', 'rocket'), ('gk1', 'Giữa kì 1', 'trophy'), ('ck1', 'Cuối kì 1', 'trophy'), ('gk2', 'Giữa kì 2', 'trophy'), ('ck2', 'Cuối kì 2', 'trophy'),
-          ('nghe', 'Luyện nghe', 'headphone'), ('noi', 'Luyện nói', 'microphone'), ('np', 'Ngữ pháp, chuyên đề', 'books'), ('dc', 'Ôn tập, đề cương', 'rainbow'), ('hsg', 'Học sinh giỏi', 'crown'), ('10', 'Ôn thi vào 10', 'crown'), ('khac', 'Bài tập tổng hợp', 'pencil')]
-ONE = {'unit': 'Phiếu', 'tu': 'Kiểm tra', '15': 'Đề 15 phút số', 'gk1': 'Giữa kì 1 số', 'ck1': 'Cuối kì 1 số', 'gk2': 'Giữa kì 2 số', 'ck2': 'Cuối kì 2 số', 'nghe': 'Bài nghe', 'noi': 'Bài nói', 'np': 'Chuyên đề', 'dc': 'Ôn tập', 'hsg': 'Đề học sinh giỏi', '10': 'Đề ôn vào 10 số', 'khac': 'Bài tập'}
+          ('nghe', 'Luyện nghe', 'headphone'), ('noi', 'Luyện nói', 'microphone'), ('np', 'Ngữ pháp, chuyên đề', 'books'), ('dc', 'Ôn tập, đề cương', 'rainbow'), ('hsg', 'Học sinh giỏi', 'crown'), ('10', 'Ôn thi vào 10', 'crown'), ('khac', 'Bài tập tổng hợp', 'pencil'), ('key', 'Đáp án (bố mẹ xem)', 'books')]
+ONE = {'unit': 'Phiếu', 'tu': 'Kiểm tra', '15': 'Đề 15 phút số', 'gk1': 'Giữa kì 1 số', 'ck1': 'Cuối kì 1 số', 'gk2': 'Giữa kì 2 số', 'ck2': 'Cuối kì 2 số', 'nghe': 'Bài nghe', 'noi': 'Bài nói', 'np': 'Chuyên đề', 'dc': 'Ôn tập', 'hsg': 'Đề học sinh giỏi', '10': 'Đề ôn vào 10 số', 'khac': 'Bài tập', 'key': 'Đáp án'}
 def kind(path, title, g, head):
     full = asc(path); name = asc(path.split('/')[-1]); t = asc(title); u = unit(title, g) or (unit(path.split('/')[-1], g) or unit('/'.join(path.split('/')[-2:-1]), g) if not re.match(r'(practice )?test|de ', t) else 0)
     test = bool(re.search(r'\btest|\bde\b|kiem tra|exam', t + ' ' + name)) and not re.search('tu vung|ngu phap', name)
@@ -326,11 +326,12 @@ def emit(keep, PDFS, src):
         # phiếu dạng trang ảnh
         for path, f, n in PDFS:
             if int(path[0]) != g or not picked(path): continue
-            d = pymupdf.open(f); u = unit(path.split('/')[-1], g); step = 24; nm = label({'title': '', 'path': path})
+            d = pymupdf.open(f); u = unit(path.split('/')[-1], g); step = 24; ky = iskey(path); nm = label({'title': next((d for d in path.split('/')[-2:0:-1] if len(asc(d)) > 12 and 'FILE RIENG' not in d), '') if ky else '', 'path': path})
+            keep_p = [j for j in range(n) if g <= 5 or j not in BLANK.get(f, ())]; n = len(keep_p)  # bỏ trang trắng; lớp 3-5 giữ nguyên vì bé có thể đã vẽ lên
             for k, a in enumerate(range(0, n, step)):
                 b = min(n, a + step); i = 'x' + hashlib.sha1((path + str(a)).encode()).hexdigest()[:7]
-                for j in range(a, b): PAGES.append((f, j, f'{A}/g{g}/p/{i}_{j - a}.webp'))
-                kd = 'unit' if u else kind(path, '', g, '')[0]; no = sum(x['unit'] == u for x in groups[kd]) + 1
+                for j in range(a, b): PAGES.append((f, keep_p[j], f'{A}/g{g}/p/{i}_{j - a}.webp'))
+                kd = 'key' if ky else 'unit' if u else kind(path, '', g, '')[0]; no = sum(x['unit'] == u for x in groups[kd]) + 1
                 groups[kd].append({'id': i, 'title': (f'Bài {u} · {ONE[kd]} {no}' if u else f'{ONE[kd]} {no}'), 'note': nm + (f' · trang {a + 1}-{b}' if n > step else ''), 'unit': u, 'p': b - a, 'tracks': []})
                 total['p', g] += b - a
         for v in groups.values(): v.sort(key=lambda x: x['unit'])
@@ -364,7 +365,18 @@ PAGES = []
 def E_ORDER(keep): return sorted(keep, key=lambda e: (e['path'].count('/') > 99, e['path'].rsplit('/', 1)[0], [int(x) if x.isdigit() else x for x in re.split(r'(\d+)', e['path'])] and e['path'], e.get('n', 0)))
 def parse_key(k): return k
 SKIP_PDF = re.compile(r'student book|sgk tieng anh 9|mind ?map|reading compreh|luyen chuyen sau|ngu phap tu vung|the tu |key|dap an|bai tap tu vung global 4|de hkii global success|tieng anh \d global success')
-def picked(path): return int(path[0]) <= 5 and not SKIP_PDF.search(asc(path))
+# twin.json: mức giống nhau giữa PDF ảnh và file Word giống nhất (nhận dạng chữ 8 trang mẫu). Từ .33 là cùng một cuốn, đã có dạng chữ.
+TWIN = {p: (s, h) for s, _, _, p, _, h in json.load(open(S + '/twin.json', encoding='utf-8'))} if os.path.exists(S + '/twin.json') else {}
+BOOK = re.compile(r'sach giao vien|sgk|sach bai tap|\bsbt\b|mind ?map|student book|^tieng anh \d global success pdf$')
+KEY = re.compile(r'\bkeys?\d*\b|dap an|\bda pdf$|\bd a pdf$')
+iskey = lambda path: bool(KEY.search(asc(path.split('/')[-1])))
+once = set()
+BLANK = json.load(open(S + '/blank.json')) if os.path.exists(S + '/blank.json') else {}  # {file: [trang trắng]}
+def picked(path):
+    s, h = TWIN.get(path, (1, ''))
+    if int(path[0]) <= 5 and not iskey(path): return not SKIP_PDF.search(asc(path))
+    if s >= .33 or h in once or (BOOK.search(asc(path.split("/")[-1])) and not iskey(path)) or 'sach bai tap gs9' in asc(path): return False
+    once.add(h); return True
 
 def draw(ch):
     import pymupdf

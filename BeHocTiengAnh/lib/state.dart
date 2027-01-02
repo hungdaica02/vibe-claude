@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'book_bundle.dart';
 import 'data.dart';
 import 'speech.dart' as speech;
+import 'teach.dart';
 
 /// Sao đã đạt, mỗi hoạt động hoàn thành được một sao (khoá dạng "3/learn").
 class Progress extends ChangeNotifier {
@@ -125,10 +127,22 @@ class Sound {
     paused.value = false;
     if (!enabled) return;
     speech.hush();
+    _clipEnd(false);
+    _clip?.stop();
     if (asset.startsWith('tts:')) {
       await _voice?.stop();
       if (my != _ticket) return;
       playing.value = asset;
+      // Tivi và một số máy không có giọng tiếng Anh: dùng bản thu sẵn.
+      if (!speech.hasEnglish && currentGrade != null) {
+        final l = await Voices.english(bookBundle, currentGrade!, asset.substring(4));
+        if (my != _ticket) return;
+        if (l != null) {
+          for (final x in l) { await clip(x, 1); if (my != _ticket) return; }
+          playing.value = null;
+          return;
+        }
+      }
       // Máy tự đọc; lớp nhỏ đọc chậm hơn.
       speech.say(asset.substring(4), (currentGrade?.no ?? 1) < 6 ? .82 : .92, () { if (my == _ticket) playing.value = null; });
       return;
@@ -158,8 +172,38 @@ class Sound {
     }
   }
 
+  static AudioPlayer? _clip;
+  static Completer<bool>? _clipDone;
+  static void _clipEnd(bool ok) {
+    final c = _clipDone; _clipDone = null;
+    if (c != null && !c.isCompleted) c.complete(ok);
+  }
+
+  /// Phát một bản thu ngắn, xong khi đọc hết. Trả false nếu không phát được hoặc bị ngắt.
+  static Future<bool> clip(Uint8List mp3, double rate) async {
+    if (!enabled) return false;
+    _clipEnd(false);
+    final c = _clipDone = Completer<bool>();
+    final p = _clip ??= AudioPlayer()..onPlayerComplete.listen((_) => _clipEnd(true));
+    // Hẹn giờ dự phòng: trình duyệt quên báo hết thì bài giảng vẫn chạy tiếp.
+    final late = Timer(Duration(milliseconds: (clipMs(mp3) / rate).round() + 4000), () { if (!c.isCompleted) c.complete(true); });
+    try {
+      await p.stop();
+      if (!c.isCompleted) { await p.play(BytesSource(mp3, mimeType: 'audio/mpeg')); await p.setPlaybackRate(rate); }
+      if (c.isCompleted && _clipDone == null) await p.stop();
+      return await c.future;
+    } catch (e) {
+      debugPrint('Không phát được lời giảng: $e');
+      return false;
+    } finally {
+      late.cancel();
+    }
+  }
+
   static Future<void> stop() async {
     _ticket++;
+    _clipEnd(false);
+    _clip?.stop();
     paused.value = false;
     playing.value = null;
     if (enabled) speech.hush();

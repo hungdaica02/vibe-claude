@@ -2,6 +2,7 @@
 
 Web app Flutter học tiếng Anh lớp 1 đến lớp 9 theo sách Global Success. Mỗi lớp có Bài Học Hôm Nay,
 Ôn Tập Hôm Nay, trò chơi từ vựng, luyện nghe, nói, đọc, viết, cùng sách, phiếu và băng nghe.
+**Tự dạy** (cho tivi): bấm một lần, app tự giảng hết Bài Học Hôm Nay có tiếng; cả app dùng được bằng mũi tên, OK, Back của remote.
 Lớp 3-9 có thêm kho đề và phiếu: bấm chọn, gõ vào chỗ trống, chấm điểm câu có đáp án.
 
 Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (không cần mã)
@@ -43,8 +44,21 @@ Muốn thêm câu hỏi thì sửa `tool/content/gN.txt` rồi chạy lại `bui
 
 Kho đề và phiếu lớp 3-9: `tool/build_exams.py` chạy lần lượt `parse`, `write`, `pages` (`write` xoá ảnh trang cũ nên luôn chạy
 `pages` ngay sau). `tool/docx_text.py` đọc file Word, `tool/exam.py` tách câu và dò đáp án. Đổi dữ liệu thì chạy thêm
-`sh tool/exams_all.sh` để vẽ thử mọi đề ở màn hẹp. Băng nghe và ảnh trang của kho đề (`book_enc/gN/a/x*`, `book_enc/gN/p/x*`)
+`sh tool/exams_all.sh` để vẽ thử mọi đề ở màn hẹp. Băng nghe và ảnh trang của kho đề (`book_enc/gN/a/`, `book_enc/gN/p/x*`)
 không nằm trên GitHub Pages vì giới hạn 1 GB; app tải thẳng từ repo (`lib/book_bundle.dart`), nên repo phải để công khai.
+
+## Tự dạy và giọng giảng
+
+`lib/teach.dart` soạn lời giảng, `lib/screens/teach.dart` là màn hình, `lib/remote.dart` xử lý phím remote. Giọng thu sẵn vì trình duyệt
+tivi thường không có giọng đọc. Đổi lời giảng hoặc từ, câu, câu hỏi thì thu lại (chỉ thu phần mới):
+
+```
+flutter test --no-pub tool/voice_list.dart        # danh sách lời -> build/voice/list.json
+python tool/build_voice.py <thư mục giọng>        # -> assets/book/v/*.bin, cách lấy giọng ghi ở đầu file
+```
+
+Sau đó khoá `book_enc/`. Test `test/teach_test.dart` báo nếu có lời thiếu bản thu. `book_enc/v/` cũng được tải thẳng từ repo.
+Giọng: Piper, [VAIS1000](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium) (CC BY 4.0) và LJ Speech (phạm vi công cộng).
 
 Luật soạn bài hằng ngày ở `lib/daily.dart`, ngân hàng câu hỏi ở `lib/tasks.dart`.
 Giọng đọc và chấm phát âm dùng tính năng có sẵn của trình duyệt (`lib/speech_web.dart`, `web/index.html`).

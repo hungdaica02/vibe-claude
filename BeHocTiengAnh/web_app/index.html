@@ -36,7 +36,20 @@
     // Giọng đọc tiếng Anh và nhận giọng nói có sẵn trong trình duyệt; gọi từ lib/speech_web.dart.
     window.beSpeech = (() => {
       const S = window.speechSynthesis, R = window.SpeechRecognition || window.webkitSpeechRecognition;
-      let now = null, rec = null;
+      let now = null, rec = null, awake = false, held = null;
+      // Giữ màn hình sáng khi "Tự dạy" đang chạy; máy không hỗ trợ thì bỏ qua.
+      const lock = async () => {
+        try {
+          if (awake && !document.hidden && navigator.wakeLock && !held) {
+            held = await navigator.wakeLock.request('screen');
+            held.addEventListener('release', () => { held = null; });
+          }
+          if (!awake && held) await held.release();
+        } catch (e) { held = null; }
+      };
+      document.addEventListener('visibilitychange', lock);
+      // Nút Back trên remote Samsung (10009) và LG (461) không có tên phím chuẩn.
+      addEventListener('keydown', e => { if (e.keyCode === 10009 || e.keyCode === 461) { e.preventDefault(); history.back(); } }, true);
       const voice = () => {
         const v = S ? S.getVoices().filter(x => /^en[-_]/i.test(x.lang)) : [];
         const good = [/Natural/i, /Google UK English Female/i, /Google US/i, /Samantha|Serena|Kate|Karen/i, /Zira|Hazel/i];
@@ -46,12 +59,14 @@
       if (S) S.getVoices();
       return {
         canListen: !!R,
-        say(text, rate, done) {
+        get hasEnglish() { return !!voice(); },
+        awake(on) { awake = on; lock(); },
+        say(text, rate, done, lang) {
           if (!S) return done();
           S.cancel();
-          const u = now = new SpeechSynthesisUtterance(text), v = voice();
+          const u = now = new SpeechSynthesisUtterance(text), v = lang === 'vi' ? S.getVoices().find(x => /^vi/i.test(x.lang)) : voice();
           if (v) u.voice = v;
-          u.lang = v ? v.lang : 'en-GB'; u.rate = rate;
+          u.lang = v ? v.lang : lang === 'vi' ? 'vi-VN' : 'en-GB'; u.rate = rate;
           u.onend = u.onerror = () => { if (now === u) { now = null; done(); } };
           S.speak(u);
         },
@@ -80,6 +95,6 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js?v=ff98ef6a5e" async></script>
+  <script src="flutter_bootstrap.js?v=3bc4f41d7c" async></script>
 </body>
 </html>

@@ -58,6 +58,11 @@ class DailyScreenState extends State<DailyScreen> {
                 Text('${s.words.length} từ, ${s.sents.length} mẫu câu${s.reads.isEmpty ? '' : ', 1 bài đọc'}. Bắt đầu ngày ${d[2]}/${d[1]}.', style: const TextStyle(fontSize: 16, color: ink)),
               ])),
             ])),
+            const SizedBox(height: 16),
+            Center(child: BigButton('Tự dạy bài này', art: 'microphone', color: const Color(0xFF8E5BE8), onTap: () {
+              Sound.stop();
+              Navigator.pushNamed(context, '/g/${widget.g.no}/teach${old ? '/${l.no}' : ''}').then((_) { if (mounted && !old) setState(day.reload); });
+            })),
             _title('books', '1. Từ mới', 'Chạm vào từ để nghe'),
             LayoutBuilder(builder: (_, b) {
               final cols = b.maxWidth > 560 ? 2 : 1;
@@ -194,7 +199,7 @@ class ReviewScreenState extends State<ReviewScreen> {
                 const Text('Muốn làm bao nhiêu câu?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)),
                 const SizedBox(height: 10),
                 SizedBox(width: 150, child: TextField(
-                  controller: box, keyboardType: TextInputType.number, textAlign: TextAlign.center, onChanged: (_) => setState(() {}),
+                  key: const ValueKey('count'), controller: box, keyboardType: TextInputType.number, textAlign: TextAlign.center, onChanged: (_) => setState(() {}),
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
                   style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: ink),
                   decoration: InputDecoration(filled: true, fillColor: softPink, border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none)))),

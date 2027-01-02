@@ -48,6 +48,13 @@ class Daily {
 
   void _save() => Progress.instance.write('day/${g.no}', {'cur': current.json, 'done': [for (final l in learned) l.json]});
 
+  /// Đọc lại từ bộ nhớ, sau khi màn khác (Tự dạy) đã chuyển bài.
+  void reload() {
+    final d = Daily.open(g);
+    current = d.current;
+    learned..clear()..addAll(d.learned);
+  }
+
   void markLearned([Random? r]) {
     learned.add(current);
     current = compose(g, learned, r ?? Random());

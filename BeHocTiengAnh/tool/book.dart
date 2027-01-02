@@ -32,8 +32,10 @@ Future<void> main(List<String> a) async {
     if (!lock) name = name.replaceFirst(RegExp(r'\.enc$'), '');
     if (name == BookCrypto.checkName) continue;
     if (at++ % part[1] != part[0]) continue;
-    final data = f.readAsBytesSync();
     final out = File('${to.path}/$name${lock ? '.enc' : ''}')..parent.createSync(recursive: true);
+    // File gốc không đổi từ lần khoá trước thì bỏ qua.
+    if (lock && out.existsSync() && out.lengthSync() > 0 && out.lastModifiedSync().isAfter(f.lastModifiedSync())) continue;
+    final data = f.readAsBytesSync();
     out.writeAsBytesSync(lock ? await c.lock(name, data) : await c.unlock(name, data));
     n++;
   }

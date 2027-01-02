@@ -59,6 +59,7 @@ flutter:
   assets:
     - assets/art/
     - assets/sfx/
+    - assets/book/v/
     - assets/book/tests.json
     - assets/book/test/
     - assets/book/paper/

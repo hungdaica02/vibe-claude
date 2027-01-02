@@ -69,7 +69,7 @@ class BubbleGameState extends State<BubbleGame> with SingleTickerProviderStateMi
                           top: b.maxHeight - t * (b.maxHeight + s * 1.25),
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTapDown: (_) => tap(w), child: _bubble(w, s, tints[k])),
+                            onTapDown: (_) => tap(w), child: RemoteTap(onTap: () => tap(w), radius: s, child: _bubble(w, s, tints[k]))),
                         );
                       }),
                   ]),

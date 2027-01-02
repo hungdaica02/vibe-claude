@@ -60,6 +60,8 @@ class _Header extends StatelessWidget {
           ),
           const StarBadge(),
         ]),
+        Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity,
+            child: _Quick('Tự dạy: cô giảng cả bài', 'microphone', const Color(0xFF8E5BE8), '/g/$n/teach', tall: true))),
         pair(_Quick('Bài Học Hôm Nay', 'sun_with_face', const Color(0xFFFF8A3D), '/g/$n/today', tall: true),
             _Quick('Ôn Tập Hôm Nay', 'crown', const Color(0xFFF0307F), '/g/$n/review', tall: true)),
         pair(_Quick('Sticker của bé', 'ribbon', const Color(0xFFB388FF), '/stickers'),

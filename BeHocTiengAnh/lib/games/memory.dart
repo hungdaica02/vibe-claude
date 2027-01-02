@@ -64,7 +64,7 @@ class MemoryGameState extends State<MemoryGame> {
         button: true, label: up ? w.en : 'Thẻ úp ${i + 1}',
         child: GestureDetector(
           onTap: () => flip(i),
-          child: TweenAnimationBuilder<double>(
+          child: RemoteTap(onTap: () => flip(i), radius: 24, child: TweenAnimationBuilder<double>(
             tween: Tween(end: up ? 1 : 0), duration: const Duration(milliseconds: 320),
             builder: (_, v, _) {
               final front = v > .5;
@@ -80,7 +80,7 @@ class MemoryGameState extends State<MemoryGame> {
                 ),
               );
             },
-          ),
+          )),
         ),
       ),
     );
