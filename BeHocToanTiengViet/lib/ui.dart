@@ -29,14 +29,15 @@ class Squishy extends StatefulWidget {
   final double radius;
   final EdgeInsets padding;
   final String? label;
+  final bool autofocus;
   const Squishy({super.key, required this.child, this.onTap, this.color = Colors.white,
-      this.radius = 28, this.padding = const EdgeInsets.all(12), this.label});
+      this.radius = 28, this.padding = const EdgeInsets.all(12), this.label, this.autofocus = false});
   @override
   State<Squishy> createState() => _SquishyState();
 }
 
 class _SquishyState extends State<Squishy> {
-  bool down = false;
+  bool down = false, lit = false; // lit: đang được chọn bằng remote hoặc bàn phím
   void _set(bool v) => mounted ? setState(() => down = v) : null;
   @override
   Widget build(BuildContext context) {
@@ -44,8 +45,12 @@ class _SquishyState extends State<Squishy> {
     return Semantics(
       button: widget.onTap != null,
       label: widget.label,
-      child: MouseRegion(
-        cursor: widget.onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+      child: FocusableActionDetector(
+        enabled: widget.onTap != null, autofocus: widget.autofocus,
+        mouseCursor: widget.onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => mounted ? setState(() => lit = v) : null,
+        onFocusChange: (v) { if (v) Scrollable.ensureVisible(context, alignment: .5, duration: const Duration(milliseconds: 150)); },
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) { widget.onTap?.call(); return null; })},
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
@@ -59,7 +64,7 @@ class _SquishyState extends State<Squishy> {
             decoration: BoxDecoration(
               color: widget.color,
               borderRadius: BorderRadius.circular(widget.radius),
-              boxShadow: [BoxShadow(color: shade, offset: Offset(0, down ? 1 : 5))],
+              boxShadow: [BoxShadow(color: shade, offset: Offset(0, down ? 1 : 5)), if (lit) const BoxShadow(color: Color(0xFFFFA000), spreadRadius: 5)],
             ),
             child: widget.child,
           ),
@@ -74,12 +79,13 @@ class BigButton extends StatelessWidget {
   final String? art;
   final VoidCallback? onTap;
   final Color color;
-  const BigButton(this.text, {super.key, this.art, this.onTap, this.color = pink});
+  final bool autofocus;
+  const BigButton(this.text, {super.key, this.art, this.onTap, this.color = pink, this.autofocus = false});
   @override
   Widget build(BuildContext context) => Opacity(
         opacity: onTap == null ? .45 : 1,
         child: Squishy(
-          color: color, onTap: onTap,
+          color: color, onTap: onTap, autofocus: autofocus,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (art != null) ...[Art(art!, 30), const SizedBox(width: 8)],

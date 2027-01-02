@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/lessons.dart';
 import 'data/model.dart';
 import 'speech/speech.dart';
+import 'teach.dart';
 
 const starsPerSticker = 3;
 const stickers = [
@@ -136,8 +137,20 @@ class Sound {
   static bool enabled = true; // tắt trong widget test
   static AudioPlayer? _sfx;
 
-  static void say(String text) { if (enabled) speak(text); }
-  static void stop() { if (enabled) stopSpeaking(); }
+  static void say(String text) { if (enabled) { stopClip(); speak(text); } }
+  static void stop() { if (enabled) { stopSpeaking(); stopClip(); } }
+
+  /// Đọc lời giảng bằng file mp3 thu sẵn; máy không phát được thì dùng giọng của trình duyệt.
+  /// Xong khi đọc hết. Trả về false nếu trình duyệt chưa cho phát tiếng vì người dùng chưa bấm gì.
+  static Future<bool> narrate(String text) async {
+    if (!enabled) { await Future.delayed(const Duration(milliseconds: 50)); return true; }
+    final h = await playClip(clipUrl(text));
+    if (h == Heard.blocked) return false;
+    if (h == Heard.failed) await speakWait(text);
+    return true;
+  }
+  /// Đọc thẻ bài, không chờ.
+  static void tell(String text) { if (enabled) { stopSpeaking(); narrate(text); } }
 
   static Future<void> sfx(String name) async {
     if (!enabled) return;

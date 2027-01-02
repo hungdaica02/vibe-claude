@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'data/lessons.dart';
 import 'data/model.dart';
 import 'screens/home.dart';
@@ -8,6 +9,7 @@ import 'screens/path.dart';
 import 'screens/quiz.dart';
 import 'screens/review.dart';
 import 'screens/stickers.dart';
+import 'screens/teach.dart';
 import 'state.dart';
 import 'ui.dart';
 
@@ -25,6 +27,7 @@ Widget pageFor(String name) {
     case 'stickers': return const StickerScreen();
     case 'path': return PathScreen(p.length > 1 && p[1] == 'tv' ? Subject.tv : Subject.toan);
     case 'review': return const ReviewScreen();
+    case 'teach': return TeachScreen(l != null ? [l] : [for (final s in Subject.values) ?Progress.instance.today(s)]);
     case 'lesson' when l != null: return LessonScreen(l);
     case 'practice' when l != null: return QuizScreen(title: l.title, color: subjectColor[l.subject]!, make: () => practiceSet(l, 10, Random()));
     case 'quiz':
@@ -49,7 +52,26 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'Bé Học Toán và Tiếng Việt',
         debugShowCheckedModeBanner: false,
+        // Trên web, phím mũi tên mặc định chỉ cuộn trang: đổi thành di chuyển giữa các nút để dùng được remote tivi.
+        shortcuts: {
+          ...WidgetsApp.defaultShortcuts,
+          const SingleActivator(LogicalKeyboardKey.arrowUp): const DirectionalFocusIntent(TraversalDirection.up),
+          const SingleActivator(LogicalKeyboardKey.arrowDown): const DirectionalFocusIntent(TraversalDirection.down),
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): const DirectionalFocusIntent(TraversalDirection.left),
+          const SingleActivator(LogicalKeyboardKey.arrowRight): const DirectionalFocusIntent(TraversalDirection.right),
+          const SingleActivator(LogicalKeyboardKey.enter): const ActivateIntent(),
+          const SingleActivator(LogicalKeyboardKey.numpadEnter): const ActivateIntent(),
+          const SingleActivator(LogicalKeyboardKey.select): const ActivateIntent(),
+        },
         theme: ThemeData(fontFamily: 'Baloo', fontFamilyFallback: const ['Andika'], colorScheme: ColorScheme.fromSeed(seedColor: pink)),
+        builder: (context, child) {
+          // Tivi để màn 1920 điểm thì chữ quá nhỏ khi ngồi xa: vẽ như màn cao 720 rồi phóng lên.
+          final m = MediaQuery.of(context), k = m.size.width > m.size.height ? m.size.height / 720 : 1.0;
+          if (k <= 1.15) return child!;
+          final size = m.size / k;
+          return FittedBox(child: SizedBox.fromSize(size: size, child: MediaQuery(
+              data: m.copyWith(size: size, padding: m.padding / k, viewPadding: m.viewPadding / k, viewInsets: m.viewInsets / k), child: child!)));
+        },
         onGenerateRoute: (s) => _route(s.name ?? '/'),
         onGenerateInitialRoutes: (name) => [_route('/'), if (Uri.parse(name).pathSegments.isNotEmpty) _route(name)],
       );

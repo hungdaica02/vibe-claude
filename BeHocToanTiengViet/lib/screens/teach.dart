@@ -1,0 +1,236 @@
+import 'dart:async';
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../data/model.dart';
+import '../figs.dart';
+import '../speech/speech.dart';
+import '../state.dart';
+import '../teach.dart' as t;
+import '../ui.dart';
+
+/// Tự dạy: bấm một lần rồi app tự giảng, tự sang trang cho đến hết bài. Dành cho tivi.
+/// Nút OK (hoặc chạm màn hình): dừng / học tiếp. Trái, phải: lùi, tới một trang.
+class TeachScreen extends StatefulWidget {
+  final List<Lesson> lessons;
+  const TeachScreen(this.lessons, {super.key});
+  @override
+  State<TeachScreen> createState() => TeachScreenState();
+}
+
+class TeachScreenState extends State<TeachScreen> {
+  late final List<t.Beat> beats = t.teachAll(widget.lessons);
+  final _node = FocusNode(debugLabel: 'teach');
+  int i = 0, _run = 0;
+  bool playing = true, blocked = false, ended = false;
+  Timer? _timer;
+  Completer<void>? _resting;
+
+  @override
+  void initState() {
+    super.initState();
+    if (beats.isEmpty) { ended = true; return; }
+    keepAwake(true);
+    _play();
+  }
+  @override
+  void dispose() { _halt(); keepAwake(false); _node.dispose(); super.dispose(); }
+
+  void _halt() {
+    _run++;
+    _timer?.cancel();
+    if (_resting?.isCompleted == false) _resting!.complete();
+    Sound.stop();
+  }
+  Future<void> _rest(double s) {
+    final c = _resting = Completer<void>();
+    _timer = Timer(Duration(milliseconds: (s * 1000).round()), () { if (!c.isCompleted) c.complete(); });
+    return c.future;
+  }
+
+  /// Chạy từ nhịp hiện tại. Mỗi lần dừng hoặc nhảy trang, [_run] đổi và vòng cũ tự kết thúc.
+  Future<void> _play() async {
+    final run = ++_run;
+    while (true) {
+      for (final b in beats.skip(i + 1).take(2)) { if (Sound.enabled) preloadClip(t.clipUrl(b.say)); }
+      final ok = await Sound.narrate(beats[i].say);
+      if (!mounted || run != _run) return;
+      if (!ok) { setState(() { playing = false; blocked = true; }); return; }
+      await _rest(beats[i].rest);
+      if (!mounted || run != _run) return;
+      if (i == beats.length - 1) { _node.unfocus(); setState(() => ended = true); keepAwake(false); return; }
+      setState(() => i++);
+    }
+  }
+
+  void toggle() {
+    if (ended) return;
+    if (playing) { _halt(); setState(() => playing = false); keepAwake(false); return; }
+    setState(() { playing = true; blocked = false; });
+    keepAwake(true);
+    _play();
+  }
+
+  void jump(int dir) {
+    if (ended) return;
+    var k = i;
+    final here = beats[i].page;
+    while (k > 0 && identical(beats[k - 1].page, here)) { k--; }
+    if (dir > 0) {
+      while (k < beats.length - 1 && identical(beats[k].page, here)) { k++; }
+    } else if (k > 0) {
+      final before = beats[--k].page;
+      while (k > 0 && identical(beats[k - 1].page, before)) { k--; }
+    }
+    _halt();
+    setState(() { i = k; playing = true; blocked = false; });
+    keepAwake(true);
+    _play();
+  }
+
+  KeyEventResult _key(FocusNode _, KeyEvent e) {
+    if (ended || !_node.hasPrimaryFocus || e is! KeyDownEvent) return KeyEventResult.ignored;
+    final k = e.logicalKey;
+    if (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter || k == LogicalKeyboardKey.select || k == LogicalKeyboardKey.space ||
+        k == LogicalKeyboardKey.mediaPlayPause || k == LogicalKeyboardKey.mediaPlay || k == LogicalKeyboardKey.mediaPause) { toggle(); return KeyEventResult.handled; }
+    if (k == LogicalKeyboardKey.arrowRight) { jump(1); return KeyEventResult.handled; }
+    if (k == LogicalKeyboardKey.arrowLeft) { jump(-1); return KeyEventResult.handled; }
+    return KeyEventResult.ignored;
+  }
+
+  void again() {
+    setState(() { ended = false; playing = true; i = 0; });
+    _node.requestFocus();
+    keepAwake(true);
+    _play();
+  }
+  void home() => Navigator.of(context).popUntil((r) => r.isFirst);
+  void learned() {
+    for (final l in widget.lessons) { Progress.instance.markLearned(l); }
+    Sound.sfx('win');
+    home();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context), b = beats.isEmpty ? null : beats[i], l = b?.page.lesson;
+    final color = l == null ? pink : subjectColor[l.subject]!, unit = (size.width < size.height ? min(size.width / 19, size.height / 30) : min(size.width / 30, size.height / 21)).clamp(13.0, 52.0);
+    return Scaffold(
+      body: Focus(
+        focusNode: _node, autofocus: true, onKeyEvent: _key,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque, onTap: toggle, excludeFromSemantics: true,
+          // Nền tĩnh, không có hình bay: tivi thường yếu.
+          child: Container(
+            decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Color.lerp(Colors.white, color, .42)!, const Color(0xFFFFEAF4), const Color(0xFFF1E6FF)])),
+            child: SafeArea(child: Padding(
+              padding: EdgeInsets.all(unit * .6),
+              child: Column(children: [
+                Row(children: [
+                  Squishy(label: 'Quay lại', radius: 40, padding: EdgeInsets.all(unit * .25), onTap: () { final n = Navigator.of(context); n.canPop() ? n.pop() : n.pushReplacementNamed('/'); },
+                      child: Icon(Icons.arrow_back_rounded, color: pink, size: unit * 1.3)),
+                  SizedBox(width: unit * .6),
+                  Expanded(child: Text(l?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: unit, fontWeight: FontWeight.w800, color: ink))),
+                  if (b != null && !ended) Text(b.page.label, style: TextStyle(fontSize: unit * .8, color: ink)),
+                ]),
+                SizedBox(height: unit * .5),
+                ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: ended ? 1 : beats.isEmpty ? 0 : i / beats.length, minHeight: unit * .3, color: color, backgroundColor: Colors.white)),
+                SizedBox(height: unit * .5),
+                Expanded(child: ended || b == null ? _end(unit) : Container(
+                  width: double.infinity, padding: EdgeInsets.all(unit * .6),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .9), borderRadius: BorderRadius.circular(unit)),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 350),
+                    child: LayoutBuilder(key: ObjectKey(b.page), builder: (_, box) => SizedBox.expand(child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SizedBox(width: box.maxWidth > box.maxHeight * 1.1 ? ((b.page.tip?.fig ?? b.page.q?.fig) is StoryFig ? 720 : b.page.q != null ? 640 : 540) : max(300, min(box.maxWidth, 520)), child: _page(b)),
+                    ))),
+                  ),
+                )),
+                if (!ended && b != null) ...[SizedBox(height: unit * .5), _teacher(b, unit)],
+              ]),
+            )),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Khung lời của cô ở dưới cùng; khi tạm dừng thì chỉ cách học tiếp.
+  Widget _teacher(t.Beat b, double unit) => Container(
+        height: unit * 3.6, padding: EdgeInsets.symmetric(horizontal: unit * .5),
+        decoration: BoxDecoration(color: playing ? const Color(0xFFFFF3C4) : const Color(0xFF8E6BE8), borderRadius: BorderRadius.circular(unit)),
+        child: Row(children: [
+          if (playing) Art('princess', unit * 2.6) else Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: unit * 2.6),
+          SizedBox(width: unit * .5),
+          Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: max(200, MediaQuery.sizeOf(context).width - unit * 6)),
+              child: Text(!playing ? (blocked ? 'Bấm OK hoặc chạm màn hình để bắt đầu' : 'Đang tạm dừng. Bấm OK hoặc chạm màn hình để học tiếp') : b.show.isEmpty ? 'Bé nghe cô giảng nhé' : b.show,
+                  style: TextStyle(fontFamily: 'Andika', fontSize: unit * .95, height: 1.3, color: playing ? ink : Colors.white)),
+            ))),
+            if (playing && b.think) Padding(
+              padding: EdgeInsets.only(top: unit * .2),
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey(i), tween: Tween(begin: 1, end: 0), duration: const Duration(seconds: 8),
+                builder: (_, v, _) => ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: v, minHeight: unit * .3, color: const Color(0xFFE89B00), backgroundColor: Colors.white)),
+              ),
+            ),
+          ])),
+        ]),
+      );
+
+  TextStyle _big(double s) => TextStyle(fontFamily: 'Andika', fontSize: s, height: 1.35, color: ink);
+
+  Widget _page(t.Beat b) {
+    final p = b.page;
+    return switch (p.part) {
+      t.Part.hello || t.Part.bye => Column(mainAxisSize: MainAxisSize.min, children: [
+          Art(p.part == t.Part.hello ? p.lesson.art : 'trophy', 150), const SizedBox(height: 8),
+          Text(p.part == t.Part.hello ? p.lesson.title : 'Bé giỏi lắm!', textAlign: TextAlign.center, style: const TextStyle(fontSize: 42, height: 1.2, fontWeight: FontWeight.w800, color: pink)),
+          Text(subjectName[p.lesson.subject]!, style: const TextStyle(fontSize: 24, color: ink)),
+        ]),
+      t.Part.tip || t.Part.recap => Column(mainAxisSize: MainAxisSize.min, children: [
+          FigView(p.tip!.fig, height: 220),
+          if (p.tip!.fig is! StoryFig) ...[const SizedBox(height: 14), Text(p.tip!.text, textAlign: TextAlign.center, style: _big(32))],
+        ]),
+      t.Part.ask => _ask(p.q!, b.answer),
+    };
+  }
+
+  Widget _ask(Q q, bool open) => Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(q.text, textAlign: TextAlign.center, style: _big(29)),
+        if (q.fig != null) ...[const SizedBox(height: 10), FigView(q.fig!, height: 170)],
+        const SizedBox(height: 14),
+        if (q.kind == Kind.number)
+          _chip(open ? '${q.answer}${q.unit.isEmpty ? '' : ' ${q.unit}'}' : '?${q.unit.isEmpty ? '' : ' ${q.unit}'}', open, 40)
+        else ...[
+          Wrap(spacing: 12, runSpacing: 12, alignment: WrapAlignment.center, children: [
+            for (final o in q.options) Opacity(opacity: open && (q.kind == Kind.order || o != q.answer) ? .35 : 1, child: _chip(o, open && o == q.answer, 27)),
+          ]),
+          if (q.kind == Kind.order && open) ...[const SizedBox(height: 12), _chip(q.answer, true, 27)],
+        ],
+      ]);
+
+  Widget _chip(String s, bool right, double size) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
+        decoration: BoxDecoration(color: right ? const Color(0xFF8EE6A8) : Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: right ? green : const Color(0xFFD9C7E6), width: 3)),
+        child: Text(s, textAlign: TextAlign.center, style: _big(size)),
+      );
+
+  Widget _end(double unit) {
+    final fresh = widget.lessons.any((l) => !Progress.instance.isLearned(l.id));
+    return Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Art('trophy', unit * 7),
+      Text(beats.isEmpty ? 'Bé đã học hết các bài rồi!' : 'Bé đã học xong buổi hôm nay!', style: TextStyle(fontSize: unit * 1.6, fontWeight: FontWeight.w800, color: pink)),
+      if (beats.isNotEmpty && fresh) Text('Bé thuộc bài thì bấm “Đã học” để có bài mới. Chưa thuộc thì mai mình học lại nhé.', style: TextStyle(fontSize: unit * .8, color: ink)),
+      SizedBox(height: unit),
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        BigButton('Về trang chính', autofocus: true, onTap: home),
+        if (beats.isNotEmpty) ...[const SizedBox(width: 18), BigButton('Nghe lại', color: const Color(0xFF8E6BE8), onTap: again)],
+        if (beats.isNotEmpty && fresh) ...[const SizedBox(width: 18), BigButton('Đã học', art: 'star', color: const Color(0xFF3BAA6B), onTap: learned)],
+      ]),
+    ])));
+  }
+}

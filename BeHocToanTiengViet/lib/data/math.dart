@@ -193,7 +193,7 @@ final mathLessons = <Lesson>[
       final w = v ? ['trên', 'dưới'] : ['bên trái', 'bên phải'], ans = f ? w[0] : w[1], other = f ? w[1] : w[0], me = f ? l[0] : l[1], it = f ? l[1] : l[0];
       return Q.pick(r, '${cap(me.$2)} ở … ${it.$2}.', ans, [other, v ? 'bên trái' : 'trên', v ? 'bên phải' : 'dưới'], say: '${me.$2} ở đâu so với ${it.$2}?', fig: PosFig(l[0].$1, l[1].$1, v), why: '${cap(me.$2)} ở $ans.');
     },
-    (r) { final n = [...names]..shuffle(r), f = r.nextBool(); return Q.pick(r, 'Xếp hàng, ${n[0]} đứng ${f ? 'trước' : 'sau'} ${n[1]}. Vậy ${n[1]} đứng … ${n[0]}.', f ? 'sau' : 'trước', ['trước', 'sau', 'trên', 'dưới'], why: 'Trước và sau ngược nhau.'); },
+    (r) { final n = [...names]..shuffle(r), f = r.nextBool(); return Q.pick(r, 'Xếp hàng, ${n[0]} đứng ${f ? 'trước' : 'sau'} ${n[1]}. Vậy ${n[1]} đứng … ${n[0]}.', f ? 'sau' : 'trước', ['trước', 'sau', 'trên', 'dưới'], say: 'Xếp hàng, ${n[0]} đứng ${f ? 'trước' : 'sau'} ${n[1]}. Vậy ${n[1]} đứng trước hay sau ${n[0]}?', why: 'Trước và sau ngược nhau.'); },
     (r) { final a = rnd(r, 1, 4), b = rnd(r, 1, 4), n = one(r, names); return Q.number('Trong hàng, trước $n có $a bạn, sau $n có $b bạn. Cả hàng có mấy bạn?', a + b + 1, unit: 'bạn', why: '$a bạn, thêm $n, thêm $b bạn: ${a + b + 1} bạn.'); },
   ]),
   // Chặng 5

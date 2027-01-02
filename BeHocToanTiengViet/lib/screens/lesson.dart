@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/model.dart';
 import '../figs.dart';
 import '../state.dart';
+import '../teach.dart';
 import '../ui.dart';
 
 /// Giảng bài bằng từng thẻ, rồi luyện tập, rồi bấm "đã học".
@@ -17,11 +18,11 @@ class _LessonScreenState extends State<LessonScreen> {
   Lesson get l => widget.lesson;
 
   @override
-  void initState() { super.initState(); Sound.say('${l.title}. ${l.tips[0].spoken}'); }
+  void initState() { super.initState(); Sound.tell(tipSay(l, l.tips[0])); }
   @override
   void dispose() { Sound.stop(); super.dispose(); }
 
-  void go(int k) { setState(() => i = k); Sound.sfx('pop'); Sound.say(l.tips[k].spoken); }
+  void go(int k) { setState(() => i = k); Sound.sfx('pop'); Sound.tell(tipSay(l, l.tips[k])); }
 
   Future<void> done() async {
     final ok = await showDialog<bool>(
@@ -69,7 +70,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 const SizedBox(height: 16),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   _arrow('Thẻ trước', Icons.arrow_back_rounded, i == 0 ? null : () => go(i - 1)), const SizedBox(width: 20),
-                  SpeakerButton(onTap: () => Sound.say(t.spoken), size: 66), const SizedBox(width: 20),
+                  SpeakerButton(onTap: () => Sound.tell(tipSay(l, t)), size: 66), const SizedBox(width: 20),
                   _arrow('Thẻ sau', Icons.arrow_forward_rounded, i == l.tips.length - 1 ? null : () => go(i + 1)),
                 ]),
               ]),
@@ -78,6 +79,7 @@ class _LessonScreenState extends State<LessonScreen> {
             ListenableBuilder(
               listenable: Progress.instance,
               builder: (_, _) => Wrap(alignment: WrapAlignment.center, spacing: 14, runSpacing: 16, children: [
+                BigButton('Tự dạy', art: 'princess', color: const Color(0xFF8E6BE8), autofocus: true, onTap: () { Sound.stop(); Navigator.pushNamed(context, '/teach/${l.id}'); }),
                 BigButton('Luyện tập', art: 'pencil', color: color, onTap: () { Sound.stop(); Navigator.pushNamed(context, '/practice/${l.id}'); }),
                 if (Progress.instance.isLearned(l.id))
                   const Padding(padding: EdgeInsets.all(10), child: Row(mainAxisSize: MainAxisSize.min, children: [Art('star', 30), SizedBox(width: 6), Text('Bé đã học bài này', style: TextStyle(fontSize: 19, color: ink))]))

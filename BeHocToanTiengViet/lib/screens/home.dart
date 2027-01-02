@@ -25,6 +25,7 @@ class HomeScreen extends StatelessWidget {
                 const StarBadge(),
               ]),
               const SizedBox(height: 16),
+              if (Subject.values.any((s) => Progress.instance.today(s) != null)) const _TeachCard(),
               const _Heading('sun_with_face', 'Bài học hôm nay'),
               if (narrow) ...[cards[0], const SizedBox(height: 16), cards[1]]
               else IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: cards[0]), const SizedBox(width: 16), Expanded(child: cards[1])])),
@@ -84,6 +85,26 @@ class _TodayCard extends StatelessWidget {
   }
 }
 
+/// Một lần bấm là app tự dạy cả hai bài hôm nay.
+class _TeachCard extends StatelessWidget {
+  const _TeachCard();
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 22),
+        child: Squishy(
+          key: const ValueKey('teach'), autofocus: true, color: const Color(0xFF8E6BE8), label: 'Tự dạy', onTap: () => Navigator.pushNamed(context, '/teach'),
+          child: const Row(children: [
+            Art('princess', 72), SizedBox(width: 14),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Tự dạy', style: TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w800, color: Colors.white)),
+              Text('Bấm một lần, cô giảng hết bài hôm nay', style: TextStyle(fontSize: 18, height: 1.25, color: Colors.white)),
+            ])),
+            Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 52),
+          ]),
+        ),
+      );
+}
+
 class _ReviewCard extends StatelessWidget {
   const _ReviewCard();
   @override
@@ -133,7 +154,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
   @override
   Widget build(BuildContext context) => !show ? const SizedBox.shrink() : const Padding(
         padding: EdgeInsets.only(top: 22),
-        child: Text('Phụ huynh: máy này chưa có giọng đọc tiếng Việt nên nút loa sẽ im lặng. Mở bằng Microsoft Edge, hoặc cài giọng tiếng Việt trong phần cài đặt của máy.',
+        child: Text('Phụ huynh: máy này chưa có giọng đọc tiếng Việt nên nút loa trong phần luyện tập sẽ im lặng (phần Tự dạy vẫn có tiếng). Mở bằng Microsoft Edge, hoặc cài giọng tiếng Việt trong phần cài đặt của máy.',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: ink)),
       );
 }

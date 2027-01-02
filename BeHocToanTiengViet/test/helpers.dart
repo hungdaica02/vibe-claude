@@ -2,6 +2,7 @@ import 'package:be_hoc_toan_tv/data/lessons.dart';
 import 'package:be_hoc_toan_tv/data/model.dart';
 import 'package:be_hoc_toan_tv/main.dart';
 import 'package:be_hoc_toan_tv/screens/quiz.dart';
+import 'package:be_hoc_toan_tv/screens/teach.dart';
 import 'package:be_hoc_toan_tv/state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -62,5 +63,22 @@ void walkAll(String name, Size size, int part, int of) {
           if (i < n - 1) await tap(t, find.text('Tiếp tục'));
         }
       }
+  });
+}
+
+/// Xem mọi nhịp của chế độ tự dạy ở một cỡ màn hình.
+void teachFits(String name, Size size) {
+  setUpApp();
+  testWidgets('mọi trang dạy không tràn: $name', (w) async {
+    w.view.physicalSize = size; w.view.devicePixelRatio = 1; addTearDown(w.view.reset);
+    for (final l in lessons) {
+      await open(w, '/teach/${l.id}');
+      final s = w.state<TeachScreenState>(find.byType(TeachScreen))..toggle();
+      for (var k = 0; k < s.beats.length; k++) {
+        s.i = k; w.element(find.byType(TeachScreen)).markNeedsBuild();
+        await w.pump();
+        expect(w.takeException(), isNull, reason: '${l.id} $k');
+      }
+    }
   });
 }
