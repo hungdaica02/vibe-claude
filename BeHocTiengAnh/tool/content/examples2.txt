@@ -1,0 +1,711 @@
+@PA
+clever ~ ~ thông minh | friendly | helpful ~ ~ tốt bụng, hay giúp đỡ | slim | tall | tired | happy | sad | kind | busy ~ ~ bận rộn | confident | funny ~ ~ vui tính | caring ~ ~ biết quan tâm | careful | shy | creative | calm | excited | hungry ~ ~ đói | thirsty ~ ~ khát | bored ~ ~ chán | proud ~ ~ tự hào | intelligent ~ ~ thông minh | successful ~ ~ thành công | lucky | active ~ ~ năng động | hard-working ~ ~ chăm chỉ | sporty ~ ~ thích thể thao | loving ~ ~ giàu tình cảm | patient | strong | sick ~ ~ ốm | blonde ~ ~ tóc vàng | brave | optimistic | mature | stressed | relaxed | skillful ~ ~ khéo léo | focused ~ ~ tập trung | competitive ~ ~ thích cạnh tranh | hospitable | adventurous ~ ~ thích phiêu lưu | ambitious | responsible ~ ~ có trách nhiệm | supportive ~ ~ hay giúp đỡ | decisive | inquiring ~ ~ ham học hỏi | knowledgeable ~ ~ hiểu biết rộng | independent | stylish ~ ~ sành điệu | stressed out | helpless ~ ~ bất lực | fatty ~ ~ béo | cruel
+@TA
+big | small ~ ~ nhỏ | new | old ~ ~ cũ | long | short ~ ~ ngắn | round | lovely ~ ~ đáng yêu | noisy | quiet | interesting | useful | tidy | beautiful | exciting ~ ~ thú vị | fantastic | peaceful | fun ~ ~ vui | nice ~ ~ đẹp | good | heavy | special ~ ~ đặc biệt | simple ~ ~ đơn giản | loud ~ ~ to tiếng | smart ~ ~ thông minh | true | false | correct ~ ~ đúng | large ~ ~ rộng lớn | great | similar ~ ~ giống nhau | crazy ~ ~ kì lạ | strange | easy | hard ~ ~ khó | right ~ ~ đúng | different ~ ~ khác | bright | superb | perfect ~ ~ hoàn hảo | boring ~ ~ chán | clean | modern | convenient ~ ~ tiện lợi | lively ~ ~ sôi động | pretty ~ ~ xinh đẹp | wide | narrow | dirty ~ ~ bẩn | fast | natural ~ ~ tự nhiên | famous | amazing ~ ~ tuyệt vời | wonderful ~ ~ tuyệt vời | charming | real ~ ~ thật | necessary ~ ~ cần thiết | difficult | dry ~ ~ khô | empty ~ ~ trống rỗng | important | waterproof | high | popular ~ ~ được nhiều người thích | dangerous | unnecessary | traditional ~ ~ truyền thống | full ~ ~ đầy | colourful ~ ~ nhiều màu sắc | poor ~ ~ nghèo nàn | low | valuable ~ ~ quý giá | educational ~ ~ có tính giáo dục | cute ~ ~ dễ thương | super ~ ~ siêu đẹp | bad ~ ~ tệ | clear ~ ~ rõ ràng | ancient ~ ~ cổ xưa | possible ~ ~ có thể làm được | reusable ~ ~ dùng lại được | tiny ~ ~ nhỏ xíu | unique ~ ~ độc đáo | safe ~ ~ an toàn | comfortable ~ ~ thoải mái | unusual | fragile | itchy ~ ~ ngứa | essential | illegal ~ ~ trái luật | bumpy ~ ~ gập ghềnh | entertaining ~ ~ giải trí tốt | gripping ~ ~ hấp dẫn | hilarious ~ ~ vui nhộn | violent ~ ~ bạo lực | scary ~ ~ đáng sợ | fascinating ~ ~ hấp dẫn | economical ~ ~ tiết kiệm | eco-friendly | diverse | overcrowded | appropriate ~ ~ phù hợp | suitable ~ ~ phù hợp | convenient | addictive ~ ~ gây nghiện | harmful ~ ~ có hại | (Be) harmful ~ harmful ~ có hại | picturesque | vast ~ ~ mênh mông | unforgettable | stressful | enjoyable ~ ~ thú vị | practical ~ ~ thực tế | user-friendly ~ ~ dễ sử dụng | elaborate ~ ~ cầu kì | wooden ~ ~ bằng gỗ | toxic | slippery ~ ~ trơn trượt | powerful ~ ~ mạnh mẽ | effective ~ ~ hiệu quả | formal ~ ~ trang trọng | informal ~ ~ thân mật | instant ~ ~ tức thì | meaningful | visible ~ ~ nhìn thấy được | realistic ~ ~ thực tế | unrealistic ~ ~ không thực tế | energy-saving | time-consuming ~ ~ tốn thời gian | promising ~ ~ đầy hứa hẹn | controllable ~ ~ kiểm soát được | uncontrollable ~ ~ không kiểm soát được | original ~ ~ nguyên bản | congested ~ ~ tắc nghẽn | liveable ~ ~ đáng sống | pricey ~ ~ đắt đỏ | expensive ~ ~ đắt | fattening | well-balanced ~ ~ cân bằng | brilliant ~ ~ xuất sắc | embarrassing ~ ~ ngượng ngùng | exhilarating ~ ~ đầy phấn khích | memorable | thrilling ~ ~ hồi hộp thú vị | touching ~ ~ cảm động | unpleasant ~ ~ khó chịu | majestic ~ ~ hùng vĩ | urgent ~ ~ gấp | smooth ~ ~ trôi chảy | world-famous | vital ~ ~ vô cùng quan trọng | portable ~ ~ dễ mang theo | demanding ~ ~ đòi hỏi cao | repetitive | rewarding ~ ~ bổ ích | plentiful | terrible | free ~ ~ miễn phí | deep ~ ~ sâu | cool ~ ~ mát | cold | hot | warm | humid
+@U
+additional ~ additional lessons ~ các bài học thêm | extra ~ extra classes ~ các lớp học thêm | fixed ~ fixed prices ~ giá cố định | well-paid ~ well-paid jobs ~ công việc lương cao | countable ~ countable nouns ~ danh từ đếm được | uncountable ~ uncountable nouns ~ danh từ không đếm được | singular ~ singular nouns ~ danh từ số ít | plural ~ plural nouns ~ danh từ số nhiều | prohibitive ~ prohibitive signs ~ biển báo cấm | extensive ~ extensive damage ~ thiệt hại trên diện rộng | technological ~ technological changes ~ những thay đổi về công nghệ | self-guided ~ self-guided tours ~ các chuyến tham quan tự túc | concentric ~ concentric circles ~ các vòng tròn đồng tâm | single-use ~ single-use products ~ sản phẩm dùng một lần | faraway ~ faraway lands ~ những vùng đất xa xôi | deep-rooted ~ deep-rooted traditions ~ truyền thống lâu đời | non-essential ~ non-essential goods ~ hàng hoá không thiết yếu | severe ~ severe storms ~ những cơn bão nghiêm trọng | scientific ~ scientific research ~ nghiên cứu khoa học | democratic ~ democratic countries ~ các nước dân chủ | hands-on ~ hands-on activities ~ hoạt động thực hành | positive ~ positive thinking ~ suy nghĩ tích cực | negative ~ negative sentences ~ câu phủ định | well-lit ~ well-lit streets ~ những con đường đủ ánh sáng | underground ~ underground trains ~ tàu điện ngầm | interactive ~ interactive lessons ~ bài học tương tác | habitable ~ habitable planets ~ các hành tinh có thể ở được | advanced ~ advanced machines ~ máy móc tiên tiến | temporary ~ temporary homes ~ nhà ở tạm thời | permanent ~ permanent jobs ~ công việc lâu dài | sustainable ~ sustainable living ~ lối sống bền vững | ruinous ~ ruinous castles ~ các lâu đài đổ nát | weightless ~ weightless objects ~ vật không trọng lượng | tremendous ~ tremendous changes ~ những thay đổi to lớn | virtual ~ virtual classes ~ lớp học ảo | hi-tech ~ hi-tech machines ~ máy móc công nghệ cao | electric ~ electric cars ~ ô tô điện | wireless ~ wireless technology ~ công nghệ không dây | destructive ~ destructive storms ~ những cơn bão có sức tàn phá | fluent ~ fluent speakers ~ những người nói trôi chảy | basic ~ basic skills ~ kĩ năng cơ bản | injured ~ injured people ~ những người bị thương | underdeveloped ~ underdeveloped countries ~ các nước kém phát triển | decorative ~ decorative patterns ~ hoa văn trang trí | specific ~ specific examples ~ ví dụ cụ thể | non-renewable ~ non-renewable energy ~ năng lượng không tái tạo | renewable ~ renewable energy ~ năng lượng tái tạo | expired ~ expired food ~ thức ăn hết hạn | bold ~ bold words ~ các từ in đậm | sun ~ the sun ~ mặt trời | sand | rain | fashion ~ ~ thời trang | weather ~ the weather ~ thời tiết | climate ~ the climate ~ khí hậu | future ~ the future ~ tương lai | appearance ~ her appearance ~ ngoại hình của cô ấy | personality ~ his personality ~ tính cách của cậu ấy | lifestyle ~ a healthy lifestyle ~ lối sống lành mạnh | frequency ~ adverbs of frequency ~ trạng từ chỉ tần suất | adverb ~ adverbs ~ trạng từ | verb ~ verbs ~ động từ | noun ~ nouns ~ danh từ | adjective ~ adjectives ~ tính từ | preposition ~ prepositions ~ giới từ | pronoun ~ pronouns ~ đại từ | conjunction ~ conjunctions ~ liên từ | clause ~ clauses ~ mệnh đề | syllable ~ syllables ~ âm tiết | vocabulary ~ food vocabulary ~ từ vựng về đồ ăn | communication ~ communication skills ~ kĩ năng giao tiếp | friendship | creativity ~ ~ óc sáng tạo | leadership ~ ~ khả năng lãnh đạo | life ~ life in the city ~ cuộc sống ở thành phố | information ~ information about animals ~ thông tin về động vật | traffic ~ city traffic ~ giao thông thành phố | nature ~ ~ thiên nhiên | culture ~ Vietnamese culture ~ văn hoá Việt Nam | wonder ~ a natural wonder ~ một kì quan thiên nhiên | scenery ~ beautiful scenery ~ phong cảnh đẹp | landscape ~ the landscape ~ phong cảnh | usefulness ~ the usefulness of robots ~ sự hữu ích của rô-bốt | preparation ~ preparation for Tet ~ việc chuẩn bị Tết | joy ~ the joy of reading ~ niềm vui đọc sách | laughter ~ ~ tiếng cười | happiness | success | luck ~ good luck ~ sự may mắn | custom ~ old customs ~ phong tục xưa | behaviour ~ good behaviour ~ hành vi tốt | habit ~ good habits ~ thói quen tốt | talent ~ young talent ~ tài năng trẻ | discovery ~ a new discovery ~ một khám phá mới | earth ~ the Earth ~ Trái Đất | education ~ ~ giáo dục | childhood ~ her childhood ~ tuổi thơ của cô ấy | equipment ~ sports equipment ~ dụng cụ thể thao | career ~ his career ~ sự nghiệp của anh ấy | war ~ the war ~ chiến tranh | space ~ ~ không gian | symbol ~ the symbol of our city ~ biểu tượng của thành phố mình | sunshine | sunlight | energy ~ ~ năng lượng | internet ~ the internet ~ mạng internet | environment ~ the environment ~ môi trường | electricity | health | obesity | disease ~ diseases ~ bệnh tật | sickness ~ ~ bệnh tật | depression ~ ~ chứng trầm cảm | allergy ~ food allergy ~ dị ứng đồ ăn | acne ~ ~ mụn trứng cá | sunburn | skin condition ~ skin conditions ~ các bệnh về da | responsibility ~ ~ trách nhiệm | maturity | community service | disabled people ~ ~ người khuyết tật | elderly people | homeless people | street children ~ ~ trẻ em đường phố | safety ~ road safety ~ an toàn giao thông | disaster ~ a big disaster ~ một thảm hoạ lớn | Thanksgiving | Easter | nuclear power | nuclear ~ nuclear energy ~ năng lượng hạt nhân | hydro ~ hydro energy ~ năng lượng nước | solar ~ solar energy ~ năng lượng mặt trời | biogas | carbon dioxide ~ ~ khí các-bô-níc | pollution ~ air pollution ~ ô nhiễm không khí | technology ~ new technology ~ công nghệ mới | population density | population ~ the population of Viet Nam ~ dân số Việt Nam | crime | hunger ~ ~ nạn đói | famine | poverty ~ ~ sự nghèo đói | malnutrition | megacity ~ megacities ~ các siêu đô thị | transportation ~ ~ giao thông vận tải | community ~ our community ~ cộng đồng của chúng ta | balance ~ work and life balance ~ cân bằng công việc và cuộc sống | existence ~ the existence of aliens ~ sự tồn tại của người ngoài hành tinh | eye-tiredness | leisure ~ leisure activities ~ hoạt động lúc rảnh rỗi | social ~ social skills ~ kĩ năng xã hội | household chores | surroundings ~ our surroundings ~ môi trường xung quanh ta | urban ~ urban life ~ cuộc sống đô thị | rural ~ rural life ~ cuộc sống nông thôn | peer pressure | pressure ~ school pressure ~ áp lực học tập | media ~ the media ~ truyền thông | teamwork ~ ~ làm việc nhóm | minority group ~ minority groups ~ các dân tộc thiểu số | ethnic group ~ ethnic groups ~ các dân tộc | ethnic ~ ethnic groups ~ các dân tộc | minority ~ minority groups ~ các dân tộc thiểu số | peoples ~ the peoples of Viet Nam ~ các dân tộc Việt Nam | tribal ~ tribal life ~ cuộc sống bộ lạc | native ~ native people ~ người bản địa | nomadic ~ nomadic people ~ người du mục | architecture ~ ~ kiến trúc | diversity ~ the diversity of nature ~ sự đa dạng của thiên nhiên | religion ~ ~ tôn giáo | religious ~ religious festivals ~ lễ hội tôn giáo | soil | spiritual life | ancestor ~ our ancestors ~ tổ tiên của chúng ta | longevity ~ ~ sự trường thọ | table manners | offering ~ offerings for ancestors ~ đồ cúng tổ tiên | bad spirit ~ bad spirits ~ tà ma | family bonding ~ ~ sự gắn kết gia đình | family reunion ~ family reunions ~ những dịp sum họp gia đình | kitchen gods ~ the Kitchen Gods ~ Táo quân | value ~ family values ~ giá trị gia đình | folk ~ folk stories ~ truyện dân gian | (City/ country) folk ~ country folk ~ người nông thôn | interaction ~ interaction between people ~ sự tương tác giữa người với người | carbon footprint ~ your carbon footprint ~ dấu chân các-bon của bạn | ecosystem ~ the ecosystem ~ hệ sinh thái | endangered species ~ ~ các loài có nguy cơ tuyệt chủng | extinction ~ the extinction of dinosaurs ~ sự tuyệt chủng của khủng long | habitat ~ animal habitats ~ môi trường sống của động vật | conservation ~ nature conservation ~ bảo tồn thiên nhiên | consumption ~ water consumption ~ sự tiêu thụ nước | coral ~ ~ san hô | environmental ~ environmental problems ~ các vấn đề môi trường | marine ~ marine life ~ sinh vật biển | oxygen ~ ~ khí ô-xi | renewable source ~ renewable sources of energy ~ các nguồn năng lượng tái tạo | species ~ rare species ~ các loài quý hiếm | substance ~ dangerous substances ~ các chất nguy hiểm | natural disaster ~ natural disasters ~ thiên tai | earthquake ~ earthquakes ~ động đất | landslide ~ landslides ~ sạt lở đất | mudslide ~ mudslides ~ lở bùn đất | tsunami | tornado ~ tornadoes ~ lốc xoáy | hurricane ~ the hurricane ~ cơn bão lớn | storm ~ the storm ~ cơn bão | flood ~ the flood ~ trận lụt | drought ~ ~ hạn hán | volcanic eruption ~ volcanic eruptions ~ núi lửa phun trào | volcanic ~ volcanic eruptions ~ núi lửa phun trào | lava | forest fire ~ forest fires ~ cháy rừng | global warming | climate change ~ ~ biến đổi khí hậu | destruction ~ the destruction of forests ~ sự tàn phá rừng | debris ~ the debris ~ đống đổ nát | evacuation ~ the evacuation ~ cuộc sơ tán | accommodation ~ accommodation for students ~ chỗ ở cho sinh viên | medication ~ ~ thuốc men | injury ~ sports injuries ~ chấn thương thể thao | relief ~ relief work ~ công tác cứu trợ | power ~ the power of nature ~ sức mạnh của thiên nhiên | holography | telepathy | social network ~ social networks ~ mạng xã hội | social media ~ ~ mạng xã hội | body language | cyberworld ~ the cyberworld ~ thế giới số | multimedia | netiquette ~ ~ phép lịch sự trên mạng | transmission ~ the transmission of signals ~ sự truyền tín hiệu | verbal ~ verbal communication ~ giao tiếp bằng lời | non-verbal ~ non-verbal communication ~ giao tiếp không lời | digital communication ~ ~ giao tiếp kĩ thuật số | language barrier ~ language barriers ~ rào cản ngôn ngữ | barrier ~ language barriers ~ rào cản ngôn ngữ | face recognition | biometric ~ biometric machines ~ máy sinh trắc học | truancy | advance ~ advances in medicine ~ những tiến bộ trong y học | accurate measurement ~ ~ việc đo lường chính xác | cancer | chemical ~ chemicals ~ hoá chất | development ~ the development of the city ~ sự phát triển của thành phố | economy ~ the economy ~ nền kinh tế | economic ~ economic problems ~ các vấn đề kinh tế | home security ~ ~ an ninh gia đình | the deaf | the mute ~ ~ người câm | progress ~ her progress ~ sự tiến bộ của cô ấy | Mars | Venus | Jupiter | Saturn | Mercury | Neptune | uranus ~ Uranus ~ Sao Thiên Vương | gravity ~ ~ trọng lực | agriculture | agricultural ~ agricultural products ~ nông sản | ambition ~ her ambition ~ hoài bão của cô ấy | lightening ~ lightening hair ~ làm sáng màu tóc | NASA ~ ~ cơ quan NASA | solar system ~ the solar system ~ hệ Mặt Trời | terrorist ~ the terrorist ~ kẻ khủng bố | terrorism ~ ~ nạn khủng bố | thunder ~ ~ sấm | weightlessness ~ ~ tình trạng không trọng lượng | facilities ~ school facilities ~ cơ sở vật chất của trường | fragrance ~ the fragrance of flowers ~ hương thơm của hoa | concrete jungle ~ life in the concrete jungle ~ cuộc sống trong rừng bê tông | hygiene ~ food hygiene ~ vệ sinh thực phẩm | public amenities | anxiety ~ ~ nỗi lo âu | mental ~ mental health ~ sức khoẻ tinh thần | physical ~ physical health ~ sức khoẻ thể chất | generation ~ the young generation ~ thế hệ trẻ | confidence ~ ~ sự tự tin | army-like ~ army-like training ~ cách rèn luyện như quân đội | fauna ~ the fauna of the island ~ động vật trên đảo | flora ~ the flora of the island ~ thực vật trên đảo | seabed ~ the seabed ~ đáy biển | extended ~ extended families ~ gia đình nhiều thế hệ | popularity ~ the popularity of pop music ~ sự phổ biến của nhạc pốp | privacy | western ~ western food ~ món ăn phương Tây | biodiversity ~ ~ đa dạng sinh học | domestic tourism | food tourism | shopping tourism | hop-on hop-oﬀ ~ hop-on hop-off tours ~ tour xe buýt lên xuống tự do | Expanding Circle ~ the Expanding Circle ~ vòng tròn mở rộng | Inner Circle ~ the Inner Circle ~ vòng tròn bên trong | Outer Circle ~ the Outer Circle ~ vòng tròn bên ngoài | standard ~ standard English ~ tiếng Anh chuẩn | droppings ~ bird droppings ~ phân chim | ecological balance | food chain ~ food chains ~ chuỗi thức ăn | outer space ~ ~ vũ trụ | pesticide ~ pesticides ~ thuốc trừ sâu | fertilizer ~ ~ phân bón | aluminium ~ ~ nhôm | copper | steel | agriculture engineering | hand-eye coordination | orientation ~ career orientation ~ định hướng nghề nghiệp | vocational ~ vocational schools ~ trường dạy nghề | liberal democracy | data ~ ~ dữ liệu | oilfield ~ oilfields ~ mỏ dầu | fuel | coal ~ ~ than đá | plastic ~ plastic waste ~ rác thải nhựa | wind ~ wind power ~ năng lượng gió | air ~ fresh air ~ không khí trong lành | land ~ the land ~ vùng đất | world ~ the world ~ thế giới | snow | sky ~ the sky ~ bầu trời | breeze ~ the cool breeze ~ cơn gió nhẹ mát | human ~ human beings ~ con người | people ~ people in my town ~ người dân ở thị trấn mình | sportspeople ~ famous sportspeople ~ những vận động viên nổi tiếng | sportsmen ~ famous sportsmen ~ những vận động viên nổi tiếng | children ~ street children ~ trẻ em đường phố | youth ~ the youth ~ giới trẻ | criminal ~ the criminal ~ tên tội phạm | goods ~ cheap goods ~ hàng hoá giá rẻ | bamboo | furniture shopping | local ~ local people ~ người dân địa phương | seasonal ~ seasonal fruit ~ trái cây theo mùa | electrical ~ electrical machines ~ máy móc chạy bằng điện | charitable ~ charitable work ~ công việc từ thiện | medicinal ~ medicinal plants ~ cây thuốc | well-trained ~ well-trained workers ~ công nhân lành nghề | furnished ~ fully furnished flats ~ căn hộ đầy đủ đồ đạc | expansion | royal ~ the royal family ~ gia đình hoàng gia | fika ~ fika in Sweden ~ tục uống cà phê fika ở Thuỵ Điển | gold ~ ~ vàng | BC ~ life in 500 BC ~ cuộc sống năm 500 trước Công nguyên | Olympic ~ the Olympic Games ~ Thế vận hội | Marathon ~ the marathon ~ cuộc chạy marathon | Harry Potter ~ ~ cậu bé Harry Potter | Doraemon ~ ~ mèo máy Doraemon | Nobita ~ ~ cậu bé Nobita | pokemon ~ Pokemon ~ phim Pokemon | Bibi ~ the Bibi channel ~ kênh Bibi | VTV ~ ~ đài VTV | BBC ~ the BBC ~ đài BBC | Pelé ~ ~ cầu thủ Pelé | Shifa ~ the robot Shifa ~ rô-bốt Shifa | Jimba ~ the robot Jimba ~ rô-bốt Jimba | Bonbon ~ the robot Bonbon ~ rô-bốt Bonbon | Snow White | Children’s Day | Teachers’ Day | Sports Day | Mid-Autumn Festival | New Year festival | Chinese history | doctor’s stone tablet ~ doctors’ stone tablets ~ bia tiến sĩ | traffic rule ~ traffic rules ~ luật giao thông | housework | chore ~ household chores ~ việc nhà | core subject ~ core subjects ~ các môn học cơ bản | curriculum ~ the new curriculum ~ chương trình học mới | music from
+@C
+question | quiz ~ ~ câu đố | name ~ ~ cái tên | job ~ ~ công việc | house | room | party ~ ~ bữa tiệc | subject | timetable | team | race | class ~ ~ lớp học | flat | address | email | country ~ beautiful country ~ đất nước đẹp | activity | unit ~ ~ bài học | thing ~ ~ thứ | sound ~ nice sound ~ âm thanh hay | skill ~ ~ kĩ năng | paragraph ~ ~ đoạn văn | conversation ~ ~ đoạn hội thoại | lesson ~ ~ bài học | event ~ ~ sự kiện | example ~ ~ ví dụ | answer ~ ~ câu trả lời | newsletter ~ ~ bản tin | form ~ ~ mẫu đơn | sentence ~ ~ câu văn | dialogue ~ ~ đoạn hội thoại | part ~ ~ phần | group ~ ~ nhóm | passage ~ ~ đoạn văn | dream ~ ~ ước mơ | club | reason ~ ~ lí do | choice ~ ~ lựa chọn | language ~ ~ ngôn ngữ | phrase ~ ~ cụm từ | text ~ ~ bài đọc | project ~ ~ dự án | video ~ ~ đoạn phim | topic ~ ~ chủ đề | suggestion ~ ~ gợi ý | memory ~ ~ kỉ niệm | challenge ~ ~ thử thách | position ~ ~ vị trí | idea ~ ~ ý tưởng | structure ~ ~ cấu trúc | page ~ ~ trang sách | letter ~ ~ lá thư | webmail ~ webmail address ~ địa chỉ thư điện tử | title ~ ~ tiêu đề | chant ~ ~ bài đồng dao | rhyme ~ ~ bài vần | description ~ ~ bài mô tả | opinion ~ ~ ý kiến | field trip ~ ~ chuyến đi thực tế | advertisement ~ ~ bài quảng cáo | statement ~ ~ lời phát biểu | number ~ ~ con số | note ~ ~ ghi chú | yearbook ~ ~ cuốn kỉ yếu | meal ~ ~ bữa ăn | direction ~ ~ hướng đi | way ~ ~ cách | diagram ~ ~ sơ đồ | audio ~ audio guide ~ bản hướng dẫn bằng âm thanh | link ~ ~ đường dẫn | blog ~ ~ trang blog | appointment ~ ~ cuộc hẹn | option ~ ~ lựa chọn | role ~ ~ vai | prediction ~ ~ dự đoán | network ~ ~ mạng lưới | celebration ~ ~ buổi ăn mừng | test ~ ~ bài kiểm tra | definition ~ ~ định nghĩa | heading ~ ~ tiêu đề | programme ~ ~ chương trình | voice ~ ~ giọng nói | channel ~ ~ kênh | instruction ~ ~ lời hướng dẫn | clip ~ ~ đoạn phim ngắn | content ~ content page ~ trang nội dung | series ~ TV series ~ phim truyền hình nhiều tập | result ~ ~ kết quả | prize ~ ~ giải thưởng | century ~ ~ thế kỉ | goal ~ ~ mục tiêu | situation ~ ~ tình huống | article ~ ~ bài báo | presentation ~ ~ bài thuyết trình | landmark ~ ~ địa danh | finding ~ ~ phát hiện | survey ~ ~ cuộc khảo sát | meeting ~ ~ cuộc họp | detail ~ ~ chi tiết | rhythm ~ ~ nhịp điệu | tip ~ ~ mẹo | warning ~ ~ lời cảnh báo | product ~ ~ sản phẩm | material ~ ~ chất liệu | point ~ ~ điểm | meaning ~ ~ ý nghĩa | explanation ~ ~ lời giải thích | agreement ~ ~ thoả thuận | disagreement ~ small disagreement ~ sự bất đồng nhỏ | pattern ~ ~ mẫu hoạ tiết | diet ~ healthy diet ~ chế độ ăn lành mạnh | system ~ ~ hệ thống | benefit ~ ~ lợi ích | service ~ ~ dịch vụ | organization ~ ~ tổ chức | organisation ~ ~ tổ chức | non-profit organization | anthem ~ national anthem ~ bài quốc ca | recipe ~ ~ công thức nấu ăn | ingredient ~ ~ nguyên liệu | must-see ~ must-see film ~ bộ phim nên xem | feast ~ ~ bữa tiệc lớn | decoration ~ ~ đồ trang trí | source ~ ~ nguồn | message ~ ~ tin nhắn | decision ~ ~ quyết định | solution ~ ~ giải pháp | facility ~ ~ cơ sở vật chất | experience ~ ~ trải nghiệm | forum ~ ~ diễn đàn | session ~ ~ buổi học | account ~ ~ tài khoản | expectation ~ ~ kì vọng | notification ~ ~ thông báo | website ~ ~ trang web | feature ~ ~ đặc điểm | ceremony ~ ~ buổi lễ | greeting ~ ~ lời chào | mission ~ ~ nhiệm vụ | permit ~ ~ giấy phép | discount ~ ~ đợt giảm giá | schedule ~ ~ lịch trình | shopping list ~ ~ danh sách mua sắm | video conference ~ ~ cuộc họp trực tuyến | voice message | emoji ~ ~ biểu tượng cảm xúc | internet connection | attachment ~ ~ tệp đính kèm | code ~ ~ mật mã | discussion ~ ~ cuộc thảo luận | network signal ~ ~ tín hiệu mạng | signal ~ ~ tín hiệu | thought ~ ~ suy nghĩ | breakout room ~ ~ phòng thảo luận nhóm | invention ~ ~ phát minh | feedback ~ feedback form ~ phiếu phản hồi | patent ~ ~ bằng sáng chế | connection ~ ~ kết nối | adventure ~ ~ cuộc phiêu lưu | replacement ~ ~ thứ thay thế | surface ~ ~ bề mặt | trace ~ ~ dấu vết | function ~ ~ chức năng | assignment ~ ~ bài tập | priority ~ ~ ưu tiên | theme ~ ~ chủ đề | opportunity ~ ~ cơ hội | trend ~ ~ xu hướng | agency ~ travel agency ~ công ty du lịch | itinerary ~ ~ lịch trình | online app ~ ~ ứng dụng trên mạng | package holiday | variety ~ ~ biến thể | goal scorer | shipping ~ shipping service ~ dịch vụ giao hàng | identification ~ identification card ~ thẻ căn cước | alternative ~ ~ cách thay thế | mode of travel ~ ~ cách đi lại | autopilot ~ ~ chế độ lái tự động | animation film | property ~ ~ tài sản | tone ~ ~ giọng điệu | attraction list | School trip ~ school trip ~ chuyến đi của trường | relay ~ relay race ~ cuộc chạy tiếp sức | sports day ~ ~ ngày hội thể thao | birthday ~ birthday present ~ món quà sinh nhật | hobby ~ ~ sở thích | examination ~ ~ kì thi | exam ~ ~ bài thi | contest entry | exclamation ~ exclamation mark ~ dấu chấm than | imperative ~ imperative sentence ~ câu mệnh lệnh | stress ~ stress mark ~ dấu trọng âm | compound ~ compound sentence ~ câu ghép | base form ~ ~ dạng nguyên thể | superlative ~ superlative form ~ dạng so sánh nhất | comparative ~ comparative form ~ dạng so sánh hơn | conditional ~ conditional sentence ~ câu điều kiện | bracket ~ ~ dấu ngoặc | column ~ ~ cột | line ~ ~ dòng | entry ~ diary entry ~ trang nhật ký | item list | cue ~ ~ gợi ý | mark ~ ~ điểm số | preference ~ ~ sở thích | expression ~ ~ cách diễn đạt | borrowed word | first language ~ ~ ngôn ngữ thứ nhất | second language ~ ~ ngôn ngữ thứ hai | official language | replacement part | incident report
+@H
+direction | We are going in the right direction. = Chúng mình đang đi đúng hướng. | Which direction is the park? = Công viên ở hướng nào?
+plant | This plant needs water. = Cái cây này cần nước. | We plant trees in spring. = Chúng mình trồng cây vào mùa xuân.
+teenager | My brother is a teenager. = Anh mình là thiếu niên. | Many teenagers like music. = Nhiều thiếu niên thích âm nhạc.
+baby | The baby is sleeping. = Em bé đang ngủ. | She has a baby brother. = Cô ấy có một em trai nhỏ.
+mark | I got a good mark in English. = Mình được điểm cao môn tiếng Anh. | What mark did you get? = Bạn được mấy điểm?
+experience | It was a great experience. = Đó là một trải nghiệm tuyệt vời. | Tell us about your experience. = Kể cho chúng mình nghe về trải nghiệm của bạn đi.
+broken | My toy is broken. = Đồ chơi của mình bị hỏng. | Who will fix the broken chair? = Ai sẽ sửa cái ghế hỏng?
+IT | We have IT today. = Hôm nay chúng mình học Tin học. | I like IT very much. = Mình rất thích môn Tin học.
+join | Can I join you? = Mình tham gia cùng các bạn được không? | Let's join the music club. = Chúng mình tham gia câu lạc bộ âm nhạc nhé.
+eco-tour | We went on an eco-tour last summer. = Hè vừa rồi chúng mình đi du lịch sinh thái. | An eco-tour helps us love nature. = Chuyến du lịch sinh thái giúp chúng ta yêu thiên nhiên.
+a great trip | It was a great trip. = Đó là một chuyến đi tuyệt vời. | We had a great trip to the beach. = Chúng mình đã có một chuyến đi biển tuyệt vời.
+a beautiful picture | This is a beautiful picture. = Đây là một bức tranh đẹp. | She drew a beautiful picture. = Cô ấy đã vẽ một bức tranh đẹp.
+hello | Hello, I am Mai. = Xin chào, mình là Mai. | Say hello to your friend. = Hãy chào bạn của bạn đi.
+hi | Hi, how are you? = Chào bạn, bạn khoẻ không? | Hi, my name is Nam. = Chào bạn, mình tên là Nam.
+I | I am a pupil. = Mình là học sinh. | I like my school. = Mình thích trường của mình.
+you | Are you my friend? = Bạn là bạn của mình phải không? | I like you. = Mình thích bạn.
+fine | I am fine, thank you. = Mình khoẻ, cảm ơn bạn. | My mother is fine today. = Hôm nay mẹ mình khoẻ.
+goodbye | Goodbye, teacher! = Tạm biệt cô giáo! | Say goodbye to Mai. = Hãy chào tạm biệt Mai.
+bye | Bye, Nam! = Tạm biệt Nam! | Bye, see you tomorrow. = Tạm biệt, hẹn gặp bạn ngày mai.
+how | How are you? = Bạn khoẻ không? | How do you go to school? = Bạn đi học bằng gì?
+thank you | Thank you very much. = Cảm ơn bạn rất nhiều. | I am fine, thank you. = Mình khoẻ, cảm ơn bạn.
+one | I have one book. = Mình có một quyển sách. | One and one is two. = Một cộng một bằng hai.
+what | What is this? = Đây là cái gì? | What is your name? = Bạn tên là gì?
+your | What is your name? = Bạn tên là gì? | Is this your book? = Đây là sách của bạn à?
+my | This is my friend. = Đây là bạn của mình. | My name is Linh. = Mình tên là Linh.
+our | This is our school. = Đây là trường của chúng mình. | Our teacher is kind. = Cô giáo của chúng mình tốt bụng.
+how old | How old are you? = Bạn bao nhiêu tuổi? | How old is your sister? = Em gái bạn bao nhiêu tuổi?
+year | There are twelve months in a year. = Một năm có mười hai tháng. | Happy New Year! = Chúc mừng năm mới!
+this | This is my pen. = Đây là bút của mình. | Is this your bag? = Đây là túi của bạn à?
+that | That is my teacher. = Kia là cô giáo của mình. | Is that your house? = Kia là nhà bạn à?
+Mr | This is Mr Long. = Đây là thầy Long. | Mr Nam is a teacher. = Thầy Nam là giáo viên.
+Ms | This is Ms Hoa. = Đây là cô Hoa. | Ms Lan is very kind. = Cô Lan rất tốt bụng.
+yes | Yes, it is. = Vâng, đúng rồi. | Yes, I like cats. = Có, mình thích mèo.
+no | No, it isn't. = Không, không phải. | No, I don't like fish. = Không, mình không thích cá.
+it | It is a cat. = Nó là con mèo. | I have a ball. It is red. = Mình có quả bóng. Nó màu đỏ.
+open | Open the door, please. = Làm ơn mở cửa. | Can you open the window? = Bạn mở cửa sổ được không?
+like | I like apples. = Mình thích táo. | Do you like music? = Bạn có thích âm nhạc không?
+speak | I can speak English. = Mình biết nói tiếng Anh. | Please speak slowly. = Xin hãy nói chậm thôi.
+please | Sit down, please. = Mời bạn ngồi xuống. | Help me, please. = Làm ơn giúp mình với.
+may | May I come in? = Em xin phép vào lớp được không ạ? | May I go out? = Em xin phép ra ngoài được không ạ?
+colour | What colour is it? = Nó màu gì? | My favourite colour is pink. = Màu yêu thích của mình là màu hồng.
+break time | It is break time now. = Bây giờ là giờ ra chơi. | I play chess at break time. = Mình chơi cờ vào giờ ra chơi.
+here | Come here, please. = Lại đây nào. | My book is here. = Sách của mình ở đây.
+there | The cat is there. = Con mèo ở đó. | There is my school. = Trường của mình ở đó.
+bed | The cat is on the bed. = Con mèo ở trên giường. | I go to bed at nine. = Mình đi ngủ lúc chín giờ.
+some | I have some apples. = Mình có vài quả táo. | Do you want some milk? = Bạn có muốn uống chút sữa không?
+many | I have many friends. = Mình có nhiều bạn. | How many pens do you have? = Bạn có bao nhiêu cái bút?
+o'clock | It is seven o'clock. = Bây giờ là bảy giờ. | I go to school at seven o'clock. = Mình đi học lúc bảy giờ.
+get up | I get up at six o'clock. = Mình thức dậy lúc sáu giờ. | What time do you get up? = Bạn thức dậy lúc mấy giờ?
+have breakfast | I have breakfast at home. = Mình ăn sáng ở nhà. | We have breakfast at six thirty. = Chúng mình ăn sáng lúc sáu giờ rưỡi.
+have lunch | I have lunch at school. = Mình ăn trưa ở trường. | We have lunch at noon. = Chúng mình ăn trưa vào buổi trưa.
+have dinner | I have dinner with my family. = Mình ăn tối với gia đình. | We have dinner at seven o'clock. = Chúng mình ăn tối lúc bảy giờ.
+go to bed | I go to bed at nine o'clock. = Mình đi ngủ lúc chín giờ. | It is time to go to bed. = Đến giờ đi ngủ rồi.
+today | Today is Monday. = Hôm nay là thứ Hai. | It is hot today. = Hôm nay trời nóng.
+weekend | I play football at the weekend. = Mình chơi bóng đá vào cuối tuần. | Have a nice weekend! = Chúc bạn cuối tuần vui vẻ!
+do housework | I do housework with my mother. = Mình làm việc nhà cùng mẹ. | They do housework on Sundays. = Họ làm việc nhà vào Chủ nhật.
+every school day | I get up early every school day. = Mình dậy sớm mỗi ngày đi học. | We have maths every school day. = Mỗi ngày đi học chúng mình đều có môn Toán.
+favourite | Pink is my favourite colour. = Màu hồng là màu yêu thích của mình. | What is your favourite food? = Món ăn yêu thích của bạn là gì?
+why | Why do you like music? = Tại sao bạn thích âm nhạc? | Why are you sad? = Tại sao bạn buồn?
+because | I like music because it is fun. = Mình thích âm nhạc vì nó vui. | I am happy because it is my birthday. = Mình vui vì hôm nay là sinh nhật mình.
+at the zoo | We are at the zoo. = Chúng mình đang ở sở thú. | I see tigers at the zoo. = Mình thấy hổ ở sở thú.
+on the beach | They are on the beach. = Họ đang ở trên bãi biển. | We play on the beach. = Chúng mình chơi trên bãi biển.
+at the campsite | We sing at the campsite. = Chúng mình hát ở khu cắm trại. | They were at the campsite yesterday. = Hôm qua họ ở khu cắm trại.
+in the countryside | My grandparents live in the countryside. = Ông bà mình sống ở miền quê. | It is quiet in the countryside. = Ở miền quê rất yên tĩnh.
+last | I went to the zoo last Sunday. = Chủ nhật vừa rồi mình đã đi sở thú. | Where were you last summer? = Mùa hè vừa rồi bạn ở đâu?
+yesterday | I was at home yesterday. = Hôm qua mình ở nhà. | What did you do yesterday? = Hôm qua bạn đã làm gì?
+summer | It is hot in summer. = Mùa hè trời nóng. | We go to the beach in summer. = Chúng mình đi biển vào mùa hè.
+live | I live in Ha Noi. = Mình sống ở Hà Nội. | Where do you live? = Bạn sống ở đâu?
+look like | What does she look like? = Cô ấy trông như thế nào? | You look like your mother. = Bạn trông giống mẹ bạn.
+eyes | She has big eyes. = Cô ấy có đôi mắt to. | Close your eyes. = Nhắm mắt lại nào.
+in the morning | I go to school in the morning. = Mình đi học vào buổi sáng. | The birds sing in the morning. = Chim hót vào buổi sáng.
+at noon | We have lunch at noon. = Chúng mình ăn trưa vào buổi trưa. | It is hot at noon. = Buổi trưa trời nóng.
+in the afternoon | I play football in the afternoon. = Mình chơi bóng đá vào buổi chiều. | We read books in the afternoon. = Chúng mình đọc sách vào buổi chiều.
+in the evening | I watch TV in the evening. = Mình xem ti vi vào buổi tối. | She does homework in the evening. = Cô ấy làm bài tập vào buổi tối.
+cloudy | It is cloudy today. = Hôm nay trời có mây. | Was it cloudy yesterday? = Hôm qua trời có mây không?
+rainy | It is rainy today. = Hôm nay trời mưa. | I stay at home on rainy days. = Mình ở nhà vào những ngày mưa.
+sunny | It is sunny today. = Hôm nay trời nắng. | We go out on sunny days. = Chúng mình ra ngoài vào những ngày nắng.
+windy | It is windy today. = Hôm nay trời có gió. | I fly my kite on windy days. = Mình thả diều vào những ngày có gió.
+stop | Stop at the red light. = Dừng lại ở đèn đỏ. | The bus will stop here. = Xe buýt sẽ dừng ở đây.
+go straight | Go straight, please. = Xin hãy đi thẳng. | Go straight and turn left. = Đi thẳng rồi rẽ trái.
+turn right | Turn right at the school. = Rẽ phải ở trường học. | Don't turn right here. = Đừng rẽ phải ở đây.
+turn left | Turn left at the bookshop. = Rẽ trái ở hiệu sách. | Go straight, then turn left. = Đi thẳng rồi rẽ trái.
+turn round | Turn round, please. = Xin hãy quay lại. | Turn round and look at me. = Quay lại và nhìn mình này.
+get to | How can I get to the zoo? = Mình đi đến sở thú bằng cách nào? | We get to school at seven. = Chúng mình đến trường lúc bảy giờ.
+cross the road | Let's cross the road here. = Chúng mình qua đường ở đây nhé. | Look before you cross the road. = Hãy nhìn trước khi qua đường.
+excuse me | Excuse me, where is the park? = Xin lỗi, công viên ở đâu ạ? | Excuse me, can you help me? = Xin lỗi, bạn giúp mình được không?
+on the right | The school is on the right. = Trường học ở bên phải. | My house is on the right. = Nhà mình ở bên phải.
+on the left | The park is on the left. = Công viên ở bên trái. | The bakery is on the left. = Tiệm bánh ở bên trái.
+near | My house is near the school. = Nhà mình ở gần trường. | Is there a shop near here? = Gần đây có cửa hàng nào không?
+opposite | The bank is opposite the park. = Ngân hàng đối diện công viên. | I sit opposite my sister. = Mình ngồi đối diện chị mình.
+between | I sit between Nam and Mai. = Mình ngồi giữa Nam và Mai. | The shop is between two houses. = Cửa hàng ở giữa hai ngôi nhà.
+behind | The cat is behind the door. = Con mèo ở đằng sau cửa. | Who is behind you? = Ai ở đằng sau bạn vậy?
+thousand | It is ten thousand dong. = Nó giá mười nghìn đồng. | A thousand people came here. = Một nghìn người đã đến đây.
+dong | It is fifty thousand dong. = Nó giá năm mươi nghìn đồng. | I have ten thousand dong. = Mình có mười nghìn đồng.
+over there | The zoo is over there. = Sở thú ở đằng kia. | Who is that boy over there? = Cậu bé đằng kia là ai?
+roar loudly | The lions roar loudly. = Những con sư tử gầm to. | Tigers can roar loudly. = Hổ có thể gầm to.
+yourself | Tell me about yourself. = Kể cho mình nghe về bạn đi. | Do it yourself. = Bạn hãy tự làm nhé.
+beautifully | She sings beautifully. = Cô ấy hát hay. | They dance beautifully. = Họ nhảy đẹp.
+one one six | I live at one one six Ba Trieu Street. = Mình sống ở số một một sáu phố Bà Triệu. | My flat is number one one six. = Căn hộ của mình số một một sáu.
+grade | I am in grade five. = Mình học lớp năm. | What grade are you in? = Bạn học lớp mấy?
+district | I live in Ba Dinh District. = Mình sống ở quận Ba Đình. | My school is in this district. = Trường mình ở quận này.
+far from | Is your school far from here? = Trường bạn có xa đây không? | My house is far from the city. = Nhà mình xa thành phố.
+kilometre | My school is one kilometre from home. = Trường mình cách nhà một ki-lô-mét. | We walked a kilometre. = Chúng mình đã đi bộ một ki-lô-mét.
+American | He is American. = Cậu ấy là người Mỹ. | I have an American friend. = Mình có một người bạn Mỹ.
+Australian | She is Australian. = Cô ấy là người Úc. | My teacher is Australian. = Giáo viên của mình là người Úc.
+Malaysian | He is Malaysian. = Cậu ấy là người Ma-lai-xi-a. | I like Malaysian food. = Mình thích món ăn Ma-lai-xi-a.
+Japanese | She is Japanese. = Cô ấy là người Nhật. | I like Japanese food. = Mình thích món ăn Nhật.
+foreign | I have a foreign friend. = Mình có một người bạn nước ngoài. | She wants to learn a foreign language. = Cô ấy muốn học một ngoại ngữ.
+nationality | What nationality are you? = Bạn có quốc tịch gì? | His nationality is British. = Quốc tịch của anh ấy là Anh.
+British | He is British. = Cậu ấy là người Anh. | My British friend likes tea. = Bạn người Anh của mình thích trà.
+Chinese | She is Chinese. = Cô ấy là người Trung Quốc. | Do you like Chinese food? = Bạn có thích món ăn Trung Quốc không?
+Indian | He is Indian. = Anh ấy là người Ấn Độ. | We had Indian food for dinner. = Chúng mình ăn món Ấn Độ vào bữa tối.
+always | I always get up early. = Mình luôn dậy sớm. | She is always happy. = Cô ấy luôn vui vẻ.
+often | I often read books. = Mình thường đọc sách. | How often do you swim? = Bạn có hay đi bơi không?
+sometimes | I sometimes cook with my mother. = Thỉnh thoảng mình nấu ăn cùng mẹ. | Sometimes we go to the park. = Thỉnh thoảng chúng mình đi công viên.
+usually | I usually walk to school. = Mình thường đi bộ đến trường. | What do you usually do on Sundays? = Bạn thường làm gì vào Chủ nhật?
+rarely | He rarely watches TV. = Cậu ấy hiếm khi xem ti vi. | It rarely rains here. = Ở đây hiếm khi mưa.
+never | I never go to bed late. = Mình không bao giờ đi ngủ muộn. | She never eats fish. = Cô ấy không bao giờ ăn cá.
+at the weekend | I visit my grandparents at the weekend. = Mình thăm ông bà vào cuối tuần. | What do you do at the weekend? = Bạn làm gì vào cuối tuần?
+go along | Go along the corridor. = Hãy đi dọc hành lang. | Go along this street. = Hãy đi dọc con phố này.
+downstairs | The kitchen is downstairs. = Nhà bếp ở tầng dưới. | Go downstairs, please. = Xin hãy đi xuống tầng dưới.
+past | Go past the library. = Hãy đi qua thư viện. | We walked past the school. = Chúng mình đã đi bộ qua trường học.
+upstairs | My room is upstairs. = Phòng mình ở tầng trên. | She is upstairs now. = Bây giờ cô ấy ở tầng trên.
+around | We walked around the lake. = Chúng mình đi bộ xung quanh hồ. | Look around the room. = Hãy nhìn xung quanh phòng.
+of course | Of course you can. = Tất nhiên là bạn có thể. | Yes, of course. = Vâng, tất nhiên rồi.
+floor | My class is on the second floor. = Lớp mình ở tầng hai. | The ball is on the floor. = Quả bóng ở trên sàn.
+first | This is my first day at school. = Đây là ngày đầu tiên đi học của mình. | Turn left at the first corner. = Rẽ trái ở góc phố thứ nhất.
+second | This is my second book. = Đây là quyển sách thứ hai của mình. | She is second in the race. = Cô ấy về thứ hai trong cuộc đua.
+third | This is the third lesson. = Đây là bài học thứ ba. | My flat is on the third floor. = Căn hộ của mình ở tầng ba.
+go upstairs | Go upstairs, please. = Xin hãy đi lên lầu. | I go upstairs to my room. = Mình đi lên lầu về phòng.
+go downstairs | Go downstairs to the kitchen. = Hãy đi xuống lầu vào bếp. | We go downstairs for dinner. = Chúng mình xuống lầu ăn tối.
+go past | Go past the gym. = Hãy đi qua phòng thể dục. | Go past the park and turn right. = Đi qua công viên rồi rẽ phải.
+good for group work | This room is good for group work. = Phòng này tốt cho hoạt động nhóm. | Projects are good for group work. = Dự án rất hợp để làm việc nhóm.
+above | The clock is above the board. = Đồng hồ ở phía trên bảng. | The picture is above the bed. = Bức tranh ở phía trên giường.
+beside | The lamp is beside the bed. = Cái đèn ở bên cạnh giường. | Sit beside me. = Ngồi bên cạnh mình nhé.
+in front of | The bus is in front of the school. = Xe buýt ở đằng trước trường. | I sit in front of Mai. = Mình ngồi đằng trước Mai.
+under | The cat is under the table. = Con mèo ở dưới bàn. | My shoes are under the bed. = Giày của mình ở dưới giường.
+together | We play together. = Chúng mình chơi cùng nhau. | Let's sing together. = Chúng mình cùng hát nhé.
+at Mid-Autumn Festival | We eat mooncakes at Mid-Autumn Festival. = Chúng mình ăn bánh trung thu vào Tết Trung thu. | Children carry lanterns at Mid-Autumn Festival. = Trẻ em rước đèn vào Tết Trung thu.
+on Children’s Day | We have a party on Children’s Day. = Chúng mình có bữa tiệc vào ngày Quốc tế Thiếu nhi. | I get presents on Children’s Day. = Mình được tặng quà vào ngày Quốc tế Thiếu nhi.
+on Sports Day | We run a race on Sports Day. = Chúng mình chạy đua vào ngày hội thể thao. | Everyone is happy on Sports Day. = Mọi người đều vui vào ngày hội thể thao.
+on Teachers’ Day | We give flowers on Teachers’ Day. = Chúng mình tặng hoa vào ngày Nhà giáo. | We sing songs on Teachers’ Day. = Chúng mình hát vào ngày Nhà giáo.
+every day | I read every day. = Mình đọc sách mỗi ngày. | We learn English every day. = Chúng mình học tiếng Anh mỗi ngày.
+everyday | Reading is part of my everyday life. = Đọc sách là một phần cuộc sống hằng ngày của mình. | These are my everyday clothes. = Đây là quần áo mặc hằng ngày của mình.
+once a week | I go swimming once a week. = Mình đi bơi một lần một tuần. | We have art once a week. = Chúng mình học Mĩ thuật một lần một tuần.
+twice a week | I play tennis twice a week. = Mình chơi quần vợt hai lần một tuần. | She cooks twice a week. = Cô ấy nấu ăn hai lần một tuần.
+three times a week | We have English three times a week. = Chúng mình học tiếng Anh ba lần một tuần. | He runs three times a week. = Cậu ấy chạy bộ ba lần một tuần.
+regularly | I exercise regularly. = Mình tập thể dục thường xuyên. | Brush your teeth regularly. = Hãy đánh răng thường xuyên.
+headache | I have a headache. = Mình bị đau đầu. | She has a bad headache. = Cô ấy bị đau đầu nặng.
+sore throat | I have a sore throat. = Mình bị đau họng. | Drink warm water for your sore throat. = Uống nước ấm cho đỡ đau họng.
+stomach ache | He has a stomach ache. = Cậu ấy bị đau dạ dày. | I had a stomach ache yesterday. = Hôm qua mình bị đau bụng.
+toothache | I have a toothache. = Mình bị đau răng. | Go to the dentist for your toothache. = Hãy đi nha sĩ để khám chỗ đau răng.
+matter | What is the matter? = Có vấn đề gì vậy? | What's the matter with you? = Bạn bị làm sao vậy?
+as soon as possible | Call me as soon as possible. = Gọi cho mình càng sớm càng tốt. | See a doctor as soon as possible. = Hãy đi khám bác sĩ càng sớm càng tốt.
+advice | Thank you for your advice. = Cảm ơn lời khuyên của bạn. | My teacher gives good advice. = Cô giáo mình cho lời khuyên hay.
+well | I don't feel well. = Mình thấy không khoẻ. | She sings very well. = Cô ấy hát rất hay.
+wrong | What's wrong with you? = Bạn bị làm sao vậy? | The answer is wrong. = Câu trả lời sai rồi.
+feel | I feel happy today. = Hôm nay mình cảm thấy vui. | How do you feel? = Bạn cảm thấy thế nào?
+should | You should go to bed early. = Bạn nên đi ngủ sớm. | We should eat vegetables. = Chúng ta nên ăn rau.
+should not | You should not stay up late. = Bạn không nên thức khuya. | We should not run in the class. = Chúng ta không nên chạy trong lớp.
+autumn | It is cool in autumn. = Mùa thu trời mát. | I like autumn very much. = Mình rất thích mùa thu.
+spring | Flowers grow in spring. = Hoa nở vào mùa xuân. | It is warm in spring. = Mùa xuân trời ấm áp.
+winter | It is cold in winter. = Mùa đông trời lạnh. | I wear a coat in winter. = Mình mặc áo khoác vào mùa đông.
+season | What is your favourite season? = Mùa yêu thích của bạn là mùa nào? | There are four seasons in a year. = Một năm có bốn mùa.
+dry season | It is hot in the dry season. = Mùa khô trời nóng. | The dry season starts in November. = Mùa khô bắt đầu vào tháng Mười một.
+rainy season | It rains a lot in the rainy season. = Mùa mưa có mưa nhiều. | The rainy season starts in May. = Mùa mưa bắt đầu vào tháng Năm.
+in the north | It is cold in the North in winter. = Mùa đông ở miền Bắc trời lạnh. | My uncle lives in the North. = Chú mình sống ở miền Bắc.
+in the south | It is hot in the South. = Ở miền Nam trời nóng. | There are two seasons in the South. = Ở miền Nam có hai mùa.
+once upon a time | Once upon a time, there was a king. = Ngày xửa ngày xưa có một ông vua. | Once upon a time, there was a little girl. = Ngày xửa ngày xưa có một cô bé.
+by bicycle | I go to school by bicycle. = Mình đi học bằng xe đạp. | Let's go there by bicycle. = Chúng mình đi xe đạp đến đó nhé.
+by bus | We go to the zoo by bus. = Chúng mình đi sở thú bằng xe buýt. | You can get there by bus. = Bạn có thể đến đó bằng xe buýt.
+by taxi | They went home by taxi. = Họ về nhà bằng tắc xi. | We can go by taxi. = Chúng mình có thể đi bằng tắc xi.
+on foot | I go to school on foot. = Mình đi bộ đến trường. | You can get there on foot. = Bạn có thể đi bộ đến đó.
+by boat | We went to the island by boat. = Chúng mình ra đảo bằng thuyền. | You can visit the cave by boat. = Bạn có thể thăm hang động bằng thuyền.
+by train | They went to Hue by train. = Họ đi Huế bằng tàu hoả. | I like going by train. = Mình thích đi tàu hoả.
+by ferry | You can go there by ferry. = Bạn có thể đến đó bằng phà. | We crossed the river by ferry. = Chúng mình qua sông bằng phà.
+hop-on hop-off bus | Let's take the hop-on hop-off bus. = Chúng mình đi xe buýt du lịch nhé. | The hop-on hop-off bus stops here. = Xe buýt du lịch dừng ở đây.
+and | I have a cat and a dog. = Mình có một con mèo và một con chó. | Nam and Mai are friends. = Nam và Mai là bạn.
+have | I have two brothers. = Mình có hai anh em trai. | Do you have a pen? = Bạn có bút không?
+of | This is a photo of my family. = Đây là ảnh của gia đình mình. | I drink a glass of milk. = Mình uống một cốc sữa.
+about | Tell me about your school. = Kể cho mình nghe về trường của bạn. | This story is about a cat. = Câu chuyện này kể về một con mèo.
+the | The sun is hot. = Mặt trời nóng. | The dog is in the garden. = Con chó ở trong vườn.
+type | What type of music do you like? = Bạn thích loại nhạc nào? | This is a new type of phone. = Đây là một loại điện thoại mới.
+would | Would you like some tea? = Bạn có muốn uống trà không? | I would like a cake. = Mình muốn một cái bánh.
+to | I go to school. = Mình đi đến trường. | Give the book to Mai. = Đưa quyển sách cho Mai nhé.
+a | I have a cat. = Mình có một con mèo. | She is a teacher. = Cô ấy là giáo viên.
+an | I eat an apple. = Mình ăn một quả táo. | It is an orange. = Nó là một quả cam.
+someone | Someone is at the door. = Có ai đó ở cửa. | I need someone to help me. = Mình cần ai đó giúp mình.
+somebody | Somebody is singing. = Có ai đó đang hát. | Ask somebody to help you. = Hãy nhờ ai đó giúp bạn.
+get | It will get cold tonight. = Tối nay trời sẽ trở lạnh. | I get home at five. = Mình về đến nhà lúc năm giờ.
+get started | Let's get started. = Chúng ta bắt đầu nhé. | We are ready to get started. = Chúng mình sẵn sàng bắt đầu.
+day | Have a nice day! = Chúc bạn một ngày vui vẻ! | I read for an hour a day. = Mình đọc sách một tiếng mỗi ngày.
+knock | Knock on the door, please. = Xin hãy gõ cửa. | I can hear a knock at the door. = Mình nghe thấy tiếng gõ cửa.
+are | You are my best friend. = Bạn là bạn thân nhất của mình. | They are at home. = Họ ở nhà.
+ready | Are you ready? = Bạn sẵn sàng chưa? | Dinner is ready. = Bữa tối đã sẵn sàng.
+just | I have just one pen. = Mình chỉ có một cái bút. | Just wait a minute. = Chỉ cần đợi một phút thôi.
+minute | Wait a minute. = Đợi một phút nhé. | It takes ten minutes. = Mất mười phút.
+oh | Oh, it is raining! = Ồ, trời đang mưa! | Oh, I see. = Ồ, mình hiểu rồi.
+is | She is my sister. = Cô ấy là em gái mình. | The book is on the table. = Quyển sách ở trên bàn.
+we | We are in the same class. = Chúng mình học cùng lớp. | We love music. = Chúng mình yêu âm nhạc.
+same | We go to the same school. = Chúng mình học cùng trường. | They have the same bag. = Họ có cái túi giống nhau.
+hmm | Hmm, let me think. = Hừm, để mình nghĩ xem. | Hmm, I am not sure. = Hừm, mình không chắc.
+thank | Thank you for your help. = Cảm ơn bạn đã giúp mình. | We thank our teachers. = Chúng em cảm ơn thầy cô.
+in | The cat is in the box. = Con mèo ở trong hộp. | We live in Viet Nam. = Chúng mình sống ở Việt Nam.
+let | Let me help you. = Để mình giúp bạn. | Let him go. = Hãy để cậu ấy đi.
+me | Please help me. = Làm ơn giúp mình. | Give me the book. = Đưa quyển sách cho mình.
+on | The book is on the table. = Quyển sách ở trên bàn. | Put it on the chair. = Đặt nó lên ghế.
+then | I had dinner, then I did my homework. = Mình ăn tối, sau đó làm bài tập. | Go straight, then turn left. = Đi thẳng, sau đó rẽ trái.
+again | Say it again, please. = Xin hãy nói lại. | Let's try again. = Chúng mình thử lại nhé.
+tick | Tick the right box. = Đánh dấu vào ô đúng. | Put a tick here. = Đánh một dấu kiểm vào đây.
+or | Do you want tea or milk? = Bạn muốn trà hay sữa? | Is it a cat or a dog? = Nó là mèo hay chó?
+say | Say hello to your teacher. = Hãy chào cô giáo đi. | What did she say? = Cô ấy đã nói gì?
+his | This is his bike. = Đây là xe đạp của cậu ấy. | His name is Nam. = Tên cậu ấy là Nam.
+they | They are my friends. = Họ là bạn của mình. | They play in the park. = Họ chơi trong công viên.
+from | I am from Viet Nam. = Mình đến từ Việt Nam. | This gift is from my mother. = Món quà này là của mẹ mình tặng.
+each | Each student has a book. = Mỗi học sinh có một quyển sách. | We help each other. = Chúng mình giúp đỡ lẫn nhau.
+has | She has a new bag. = Cô ấy có một cái túi mới. | He has two sisters. = Cậu ấy có hai chị em gái.
+their | This is their house. = Đây là nhà của họ. | Their son is five. = Con trai của họ năm tuổi.
+with | I play with my friends. = Mình chơi với các bạn. | Come with me. = Đi với mình nào.
+see | I can see a bird. = Mình nhìn thấy một con chim. | See you tomorrow. = Hẹn gặp bạn ngày mai.
+lunch | We have lunch at school. = Chúng mình ăn trưa ở trường. | What's for lunch? = Trưa nay ăn gì?
+homework | I do my homework every evening. = Tối nào mình cũng làm bài tập về nhà. | Our homework is easy. = Bài tập về nhà của chúng mình dễ.
+work | My father goes to work by bus. = Bố mình đi làm bằng xe buýt. | They work in a hospital. = Họ làm việc ở bệnh viện.
+pair | Work in pairs. = Hãy làm việc theo cặp. | I have a new pair of shoes. = Mình có một đôi giày mới.
+these | These are my books. = Đây là những quyển sách của mình. | I like these flowers. = Mình thích những bông hoa này.
+those | Those are my shoes. = Kia là đôi giày của mình. | Who are those people? = Những người kia là ai?
+after | I play after school. = Mình chơi sau giờ học. | Wash your hands after playing. = Hãy rửa tay sau khi chơi.
+before | Wash your hands before meals. = Rửa tay trước bữa ăn. | I read before bed. = Mình đọc sách trước khi ngủ.
+before >< after | Wash your hands before dinner. = Rửa tay trước bữa tối. | We play after dinner. = Chúng mình chơi sau bữa tối.
+for | This cake is for you. = Cái bánh này cho bạn. | Thank you for the gift. = Cảm ơn bạn vì món quà.
+Mrs | Mrs Lan is our neighbour. = Bà Lan là hàng xóm của chúng mình. | Good morning, Mrs Hoa. = Chào buổi sáng, cô Hoa.
+Miss | Miss Mai teaches us music. = Cô Mai dạy chúng mình âm nhạc. | Good morning, Miss Lan. = Em chào cô Lan.
+teach | My mother teaches English. = Mẹ mình dạy tiếng Anh. | Can you teach me to swim? = Bạn dạy mình bơi được không?
+all | All my friends are here. = Tất cả bạn mình đều ở đây. | We all like music. = Tất cả chúng mình đều thích âm nhạc.
+every | I go to school every day. = Ngày nào mình cũng đi học. | Every child likes playing. = Đứa trẻ nào cũng thích chơi.
+pay | I will pay for lunch. = Mình sẽ trả tiền bữa trưa. | How much did you pay? = Bạn đã trả bao nhiêu tiền?
+at | I am at school. = Mình đang ở trường. | We get up at six. = Chúng mình dậy lúc sáu giờ.
+he | He is my brother. = Cậu ấy là em trai mình. | He likes football. = Cậu ấy thích bóng đá.
+she | She is my sister. = Cô ấy là chị mình. | She likes music. = Cô ấy thích âm nhạc.
+out | Let's go out. = Chúng mình ra ngoài nhé. | He is out now. = Bây giờ cậu ấy đang ở ngoài.
+closer | Come closer, please. = Xin hãy lại gần hơn. | Take a closer look at the picture. = Hãy nhìn kĩ bức tranh hơn.
+action | We need action now. = Chúng ta cần hành động ngay. | Do the action and say the word. = Hãy làm hành động và nói từ đó.
+'re | We're at school. = Chúng mình đang ở trường. | They're my friends. = Họ là bạn của mình.
+by | I go to school by bus. = Mình đi học bằng xe buýt. | This cake was made by my mother. = Cái bánh này do mẹ mình làm.
+don't | I don't like rain. = Mình không thích mưa. | They don't know him. = Họ không biết cậu ấy.
+very | It is very hot today. = Hôm nay trời rất nóng. | She is very kind. = Cô ấy rất tốt bụng.
+much | Thank you very much. = Cảm ơn bạn rất nhiều. | How much is it? = Nó giá bao nhiêu?
+not | It is not my bag. = Nó không phải túi của mình. | I am not tired. = Mình không mệt.
+isn't | It isn't cold today. = Hôm nay trời không lạnh. | She isn't at home. = Cô ấy không ở nhà.
+doesn't | He doesn't like milk. = Cậu ấy không thích sữa. | It doesn't work. = Nó không chạy.
+where | Where is my bag? = Túi của mình ở đâu? | Where do you live? = Bạn sống ở đâu?
+but | I like tea but not coffee. = Mình thích trà nhưng không thích cà phê. | It is small but nice. = Nó nhỏ nhưng đẹp.
+need | I need a pen. = Mình cần một cái bút. | Plants need water. = Cây cần nước.
+us | Come with us. = Đi với chúng mình nhé. | She told us a story. = Cô ấy kể cho chúng mình một câu chuyện.
+sure | Are you sure? = Bạn chắc chứ? | I am sure she will come. = Mình chắc chắn cô ấy sẽ đến.
+any | Do you have any questions? = Bạn có câu hỏi nào không? | I don't have any money. = Mình không có đồng nào.
+time | What time is it? = Mấy giờ rồi? | I have no time today. = Hôm nay mình không có thời gian.
+home | I go home at five. = Mình về nhà lúc năm giờ. | There is no place like home. = Không đâu bằng nhà mình.
+something | I want something to drink. = Mình muốn uống gì đó. | There is something in the box. = Có gì đó trong hộp.
+them | I like them. = Mình thích họ. | Put them on the table. = Đặt chúng lên bàn.
+main | This is the main street. = Đây là con phố chính. | What is the main idea? = Ý chính là gì?
+take | Take this book, please. = Hãy cầm quyển sách này. | Take an umbrella with you. = Hãy mang theo ô.
+late | Don't be late. = Đừng đến muộn. | I am late for school. = Mình đi học muộn rồi.
+up >< down | The cat runs up and down the stairs. = Con mèo chạy lên chạy xuống cầu thang. | Look up, then look down. = Nhìn lên rồi nhìn xuống.
+does | Does he like fish? = Cậu ấy có thích cá không? | What does she do? = Cô ấy làm nghề gì?
+when | When is your birthday? = Sinh nhật bạn khi nào? | I smile when I am happy. = Mình cười khi vui.
+holiday | We had a good holiday. = Chúng mình đã có kì nghỉ vui. | Where do you go on holiday? = Bạn đi nghỉ ở đâu?
+too | I like it too. = Mình cũng thích nó. | She is a student too. = Cô ấy cũng là học sinh.
+also | I also like music. = Mình cũng thích âm nhạc. | He is also a singer. = Anh ấy cũng là ca sĩ.
+else | What else do you need? = Bạn cần gì khác nữa? | Ask someone else. = Hãy hỏi người khác.
+money | I don't have much money. = Mình không có nhiều tiền. | Save your money. = Hãy tiết kiệm tiền.
+now | I am reading now. = Bây giờ mình đang đọc sách. | Let's go now. = Đi ngay bây giờ nhé.
+more | I want more milk. = Mình muốn thêm sữa. | This book is more interesting. = Quyển sách này thú vị hơn.
+there is | There is a cat in the room. = Có một con mèo trong phòng. | There is some milk in the fridge. = Có ít sữa trong tủ lạnh.
+there's | There's a dog in the yard. = Có một con chó trong sân. | There's a new boy in my class. = Có một bạn nam mới trong lớp mình.
+there are | There are five people in my family. = Có năm người trong gia đình mình. | There are many trees here. = Có nhiều cây ở đây.
+break | We have a break at ten. = Chúng mình có giờ giải lao lúc mười giờ. | Let's take a break. = Chúng mình nghỉ giải lao nhé.
+turn | It is your turn. = Đến lượt bạn. | Wait for your turn. = Hãy đợi đến lượt bạn.
+other | I like the other bag. = Mình thích cái túi kia. | Where are the other students? = Các học sinh khác đâu rồi?
+another | I want another cake. = Mình muốn một cái bánh nữa. | Let's play another game. = Chúng mình chơi trò khác nhé.
+quickly | He runs quickly. = Cậu ấy chạy nhanh. | Come here quickly! = Lại đây nhanh lên!
+sunrise | We watched the sunrise. = Chúng mình đã ngắm bình minh. | They get up before sunrise. = Họ dậy trước bình minh.
+international | It is an international school. = Đó là trường quốc tế. | She works for an international team. = Cô ấy làm việc cho một nhóm quốc tế.
+over | They travel all over the world. = Họ đi khắp thế giới. | There are flowers all over the garden. = Có hoa khắp khu vườn.
+lower | This hill is lower than that one. = Ngọn đồi này thấp hơn ngọn kia. | Please speak in a lower voice. = Xin hãy nói nhỏ hơn.
+secondary | I go to secondary school. = Mình học trung học cơ sở. | My secondary school is big. = Trường trung học của mình rộng.
+only | I have only one brother. = Mình chỉ có một em trai. | It is only five minutes away. = Chỉ cách đây năm phút.
+field | They play in the field. = Họ chơi trên cánh đồng. | The field is green. = Cánh đồng xanh.
+afternoon | Good afternoon, teacher. = Em chào cô, buổi chiều tốt lành. | We have art this afternoon. = Chiều nay chúng mình học Mĩ thuật.
+which | Which bag is yours? = Cái túi nào là của bạn? | Which one do you like? = Bạn thích cái nào?
+'d like | I'd like some water. = Mình muốn uống nước. | We'd like to go home. = Chúng mình muốn về nhà.
+her | Her name is Linh. = Tên cô ấy là Linh. | I often help her. = Mình thường giúp cô ấy.
+guess | Can you guess the answer? = Bạn đoán được đáp án không? | Guess who is here! = Đoán xem ai ở đây nào!
+as | She is as tall as me. = Cô ấy cao bằng mình. | He works as a nurse. = Anh ấy làm y tá.
+hour | I study for an hour. = Mình học trong một tiếng. | The film is two hours long. = Bộ phim dài hai tiếng.
+week | There are seven days in a week. = Một tuần có bảy ngày. | See you next week. = Hẹn gặp bạn tuần sau.
+following | Answer the following questions. = Trả lời các câu hỏi sau. | Read the following story. = Đọc câu chuyện sau đây.
+refer | Refer to the map on page five. = Hãy tham khảo bản đồ ở trang năm. | These words refer to animals. = Những từ này nói về động vật.
+lend | Can you lend me a pen? = Bạn cho mình mượn bút được không? | I will lend you my book. = Mình sẽ cho bạn mượn sách.
+come | Come to my house. = Hãy đến nhà mình nhé. | They come from Japan. = Họ đến từ Nhật Bản.
+Russian | My friend is Russian. = Bạn mình là người Nga. | She speaks Russian. = Cô ấy nói tiếng Nga.
+be | I want to be a doctor. = Mình muốn trở thành bác sĩ. | Be careful! = Hãy cẩn thận!
+breakfast | Breakfast is ready. = Bữa sáng đã sẵn sàng. | I have bread for breakfast. = Mình ăn bánh mì vào bữa sáng.
+night | The stars shine at night. = Các ngôi sao toả sáng vào ban đêm. | Good night, mum. = Chúc mẹ ngủ ngon.
+relate | This story relates to my life. = Câu chuyện này liên quan đến cuộc sống của mình. | Can you relate this to your school? = Bạn có thể liên hệ điều này với trường bạn không?
+correctly | Write the words correctly. = Hãy viết đúng các từ. | You answered correctly. = Bạn đã trả lời chính xác.
+final | This is the final question. = Đây là câu hỏi cuối cùng. | We won the final game. = Chúng mình đã thắng trận cuối cùng.
+'s | This is Mai's book. = Đây là sách của Mai. | My father's car is black. = Xe của bố mình màu đen.
+possessive | Use the possessive form here. = Hãy dùng dạng sở hữu ở đây. | This is a possessive adjective. = Đây là một tính từ sở hữu.
+inside | The dog is inside the house. = Con chó ở trong nhà. | What is inside the box? = Bên trong hộp có gì?
+outside | It is cold outside. = Bên ngoài trời lạnh. | The children play outside. = Bọn trẻ chơi bên ngoài.
+wow | Wow, what a big cake! = Ôi, cái bánh to quá! | Wow, that is great! = Chà, tuyệt quá!
+so | You are so kind. = Bạn thật tốt bụng. | It was late, so we went home. = Đã muộn nên chúng mình về nhà.
+who | Who is that man? = Người đàn ông kia là ai? | Who wants some cake? = Ai muốn ăn bánh nào?
+young | She is very young. = Cô ấy rất trẻ. | Young people like music. = Người trẻ thích âm nhạc.
+next | See you next Monday. = Hẹn gặp bạn thứ Hai tới. | What is the next lesson? = Bài học tiếp theo là gì?
+month | There are twelve months in a year. = Một năm có mười hai tháng. | We go swimming every month. = Tháng nào chúng mình cũng đi bơi.
+web | I found it on the web. = Mình tìm thấy nó trên mạng. | The spider made a web. = Con nhện đã giăng một cái mạng.
+know | I know the answer. = Mình biết câu trả lời. | Do you know her? = Bạn có biết cô ấy không?
+below | Look at the picture below. = Hãy nhìn bức tranh bên dưới. | Read the text below. = Đọc đoạn văn dưới đây.
+than | I am taller than my sister. = Mình cao hơn em gái. | This bag is bigger than that one. = Cái túi này to hơn cái kia.
+once | I have been there once. = Mình đã đến đó một lần. | We meet once a week. = Chúng mình gặp nhau một lần một tuần.
+into | He walked into the room. = Cậu ấy bước vào phòng. | Put the books into the bag. = Cho sách vào túi.
+'ve | I've got a new bike. = Mình có một chiếc xe đạp mới. | They've seen this film. = Họ đã xem bộ phim này.
+'ve got | I've got two cats. = Mình có hai con mèo. | We've got a big garden. = Nhà mình có khu vườn rộng.
+'s got | She's got a new phone. = Cô ấy có điện thoại mới. | He's got blue eyes. = Cậu ấy có đôi mắt xanh.
+bought | I bought a hat yesterday. = Hôm qua mình đã mua một cái mũ. | She bought some fruit. = Cô ấy đã mua trái cây.
+did | What did you do yesterday? = Hôm qua bạn đã làm gì? | I did my homework. = Mình đã làm bài tập.
+a lot of | I have a lot of books. = Mình có nhiều sách. | There are a lot of people here. = Ở đây có nhiều người.
+let's | Let's play together. = Chúng mình cùng chơi nhé. | Let's go to the park. = Chúng mình đi công viên nhé.
+proper | Wear proper shoes for running. = Hãy đi giày phù hợp để chạy. | We need a proper plan. = Chúng ta cần một kế hoạch phù hợp.
+front | Sit in the front row. = Hãy ngồi ở hàng phía trước. | The front door is open. = Cửa trước đang mở.
+how about | How about going swimming? = Đi bơi thì sao nhỉ? | I am fine. How about you? = Mình khoẻ. Còn bạn thì sao?
+middle | Stand in the middle of the room. = Hãy đứng ở giữa phòng. | He is in the middle. = Cậu ấy ở giữa.
+difference | What is the difference? = Sự khác nhau là gì? | Find five differences. = Tìm năm điểm khác nhau.
+com | The website ends in dot com. = Trang web kết thúc bằng chấm com. | Type dot com after the name. = Gõ chấm com sau tên.
+really | I really like it. = Mình thật sự thích nó. | It is really cold. = Trời thật lạnh.
+even | Even my grandfather likes it. = Ngay cả ông mình cũng thích nó. | She works even on Sundays. = Cô ấy làm việc cả vào Chủ nhật.
+soon | See you soon. = Hẹn sớm gặp lại bạn. | It will rain soon. = Trời sắp mưa rồi.
+predict | Can you predict the weather? = Bạn có dự đoán được thời tiết không? | I predict that we will win. = Mình dự đoán chúng ta sẽ thắng.
+if | If it rains, we will stay home. = Nếu trời mưa, chúng mình sẽ ở nhà. | Call me if you need help. = Hãy gọi mình nếu bạn cần giúp.
+mention | She mentioned your name. = Cô ấy đã nhắc đến tên bạn. | Did he mention the party? = Cậu ấy có đề cập đến bữa tiệc không?
+best | You are my best friend. = Bạn là bạn thân nhất của mình. | This is the best film. = Đây là bộ phim hay nhất.
+better | I feel better today. = Hôm nay mình thấy khoẻ hơn. | This one is better. = Cái này tốt hơn.
+'ll | I'll help you. = Mình sẽ giúp bạn. | We'll meet tomorrow. = Chúng mình sẽ gặp nhau ngày mai.
+own | I have my own room. = Mình có phòng riêng. | She has her own phone. = Cô ấy có điện thoại riêng.
+end | This is the end of the story. = Đây là phần cuối câu chuyện. | We meet at the end of the week. = Chúng mình gặp nhau vào cuối tuần.
+continuous | Use the present continuous here. = Hãy dùng thì hiện tại tiếp diễn ở đây. | This is a continuous line. = Đây là một đường liền tiếp diễn.
+surprise | We have a surprise for you. = Chúng mình có điều ngạc nhiên cho bạn. | What a nice surprise! = Thật là một bất ngờ thú vị!
+was | I was at home yesterday. = Hôm qua mình ở nhà. | It was a sunny day. = Đó là một ngày nắng.
+were | They were happy. = Họ đã rất vui. | Where were you yesterday? = Hôm qua bạn ở đâu?
+love | I love my family. = Mình yêu gia đình mình. | We love this song. = Chúng mình rất thích bài hát này.
+pass | Please pass me the salt. = Làm ơn đưa giúp mình lọ muối. | Pass the ball to Nam. = Chuyền bóng cho Nam đi.
+down | Sit down, please. = Mời bạn ngồi xuống. | The ball rolled down the hill. = Quả bóng lăn xuống đồi.
+sorry | I am sorry. = Mình xin lỗi. | Sorry, I am late. = Xin lỗi, mình đến muộn.
+can't | I can't swim. = Mình không biết bơi. | She can't come today. = Hôm nay cô ấy không thể đến.
+cannot | Fish cannot walk. = Cá không thể đi bộ. | We cannot go out now. = Bây giờ chúng mình không thể ra ngoài.
+curly | She has curly hair. = Cô ấy có mái tóc xoăn. | His hair is curly. = Tóc cậu ấy xoăn.
+easily | She makes friends easily. = Cô ấy dễ dàng kết bạn. | I can do this easily. = Mình có thể làm việc này dễ dàng.
+hear | I can hear music. = Mình nghe thấy tiếng nhạc. | Can you hear me? = Bạn có nghe thấy mình không?
+moment | Wait a moment, please. = Xin đợi một lát. | It was a happy moment. = Đó là một khoảnh khắc vui.
+am | I am ten years old. = Mình mười tuổi. | I am from Viet Nam. = Mình đến từ Việt Nam.
+notice | Did you notice her new hat? = Bạn có để ý cái mũ mới của cô ấy không? | Read the notice on the wall. = Hãy đọc thông báo trên tường.
+yum | Yum, this cake is good! = Ngon quá, bánh này ngon thật! | Yum! I want more. = Ngon quá! Mình muốn ăn thêm.
+hurrah | Hurrah! We won! = Hoan hô! Chúng mình thắng rồi! | Hurrah for our team! = Hoan hô đội chúng mình!
+mime | Mime the action, please. = Hãy diễn tả hành động bằng điệu bộ. | We mime and our friends guess. = Chúng mình làm điệu bộ và các bạn đoán.
+him | I know him. = Mình biết cậu ấy. | Give it to him. = Đưa nó cho cậu ấy.
+date | What is the date today? = Hôm nay là ngày bao nhiêu? | Write the date here. = Hãy viết ngày tháng vào đây.
+birth | What is your date of birth? = Ngày sinh của bạn là ngày nào? | They are happy about the birth of the baby. = Họ vui vì em bé chào đời.
+without | I can't see without my glasses. = Mình không nhìn thấy nếu không có kính. | Tea without sugar, please. = Cho mình trà không đường.
+age | What is your age? = Bạn bao nhiêu tuổi? | We are the same age. = Chúng mình cùng tuổi.
+everything | Everything is ready. = Mọi thứ đã sẵn sàng. | Thank you for everything. = Cảm ơn bạn vì mọi thứ.
+must | You must wear a helmet. = Bạn phải đội mũ bảo hiểm. | We must be quiet here. = Chúng ta phải giữ yên lặng ở đây.
+mustn't | You mustn't run here. = Bạn không được chạy ở đây. | We mustn't be late. = Chúng ta không được đến muộn.
+be good at | I want to be good at maths. = Mình muốn giỏi Toán. | You can be good at English. = Bạn có thể giỏi tiếng Anh.
+want | I want some water. = Mình muốn uống nước. | What do you want? = Bạn muốn gì?
+dear | Dear Mai, how are you? = Mai thân mến, bạn khoẻ không? | Dear teacher, thank you. = Cô giáo kính mến, em cảm ơn cô.
+everyone | Hello, everyone! = Xin chào mọi người! | Everyone likes her. = Mọi người đều thích cô ấy.
+everybody | Good morning, everybody! = Chào buổi sáng, mọi người! | Everybody is happy today. = Hôm nay mọi người đều vui.
+during | Don't talk during the film. = Đừng nói chuyện trong lúc xem phim. | I slept during the trip. = Mình đã ngủ trong chuyến đi.
+stick | Stick the picture here. = Hãy dán bức tranh vào đây. | The dog has a stick. = Con chó có một cái gậy.
+etc | We have pens, books, etc. = Chúng mình có bút, sách, vân vân. | I like apples, pears, etc. = Mình thích táo, lê, vân vân.
+whose | Whose book is this? = Đây là sách của ai? | Whose turn is it? = Đến lượt của ai?
+differently | We all think differently. = Mỗi chúng ta đều nghĩ khác nhau. | They dress differently. = Họ ăn mặc khác nhau.
+across | The shop is across the street. = Cửa hàng ở bên kia đường. | We swam across the river. = Chúng mình đã bơi qua sông.
+side | My house is on this side. = Nhà mình ở phía này. | Sit by my side. = Ngồi bên cạnh mình nhé.
+blackboard | Look at the blackboard. = Hãy nhìn lên bảng đen. | The teacher writes on the blackboard. = Cô giáo viết lên bảng đen.
+fastmail | This is his fastmail address. = Đây là địa chỉ fastmail của cậu ấy. | I use fastmail to send emails. = Mình dùng fastmail để gửi thư.
+early | I get up early. = Mình dậy sớm. | The bus came early. = Xe buýt đến sớm.
+evening | Good evening, grandma. = Cháu chào bà buổi tối. | We watch TV every evening. = Tối nào chúng mình cũng xem ti vi.
+far | Is it far from here? = Nó có xa đây không? | My school is not far. = Trường mình không xa.
+most | Most children like sweets. = Hầu hết trẻ em thích kẹo. | This is the most beautiful place. = Đây là nơi đẹp nhất.
+dislike | I dislike cold weather. = Mình không thích thời tiết lạnh. | Cats dislike water. = Mèo không thích nước.
+lost | I am lost. = Mình bị lạc. | He lost his key. = Cậu ấy làm mất chìa khoá.
+shall | Shall we go now? = Chúng mình đi bây giờ nhé? | Shall I open the window? = Mình mở cửa sổ nhé?
+OK | OK, let's go. = Được, chúng mình đi thôi. | Are you OK? = Bạn ổn chứ?
+left | Turn left here. = Rẽ trái ở đây. | The bank is on your left. = Ngân hàng ở bên trái bạn.
+excuse | Excuse me, where is the bank? = Xin lỗi, ngân hàng ở đâu ạ? | Please excuse my mistake. = Xin hãy tha lỗi cho mình.
+straight | Go straight ahead. = Hãy đi thẳng về phía trước. | She has straight hair. = Cô ấy có mái tóc thẳng.
+turning | Take the first turning on the left. = Rẽ trái ở chỗ rẽ đầu tiên. | Don't miss the turning. = Đừng bỏ lỡ chỗ rẽ nhé.
+order | Put the words in order. = Hãy xếp các từ theo thứ tự. | Write the names in order. = Viết các tên theo thứ tự.
+arrive | We arrive at school at seven. = Chúng mình đến trường lúc bảy giờ. | When does the train arrive? = Khi nào tàu đến?
+normally | I normally walk to school. = Bình thường mình đi bộ đến trường. | She normally gets up at six. = Bình thường cô ấy dậy lúc sáu giờ.
+less | Eat less sugar. = Hãy ăn ít đường hơn. | I have less time today. = Hôm nay mình có ít thời gian hơn.
+could | Could you help me? = Bạn giúp mình được không? | I could swim when I was six. = Mình đã biết bơi khi sáu tuổi.
+along | Walk along this road. = Hãy đi dọc con đường này. | We ran along the beach. = Chúng mình chạy dọc bãi biển.
+finally | Finally, we got home. = Cuối cùng chúng mình cũng về đến nhà. | She finally found her cat. = Cuối cùng cô ấy đã tìm thấy con mèo.
+least | You need at least two pens. = Bạn cần ít nhất hai cái bút. | This is the least expensive one. = Đây là cái ít đắt nhất.
+mean | What does this word mean? = Từ này có nghĩa là gì? | I know what you mean. = Mình hiểu ý bạn.
+Rd | The shop is on Park Rd. = Cửa hàng ở đường Park. | He lives at 10 Green Rd. = Anh ấy sống ở số 10 đường Green.
+almost | It is almost ten o'clock. = Gần mười giờ rồi. | I am almost ready. = Mình gần như sẵn sàng rồi.
+however | It is small. However, it is nice. = Nó nhỏ. Tuy nhiên, nó đẹp. | I was tired. However, I was happy. = Mình mệt. Tuy nhiên, mình vui.
+pm | The shop closes at 9 pm. = Cửa hàng đóng cửa lúc 9 giờ tối. | We meet at 3 pm. = Chúng mình gặp nhau lúc 3 giờ chiều.
+modal | Can is a modal verb. = Can là một động từ tình thái. | Use a modal verb in this sentence. = Hãy dùng động từ tình thái trong câu này.
+welcome | Welcome to our school! = Chào mừng bạn đến trường chúng mình! | You are welcome. = Không có gì đâu.
+yeah | Yeah, I like it. = Ừ, mình thích nó. | Yeah, let's go! = Ừ, đi thôi!
+didn't | I didn't see him. = Mình đã không nhìn thấy cậu ấy. | We didn't go out. = Chúng mình đã không ra ngoài.
+didn’t | I didn’t know that. = Mình đã không biết điều đó. | She didn’t come. = Cô ấy đã không đến.
+size | What size is it? = Nó cỡ bao nhiêu? | This shirt is the right size. = Cái áo này đúng cỡ.
+made | She made a cake. = Cô ấy đã làm một cái bánh. | It is made in Viet Nam. = Nó được làm ở Việt Nam.
+national | We sing the national song. = Chúng mình hát quốc ca. | This is a national park. = Đây là một vườn quốc gia.
+plaster | Put a plaster on your finger. = Hãy dán băng cá nhân lên ngón tay. | I have some plasters in my bag. = Mình có vài miếng băng dán trong túi.
+suncream | Put on some suncream. = Hãy thoa kem chống nắng. | I always take suncream to the beach. = Mình luôn mang kem chống nắng ra biển.
+overnight | We stayed there overnight. = Chúng mình đã ở đó qua đêm. | It rained overnight. = Trời đã mưa qua đêm.
+count | Count from one to ten. = Hãy đếm từ một đến mười. | Can you count the stars? = Bạn đếm được các ngôi sao không?
+few | I have a few friends here. = Mình có vài người bạn ở đây. | There are few cars today. = Hôm nay có ít xe.
+little | I have a little time. = Mình có một ít thời gian. | She has a little dog. = Cô ấy có một con chó nhỏ.
+understand | I understand the lesson. = Mình hiểu bài. | Do you understand me? = Bạn có hiểu mình không?
+truth | Tell me the truth. = Hãy nói sự thật với mình. | I always tell the truth. = Mình luôn nói sự thật.
+anything | Do you need anything? = Bạn có cần gì không? | I can't see anything. = Mình không thấy gì cả.
+global | English is a global language. = Tiếng Anh là ngôn ngữ toàn cầu. | This is a global problem. = Đây là vấn đề toàn cầu.
+range | We have a wide range of books. = Chúng mình có nhiều loại sách khác nhau. | That is a long mountain range. = Đó là một dãy núi dài.
+alone | I am not alone. = Mình không ở một mình. | He lives alone. = Ông ấy sống một mình.
+slope | The slope is very steep. = Sườn núi rất dốc. | We walked down the slope. = Chúng mình đi bộ xuống sườn núi.
+morning | Good morning, teacher. = Em chào cô buổi sáng. | I run every morning. = Sáng nào mình cũng chạy bộ.
+mistake | I made a mistake. = Mình đã mắc lỗi. | We learn from our mistakes. = Chúng ta học từ những lỗi sai.
+luggage | My luggage is heavy. = Hành lý của mình nặng. | Where is your luggage? = Hành lý của bạn đâu?
+shouldn't | You shouldn't eat too much. = Bạn không nên ăn quá nhiều. | We shouldn't be noisy. = Chúng ta không nên ồn ào.
+amount | Use a small amount of salt. = Dùng một lượng nhỏ muối. | We need a large amount of water. = Chúng ta cần một lượng nước lớn.
+wishes | Best wishes to you. = Gửi bạn những lời chúc tốt đẹp nhất. | She sent us her good wishes. = Cô ấy gửi cho chúng mình lời chúc tốt lành.
+gathering | We have a family gathering at Tet. = Nhà mình có buổi sum họp vào dịp Tết. | The gathering was fun. = Buổi tụ họp thật vui.
+lucky money | Children get lucky money at Tet. = Trẻ em được lì xì vào dịp Tết. | My grandmother gave me lucky money. = Bà đã cho mình tiền lì xì.
+whether | I don't know whether he will come. = Mình không biết liệu cậu ấy có đến không. | Ask her whether she likes it. = Hãy hỏi xem cô ấy có thích nó không.
+smile | She has a nice smile. = Cô ấy có nụ cười đẹp. | Smile, please! = Hãy cười lên nào!
+enter | Please enter the room. = Xin mời vào phòng. | Knock before you enter. = Hãy gõ cửa trước khi vào.
+free time | I read in my free time. = Mình đọc sách lúc rảnh. | What do you do in your free time? = Bạn làm gì lúc rảnh?
+eve | We stay up late on New Year's Eve. = Chúng mình thức khuya vào đêm giao thừa. | They have a party on Christmas Eve. = Họ có bữa tiệc vào đêm trước Giáng sinh.
+midnight | The fireworks start at midnight. = Pháo hoa bắt đầu lúc nửa đêm. | He came home at midnight. = Anh ấy về nhà lúc nửa đêm.
+believe | I believe you. = Mình tin bạn. | Do you believe this story? = Bạn có tin câu chuyện này không?
+will | I will help you. = Mình sẽ giúp bạn. | It will rain tomorrow. = Ngày mai trời sẽ mưa.
+won't | I won't be late. = Mình sẽ không đến muộn. | It won't rain today. = Hôm nay trời sẽ không mưa.
+away | Go away! = Đi đi! | My aunt lives far away. = Cô mình sống ở xa.
+aloud | Read the text aloud. = Hãy đọc to đoạn văn. | She laughed aloud. = Cô ấy cười to.
+by doing so | By doing so, you can help others. = Bằng cách làm như vậy, bạn có thể giúp người khác. | We save water by doing so. = Chúng ta tiết kiệm nước bằng cách làm như vậy.
+dress | She is wearing a red dress. = Cô ấy đang mặc váy đỏ. | He can dress himself. = Cậu bé tự mặc quần áo được.
+enough | I have enough money. = Mình có đủ tiền. | That is enough, thank you. = Đủ rồi, cảm ơn bạn.
+either | I don't like it either. = Mình cũng không thích nó. | She can't swim either. = Cô ấy cũng không biết bơi.
+neither | Neither of us can swim. = Cả hai chúng mình đều không biết bơi. | I don't like it, and neither does she. = Mình không thích nó và cô ấy cũng không.
+yours | Is this pen yours? = Cái bút này của bạn à? | My bag is red and yours is blue. = Túi của mình màu đỏ còn của bạn màu xanh.
+given | Use the given words. = Hãy dùng các từ cho sẵn. | I was given a present. = Mình được tặng một món quà.
+permission | You need permission to go out. = Bạn cần xin phép để ra ngoài. | She gave me permission to use it. = Cô ấy cho phép mình dùng nó.
+yet | I haven't finished yet. = Mình vẫn chưa làm xong. | Are you ready yet? = Bạn đã sẵn sàng chưa?
+ready for | Are you ready for school? = Bạn sẵn sàng đi học chưa? | We are ready for the test. = Chúng mình sẵn sàng cho bài kiểm tra.
+made from | This cake is made from rice. = Bánh này làm từ gạo. | Paper is made from trees. = Giấy được làm từ cây.
+piece of paper | I need a piece of paper. = Mình cần một mẩu giấy. | Write it on a piece of paper. = Hãy viết nó lên một mẩu giấy.
+come up | Come up to the board, please. = Mời em lên bảng. | The sun will come up soon. = Mặt trời sắp mọc.
+seat | Is this seat free? = Chỗ này còn trống không? | Please have a seat. = Mời bạn ngồi.
+hope | I hope you like it. = Mình hi vọng bạn thích nó. | Don't lose hope. = Đừng mất hi vọng.
+receive | I received a letter today. = Hôm nay mình nhận được một lá thư. | Did you receive my email? = Bạn có nhận được thư của mình không?
+both | Both of them are tall. = Cả hai người họ đều cao. | I like both colours. = Mình thích cả hai màu.
+view | The view is beautiful. = Quang cảnh rất đẹp. | My room has a view of the sea. = Phòng mình nhìn ra biển.
+prefer | I prefer tea to coffee. = Mình thích trà hơn cà phê. | Which one do you prefer? = Bạn thích cái nào hơn?
+prefer ST (to ST) | I prefer music to sport. = Mình thích âm nhạc hơn thể thao. | They prefer tea to coffee. = Họ thích trà hơn cà phê.
+feet | My feet are cold. = Chân mình bị lạnh. | Put your feet on the floor. = Hãy đặt chân xuống sàn.
+through | We walked through the park. = Chúng mình đi bộ xuyên qua công viên. | The train goes through the city. = Đoàn tàu đi xuyên qua thành phố.
+twister | This is a tongue twister. = Đây là một câu nói líu lưỡi. | Can you say this tongue twister? = Bạn đọc được câu líu lưỡi này không?
+tomorrow | See you tomorrow. = Hẹn gặp bạn ngày mai. | Tomorrow is Sunday. = Ngày mai là Chủ nhật.
+repetition | Repetition helps you remember. = Sự lặp lại giúp bạn nhớ. | There is too much repetition in this text. = Đoạn văn này lặp lại quá nhiều.
+spend | I spend an hour reading. = Mình dành một giờ để đọc sách. | Don't spend too much money. = Đừng tiêu quá nhiều tiền.
+outdoors | We love playing outdoors. = Chúng mình thích chơi ngoài trời. | They ate outdoors yesterday. = Hôm qua họ ăn ngoài trời.
+beginning | I like the beginning of the story. = Mình thích phần đầu câu chuyện. | Start from the beginning. = Hãy bắt đầu từ đầu.
+ending | The film has a happy ending. = Bộ phim có kết thúc vui. | I don't like the ending. = Mình không thích phần kết.
+won | We won the game. = Chúng mình đã thắng trận đấu. | She won a prize. = Cô ấy đã đoạt giải.
+fact | This is an interesting fact. = Đây là một sự thật thú vị. | Is it a fact or an opinion? = Đó là sự thật hay ý kiến?
+interest | Music is my interest. = Âm nhạc là điều mình quan tâm. | She has an interest in art. = Cô ấy quan tâm đến mĩ thuật.
+half | I ate half of the cake. = Mình đã ăn một nửa cái bánh. | It is half past six. = Bây giờ là sáu giờ rưỡi.
+tonight | I am busy tonight. = Tối nay mình bận. | There is a good film tonight. = Tối nay có phim hay.
+nothing | There is nothing in the box. = Không có gì trong hộp. | I have nothing to do. = Mình không có gì để làm.
+congratulation | Congratulations! You won! = Chúc mừng! Bạn đã thắng! | I sent her a congratulation card. = Mình gửi cho cô ấy một tấm thiệp chúc mừng.
+mostly | The class is mostly girls. = Lớp học hầu hết là nữ. | It is mostly sunny here. = Ở đây hầu như trời nắng.
+became | She became a doctor. = Cô ấy đã trở thành bác sĩ. | They became friends. = Họ đã trở thành bạn.
+began | The film began at eight. = Bộ phim bắt đầu lúc tám giờ. | It began to rain. = Trời bắt đầu mưa.
+ago | I met her two days ago. = Mình gặp cô ấy hai ngày trước. | We moved here a year ago. = Chúng mình chuyển đến đây một năm trước.
+direct | This is a direct bus to the city. = Đây là xe buýt đi thẳng vào thành phố. | She gave a direct answer. = Cô ấy đưa ra câu trả lời trực tiếp.
+loudly | Don't speak loudly here. = Đừng nói to ở đây. | The dog barks loudly. = Con chó sủa to.
+spare | I play chess in my spare time. = Mình chơi cờ lúc rảnh rỗi. | Do you have a spare pen? = Bạn có bút dư không?
+born | I was born in Ha Noi. = Mình sinh ra ở Hà Nội. | When were you born? = Bạn sinh khi nào?
+taught | He taught me to swim. = Anh ấy đã dạy mình bơi. | She taught English here. = Cô ấy từng dạy tiếng Anh ở đây.
+total | The total is fifty. = Tổng cộng là năm mươi. | What is the total price? = Tổng giá tiền là bao nhiêu?
+surely | Surely you can do it. = Chắc chắn bạn làm được. | We will surely come back. = Chắc chắn chúng mình sẽ quay lại.
+known | He is known for his songs. = Anh ấy được biết đến nhờ các bài hát. | I have known her for years. = Mình đã biết cô ấy nhiều năm.
+female | The team has five female players. = Đội có năm cầu thủ nữ. | Is the cat male or female? = Con mèo này là đực hay cái?
+odd | Find the odd one out. = Tìm từ khác với các từ còn lại. | That is an odd name. = Đó là một cái tên lạ.
+nearly | It is nearly seven. = Gần bảy giờ rồi. | I nearly fell. = Mình suýt ngã.
+stand | Stand near the door. = Hãy đứng gần cửa. | Please stand in line. = Xin hãy đứng xếp hàng.
+news | I have good news. = Mình có tin vui. | My father watches the news every day. = Ngày nào bố mình cũng xem tin tức.
+blindfold | Put the blindfold on him. = Hãy bịt khăn lên mắt cậu ấy. | She is wearing a blindfold. = Cô ấy đang đeo khăn bịt mắt.
+seek | Let's play hide and seek. = Chúng mình chơi trốn tìm nhé. | They seek a new home. = Họ tìm một ngôi nhà mới.
+caught | He caught the ball. = Cậu ấy đã bắt được bóng. | The cat caught a mouse. = Con mèo đã bắt một con chuột.
+mine | This book is mine. = Quyển sách này của mình. | Her bag is new and mine is old. = Túi của cô ấy mới còn của mình cũ.
+ours | That house is ours. = Ngôi nhà đó là của chúng mình. | This class is ours. = Lớp học này là của chúng mình.
+theirs | This car is theirs. = Chiếc xe này là của họ. | Our garden is small and theirs is big. = Vườn nhà mình nhỏ còn của họ rộng.
+hers | This hat is hers. = Cái mũ này là của cô ấy. | Is the blue pen hers? = Cái bút xanh là của cô ấy à?
+anywhere | You can sit anywhere. = Bạn ngồi đâu cũng được. | I can't find it anywhere. = Mình không tìm thấy nó ở đâu cả.
+its | The cat is eating its food. = Con mèo đang ăn thức ăn của nó. | The city is famous for its food. = Thành phố nổi tiếng vì món ăn của nó.
+million | One million people live here. = Một triệu người sống ở đây. | It costs two million dong. = Nó giá hai triệu đồng.
+whole | I read the whole book. = Mình đã đọc toàn bộ quyển sách. | The whole class is here. = Cả lớp đều ở đây.
+capital | Ha Noi is the capital of Viet Nam. = Hà Nội là thủ đô của Việt Nam. | What is the capital of Japan? = Thủ đô của Nhật Bản là gì?
+offer | The school offers free lunch. = Trường cung cấp bữa trưa miễn phí. | Thank you for your offer. = Cảm ơn lời đề nghị của bạn.
+wore | She wore a white dress. = Cô ấy đã mặc váy trắng. | He wore a hat yesterday. = Hôm qua cậu ấy đội mũ.
+said | She said hello to me. = Cô ấy đã chào mình. | He said it was easy. = Cậu ấy nói nó dễ.
+swedish | My friend is Swedish. = Bạn mình là người Thuỵ Điển. | I like Swedish food. = Mình thích món ăn Thuỵ Điển.
+had | I had a dog when I was six. = Mình có một con chó khi sáu tuổi. | We had a good time. = Chúng mình đã rất vui.
+Thai | She is Thai. = Cô ấy là người Thái Lan. | I like Thai food. = Mình thích món ăn Thái.
+hey | Hey, look at this! = Này, nhìn cái này đi! | Hey, wait for me! = Này, đợi mình với!
+farther | We walked farther today. = Hôm nay chúng mình đi bộ xa hơn. | The zoo is farther than the park. = Sở thú xa hơn công viên.
+wrote | She wrote a letter. = Cô ấy đã viết một lá thư. | He wrote this book. = Ông ấy đã viết quyển sách này.
+while | I read while she cooks. = Mình đọc sách trong khi cô ấy nấu ăn. | Wait here for a while. = Hãy đợi ở đây một lúc.
+twin | They are twin sisters. = Họ là chị em sinh đôi. | I have a twin brother. = Mình có một người anh em sinh đôi.
+km | The park is 2 km from here. = Công viên cách đây 2 ki-lô-mét. | We ran 3 km today. = Hôm nay chúng mình chạy 3 ki-lô-mét.
+north | Ha Noi is in the north. = Hà Nội ở phía Bắc. | The birds fly north in spring. = Chim bay về phía Bắc vào mùa xuân.
+ground | The leaves are on the ground. = Lá cây ở trên mặt đất. | Sit on the ground. = Hãy ngồi xuống đất.
+miss | I miss my old school. = Mình nhớ trường cũ. | Don't miss the bus. = Đừng để lỡ xe buýt.
+dollar | It costs one dollar. = Nó giá một đô la. | I have ten dollars. = Mình có mười đô la.
+might | It might rain today. = Hôm nay trời có thể mưa. | We might go to the beach. = Có thể chúng mình sẽ đi biển.
+possibility | There is a possibility of rain. = Có khả năng trời mưa. | Think about every possibility. = Hãy nghĩ về mọi khả năng.
+anytime | You can call me anytime. = Bạn có thể gọi mình bất cứ lúc nào. | Come and visit us anytime. = Hãy đến thăm chúng mình bất cứ lúc nào.
+ran | He ran to school. = Cậu ấy đã chạy đến trường. | The dog ran after the ball. = Con chó chạy theo quả bóng.
+back | Come back soon. = Hãy sớm quay lại nhé. | I will be back at six. = Mình sẽ về lúc sáu giờ.
+gave | She gave me a book. = Cô ấy đã cho mình một quyển sách. | They gave us some cake. = Họ đã cho chúng mình bánh.
+dinner | Dinner is at seven. = Bữa tối lúc bảy giờ. | What's for dinner? = Tối nay ăn gì?
+until | Wait until I come back. = Hãy đợi cho tới khi mình quay lại. | We played until six. = Chúng mình chơi cho tới sáu giờ.
+still | It is still raining. = Trời vẫn đang mưa. | Are you still there? = Bạn vẫn còn đó chứ?
+already | I have already finished. = Mình đã làm xong rồi. | She is already here. = Cô ấy đã ở đây rồi.
+later | See you later. = Hẹn gặp bạn sau. | I will do it later. = Mình sẽ làm việc đó sau.
+base | Base your answer on the text. = Hãy dựa câu trả lời vào đoạn văn. | This is the base of the tower. = Đây là chân của toà tháp.
+belong | These books belong to me. = Những quyển sách này thuộc về mình. | Who does it belong to? = Nó thuộc về ai?
+unstressed | This is an unstressed sound. = Đây là âm không nhấn. | Don't stress the unstressed words. = Đừng nhấn vào các từ không nhấn.
+indefinite | A and an are indefinite articles. = A và an là mạo từ không xác định. | Use an indefinite article here. = Hãy dùng mạo từ không xác định ở đây.
+definite | The is the definite article. = The là mạo từ xác định. | I need a definite answer. = Mình cần câu trả lời xác định.
+general | This is a general question. = Đây là câu hỏi tổng quát. | In general, children like sweets. = Nhìn chung, trẻ em thích kẹo.
+likely | It is likely to rain. = Trời có thể sẽ mưa. | She is likely to win. = Cô ấy có khả năng thắng.
+cough | I have a bad cough. = Mình bị ho nặng. | Cover your mouth when you cough. = Hãy che miệng khi ho.
+die | Plants die without water. = Cây chết nếu không có nước. | Many fish die in dirty water. = Nhiều cá chết trong nước bẩn.
+secretly | They secretly planned a party. = Họ bí mật lên kế hoạch bữa tiệc. | She secretly made a cake. = Cô ấy bí mật làm một cái bánh.
+instead | Let's walk instead. = Thay vào đó chúng mình đi bộ nhé. | Use paper bags instead of plastic bags. = Hãy dùng túi giấy thay vì túi nhựa.
+firstly | Firstly, read the question. = Thứ nhất, hãy đọc câu hỏi. | Firstly, we need a plan. = Đầu tiên, chúng ta cần một kế hoạch.
+secondly | Secondly, write the answer. = Thứ hai, hãy viết câu trả lời. | Secondly, it is cheap. = Thứ hai là nó rẻ.
+daily | I do daily exercise. = Mình tập thể dục hằng ngày. | This is my daily life. = Đây là cuộc sống hằng ngày của mình.
+Dr | Dr Lan is very kind. = Bác sĩ Lan rất tốt bụng. | I want to see Dr Minh. = Cháu muốn gặp bác sĩ Minh.
+household | Every household has a TV. = Hộ gia đình nào cũng có ti vi. | We share the household jobs. = Chúng mình chia sẻ việc trong gia đình.
+speed | The car runs at high speed. = Chiếc xe chạy ở tốc độ cao. | What is the speed of this train? = Tốc độ của đoàn tàu này là bao nhiêu?
+per | It runs 60 km per hour. = Nó chạy 60 ki-lô-mét mỗi giờ. | I read two books per month. = Mình đọc hai quyển sách mỗi tháng.
+feeling | It is a good feeling. = Đó là một cảm giác tốt. | I understand your feelings. = Mình hiểu cảm xúc của bạn.
+mood | I am in a good mood today. = Hôm nay tâm trạng mình tốt. | Music can change your mood. = Âm nhạc có thể thay đổi tâm trạng của bạn.
+ton | This truck carries a ton of rice. = Chiếc xe tải này chở một tấn gạo. | The elephant weighs four tons. = Con voi nặng bốn tấn.
+weight | What is the weight of this bag? = Cái túi này nặng bao nhiêu? | The baby's weight is four kilos. = Cân nặng của em bé là bốn ki-lô.
+kg | I need 2 kg of rice. = Mình cần 2 ki-lô-gam gạo. | My bag is 5 kg. = Túi của mình nặng 5 ki-lô-gam.
+height | What is your height? = Chiều cao của bạn là bao nhiêu? | The height of the tower is 100 metres. = Chiều cao của toà tháp là 100 mét.
+cm | This pen is 15 cm long. = Cái bút này dài 15 xen-ti-mét. | I am 140 cm tall. = Mình cao 140 xen-ti-mét.
+price | What is the price of this hat? = Giá của cái mũ này là bao nhiêu? | The price is too high. = Giá quá cao.
+ability | She has the ability to sing. = Cô ấy có khả năng ca hát. | Believe in your ability. = Hãy tin vào khả năng của bạn.
+according | According to the map, we turn left. = Theo bản đồ, chúng ta rẽ trái. | According to my teacher, reading is good. = Theo cô giáo mình, đọc sách rất tốt.
+imagine | Imagine you can fly. = Hãy tưởng tượng bạn có thể bay. | I can imagine our future school. = Mình có thể tưởng tượng trường học tương lai.
+ceiling | The fan is on the ceiling. = Cái quạt ở trên trần nhà. | The ceiling is white. = Trần nhà màu trắng.
+bit | I am a bit tired. = Mình hơi mệt một chút. | Can you wait a bit? = Bạn đợi một chút được không?
+breathe | We breathe air. = Chúng ta hít thở không khí. | Breathe in slowly. = Hít vào từ từ nào.
+problem | I have a problem. = Mình có một vấn đề. | No problem! = Không vấn đề gì!
+eco | This is an eco house. = Đây là ngôi nhà sinh thái. | Our school has an eco club. = Trường mình có câu lạc bộ sinh thái.
+persuade | I persuaded her to come. = Mình đã thuyết phục cô ấy đến. | Can you persuade him? = Bạn thuyết phục cậu ấy được không?
+parliament | The parliament is in the capital. = Quốc hội ở thủ đô. | This is the parliament building. = Đây là toà nhà quốc hội.
+eggshell | The eggshell is broken. = Vỏ trứng bị vỡ. | She paints on eggshells. = Cô ấy vẽ lên vỏ trứng.
+a piece of cake | The test was a piece of cake. = Bài kiểm tra dễ ợt. | Swimming is a piece of cake for him. = Với cậu ấy bơi lội dễ ợt.
+pimple | I have a pimple on my nose. = Mình có một cái mụn trên mũi. | Don't touch your pimples. = Đừng chạm vào mụn.
+chapped | My lips are chapped. = Môi mình bị nứt nẻ. | Chapped lips hurt in winter. = Môi nứt nẻ rất đau vào mùa đông.
+calorie | This cake has 300 calories. = Cái bánh này có 300 ca-lo. | Running burns many calories. = Chạy bộ đốt nhiều ca-lo.
+sort | What sort of music do you like? = Bạn thích loại nhạc nào? | Sort the rubbish into two bins. = Hãy phân loại rác vào hai thùng.
+nursing | She is studying nursing. = Cô ấy đang học điều dưỡng. | Nursing is a good job. = Điều dưỡng là một nghề tốt.
+to be forced | Nobody likes to be forced to eat. = Không ai thích bị ép ăn. | I don't want to be forced to go. = Mình không muốn bị ép đi.
+tube…) | Many people travel by tube in London. = Nhiều người đi tàu điện ngầm ở Luân Đôn. | The tube is very fast. = Tàu điện ngầm rất nhanh.
+traffic jam | We are in a traffic jam. = Chúng mình đang bị kẹt xe. | There is a traffic jam every morning. = Sáng nào cũng ùn tắc giao thông.
+atmosphere | The atmosphere at Tet is happy. = Không khí ngày Tết rất vui. | The party has a good atmosphere. = Bữa tiệc có không khí vui vẻ.
+consist of | Our class consists of 40 students. = Lớp mình gồm 40 học sinh. | The book consists of ten parts. = Quyển sách gồm mười phần.
+consist | The team consists of five people. = Đội bao gồm năm người. | What does it consist of? = Nó bao gồm những gì?
+erect | They erected a statue here. = Họ đã dựng một bức tượng ở đây. | We erect a pole at Tet. = Chúng mình dựng cây nêu vào dịp Tết.
+found | I found my key. = Mình đã tìm thấy chìa khoá. | They want to found a new school. = Họ muốn thành lập một ngôi trường mới.
+locate | The school is located near the lake. = Trường nằm gần hồ. | Can you locate it on the map? = Bạn tìm được vị trí của nó trên bản đồ không?
+recognise | I can recognise his voice. = Mình có thể nhận ra giọng cậu ấy. | Do you recognise this place? = Bạn có nhận ra nơi này không?
+distance | The distance is two kilometres. = Khoảng cách là hai ki-lô-mét. | I can see it from a distance. = Mình nhìn thấy nó từ xa.
+safely | Drive safely, please. = Hãy lái xe an toàn nhé. | They got home safely. = Họ đã về nhà an toàn.
+lane | Cycle in this lane. = Hãy đạp xe ở làn đường này. | This lane is for buses. = Làn này dành cho xe buýt.
+pavement | Walk on the pavement. = Hãy đi bộ trên vỉa hè. | The pavement is wide. = Vỉa hè rộng.
+metro | I go to work by metro. = Mình đi làm bằng tàu điện ngầm. | The metro is fast. = Tàu điện ngầm rất nhanh.
+pedal | Push the pedal with your foot. = Hãy đạp bàn đạp bằng chân. | This car has no pedals. = Xe này không có bàn đạp.
+fume | Car fumes are bad for us. = Khói xe có hại cho chúng ta. | The factory makes a lot of fumes. = Nhà máy thải ra nhiều khói.
+gridlocked | The streets are gridlocked. = Đường phố kẹt cứng. | The city was gridlocked yesterday. = Hôm qua thành phố kẹt cứng.
+major | This is a major city. = Đây là một thành phố lớn. | Pollution is a major problem. = Ô nhiễm là một vấn đề lớn.
+explosion | We heard a loud explosion. = Chúng mình nghe thấy tiếng nổ lớn. | The explosion broke the windows. = Vụ nổ làm vỡ cửa sổ.
+keen on | I am keen on music. = Mình say mê âm nhạc. | She is keen on dancing. = Cô ấy say mê nhảy múa.
+keen | He is a keen swimmer. = Cậu ấy rất say mê bơi lội. | I am keen to learn. = Mình rất muốn học.
+fond | I am fond of cats. = Mình thích mèo. | She is fond of reading. = Cô ấy thích đọc sách.
+addict | He is a game addict. = Cậu ấy là người nghiện trò chơi. | Don't be a phone addict. = Đừng trở thành người nghiện điện thoại.
+addicted to | He is addicted to games. = Cậu ấy nghiện trò chơi. | Don't get addicted to your phone. = Đừng nghiện điện thoại.
+addicted | Some teens are addicted to phones. = Một số thiếu niên nghiện điện thoại. | I am not addicted to games. = Mình không nghiện trò chơi.
+advertise | They advertise on TV. = Họ quảng cáo trên ti vi. | We advertise our club at school. = Chúng mình quảng cáo câu lạc bộ ở trường.
+get irritated | I get irritated by noise. = Mình cáu gắt vì tiếng ồn. | Don't get irritated so easily. = Đừng dễ cáu gắt như vậy.
+(Be) hooked on | I am hooked on this game. = Mình rất mê trò chơi này. | She is hooked on Korean films. = Cô ấy rất mê phim Hàn Quốc.
+muscle | Exercise makes your muscles strong. = Tập thể dục làm cơ bắp khoẻ. | I hurt a muscle in my leg. = Mình bị đau một cơ ở chân.
+savings | I keep my savings in a box. = Mình cất tiền tiết kiệm trong hộp. | She used her savings to buy a bike. = Cô ấy dùng tiền tiết kiệm để mua xe đạp.
+detest | I detest washing dishes. = Mình ghét rửa bát. | She detests cold weather. = Cô ấy ghét thời tiết lạnh.
+fancy | Do you fancy a walk? = Bạn có thích đi dạo không? | That is a fancy hat. = Đó là một cái mũ sang trọng.
+crop | Rice is the main crop here. = Lúa là cây trồng chính ở đây. | The farmers had a good crop. = Nông dân được mùa.
+access | We have access to the library. = Chúng mình được vào thư viện. | I need Internet access. = Mình cần truy cập mạng.
+earthen house | They live in an earthen house. = Họ sống trong một ngôi nhà bằng đất. | The earthen house is cool in summer. = Nhà bằng đất mát vào mùa hè.
+hay | The cows eat hay. = Những con bò ăn cỏ khô. | The hay is in the field. = Cỏ khô ở trên cánh đồng.
+offer an opportunity | Schools offer an opportunity to learn. = Trường học tạo cơ hội học tập. | This club will offer an opportunity to make friends. = Câu lạc bộ này sẽ tạo cơ hội kết bạn.
+midterm | We have a midterm test next week. = Tuần sau chúng mình có bài kiểm tra giữa kì. | The midterm exam was easy. = Bài thi giữa kì dễ.
+peer | She gets on well with her peers. = Cô ấy hoà đồng với bạn bè cùng lứa. | Learn from your peers. = Hãy học hỏi từ bạn cùng lứa.
+schoolwork | I have a lot of schoolwork. = Mình có nhiều bài tập trên lớp. | He finished his schoolwork early. = Cậu ấy làm xong bài sớm.
+suit | This colour suits you. = Màu này hợp với bạn. | Choose a club that suits you. = Hãy chọn câu lạc bộ phù hợp với bạn.
+account for | Girls account for half of the class. = Con gái chiếm một nửa lớp. | The Kinh account for most of the people. = Người Kinh chiếm phần lớn dân số.
+play role in | Parents play a big role in our lives. = Bố mẹ đóng vai trò lớn trong cuộc sống của chúng ta. | Festivals play a role in our culture. = Lễ hội đóng vai trò trong văn hoá của chúng ta.
+majority | The majority of students like sport. = Đa số học sinh thích thể thao. | The Kinh are the majority. = Người Kinh là dân tộc đa số.
+region | Rice grows in this region. = Lúa mọc ở vùng này. | It is a mountainous region. = Đó là một vùng núi.
+(Be) recognized by | The site is recognized by UNESCO. = Di tích được UNESCO công nhận. | She was recognized by her old friend. = Cô ấy được người bạn cũ nhận ra.
+chase away | People play drums to chase away bad luck. = Người ta đánh trống để xua đuổi điều xui. | The dog can chase away thieves. = Con chó có thể đuổi kẻ trộm đi.
+mealtime | We talk at mealtime. = Chúng mình trò chuyện vào giờ ăn. | Mealtime is family time. = Giờ ăn là thời gian của gia đình.
+offline | I am offline now. = Bây giờ mình đang ngoại tuyến. | I like offline classes. = Mình thích học trực tiếp.
+online | We learn online today. = Hôm nay chúng mình học trực tuyến. | She shops online. = Cô ấy mua sắm trực tuyến.
+in the habit of | I am in the habit of reading at night. = Mình có thói quen đọc sách buổi tối. | He is in the habit of getting up early. = Cậu ấy có thói quen dậy sớm.
+in a hurry | I am in a hurry. = Mình đang vội. | Don't eat in a hurry. = Đừng ăn vội vã.
+blast | The blast was very loud. = Vụ nổ rất to. | We heard a blast last night. = Tối qua chúng mình nghe thấy một vụ nổ.
+on sale | These shoes are on sale. = Đôi giày này đang giảm giá. | I bought a bag on sale. = Mình mua một cái túi giảm giá.
+complaint | I have a complaint about the food. = Tôi có lời phàn nàn về đồ ăn. | They received many complaints. = Họ nhận được nhiều lời phàn nàn.
+year-round | The shop is open year-round. = Cửa hàng mở cửa quanh năm. | It is warm here year-round. = Ở đây ấm áp quanh năm.
+emergency | Call this number in an emergency. = Hãy gọi số này khi khẩn cấp. | This is an emergency door. = Đây là cửa thoát hiểm khẩn cấp.
+homeless | The storm left many people homeless. = Cơn bão khiến nhiều người mất nhà. | We cook for homeless people. = Chúng mình nấu ăn cho người vô gia cư.
+suffer | Many people suffer from hunger. = Nhiều người chịu cảnh đói. | Animals suffer when forests die. = Động vật chịu khổ khi rừng chết.
+authority | The local authority helped the people. = Chính quyền địa phương đã giúp người dân. | Ask the authority for help. = Hãy nhờ cơ quan chức năng giúp đỡ.
+fahrenheit | It is 80 degrees Fahrenheit today. = Hôm nay là 80 độ F. | Americans use Fahrenheit. = Người Mỹ dùng độ F.
+liquid | Water is a liquid. = Nước là một chất lỏng. | Don't drink this liquid. = Đừng uống chất lỏng này.
+pull up | Pull up the blind, please. = Hãy kéo rèm lên. | They pull up the box with a rope. = Họ kéo cái hộp lên bằng dây.
+richter scale | It was 6.0 on the Richter scale. = Trận động đất mạnh 6.0 độ rích-te. | The Richter scale measures earthquakes. = Thang rích-te đo động đất.
+suddenly | Suddenly, it began to rain. = Đột nhiên trời đổ mưa. | The bus stopped suddenly. = Xe buýt dừng lại đột ngột.
+tremble | My hands tremble when I am cold. = Tay mình run khi lạnh. | The ground began to tremble. = Mặt đất bắt đầu rung.
+instantly | She answered instantly. = Cô ấy trả lời ngay lập tức. | You can send photos instantly. = Bạn có thể gửi ảnh ngay lập tức.
+face to face | We talked face to face. = Chúng mình nói chuyện trực tiếp. | I like meeting face to face. = Mình thích gặp mặt trực tiếp.
+face-to-face | We had a face-to-face meeting. = Chúng mình có buổi gặp trực tiếp. | Face-to-face classes are fun. = Lớp học trực tiếp rất vui.
+automatically | The door opens automatically. = Cửa mở tự động. | The lights turn off automatically. = Đèn tắt tự động.
+effectively | You should study effectively. = Bạn nên học một cách hiệu quả. | The team works effectively. = Nhóm làm việc hiệu quả.
+get through | I can't get through to her. = Mình không gọi được cho cô ấy. | Did you get through to the doctor? = Bạn có gọi được cho bác sĩ không?
+show up | He didn't show up at the party. = Cậu ấy không xuất hiện ở bữa tiệc. | Please show up on time. = Xin hãy đến đúng giờ.
+deaf | The old man is deaf. = Ông cụ bị điếc. | This school is for deaf children. = Trường này dành cho trẻ khiếm thính.
+mute | The boy is mute. = Cậu bé bị câm. | Turn your microphone to mute. = Hãy tắt tiếng micrô của bạn.
+(high) yield | This rice has a high yield. = Giống lúa này có sản lượng cao. | The yield was good this year. = Năm nay sản lượng tốt.
+temperature | The temperature is 30 degrees. = Nhiệt độ là 30 độ. | The temperature drops at night. = Nhiệt độ giảm vào ban đêm.
+adventurously | They travelled adventurously around the world. = Họ đi vòng quanh thế giới đầy mạo hiểm. | She lives adventurously. = Cô ấy sống một cách mạo hiểm.
+uncontrollably | The baby cried uncontrollably. = Em bé khóc không kiểm soát được. | We laughed uncontrollably. = Chúng mình cười không kiềm chế được.
+condition | The bike is in good condition. = Chiếc xe đạp ở tình trạng tốt. | Living conditions are better now. = Điều kiện sống bây giờ tốt hơn.
+(be) close to | My house is close to the school. = Nhà mình ở gần trường. | I am close to my sister. = Mình thân với chị mình.
+connected | The two rooms are connected. = Hai căn phòng được nối với nhau. | My phone is connected to the Internet. = Điện thoại của mình đã kết nối mạng.
+incident | The incident happened last night. = Sự cố xảy ra tối qua. | She told us about the incident. = Cô ấy kể cho chúng mình về sự cố.
+lack of | Lack of sleep makes you tired. = Thiếu ngủ làm bạn mệt. | There is a lack of water here. = Ở đây thiếu nước.
+misunderstanding | It was a misunderstanding. = Đó là một sự hiểu nhầm. | I am sorry for the misunderstanding. = Mình xin lỗi vì đã hiểu nhầm.
+name after | They will name the baby after his grandfather. = Họ sẽ đặt tên em bé theo tên ông. | We name our cats after flowers. = Chúng mình đặt tên mèo theo tên các loài hoa.
+weigh | I weigh thirty kilos. = Mình nặng ba mươi ki-lô. | Please weigh the bag. = Xin hãy cân cái túi.
+oppose | They oppose the new plan. = Họ phản đối kế hoạch mới. | Many people oppose hunting. = Nhiều người phản đối việc săn bắn.
+run out of | Don't run out of time. = Đừng để hết thời gian. | We may run out of milk. = Có thể nhà mình sắp hết sữa.
+come down with | I don't want to come down with a cold. = Mình không muốn bị cảm. | Many students come down with the flu. = Nhiều học sinh bị cúm.
+rush hour | Traffic is bad at rush hour. = Giao thông rất tệ vào giờ cao điểm. | We don't go out at rush hour. = Chúng mình không ra ngoài vào giờ cao điểm.
+appropriately | Dress appropriately for school. = Hãy ăn mặc phù hợp khi đến trường. | He behaved appropriately. = Cậu ấy cư xử phù hợp.
+deadline | The deadline is Friday. = Hạn cuối là thứ Sáu. | I finished before the deadline. = Mình đã làm xong trước thời hạn.
+distraction | My phone is a distraction. = Điện thoại làm mình sao lãng. | Study in a room without distractions. = Hãy học trong phòng không có gì làm sao lãng.
+due date | The due date is Monday. = Hạn nộp là thứ Hai. | Write down the due date. = Hãy ghi lại hạn nộp.
+anniversary | It is my parents' wedding anniversary. = Hôm nay là kỉ niệm ngày cưới của bố mẹ mình. | Happy anniversary! = Chúc mừng ngày kỉ niệm!
+barefoot | The children run barefoot. = Bọn trẻ chạy chân trần. | I like walking barefoot on the beach. = Mình thích đi chân trần trên bãi biển.
+communal | We cook in a communal kitchen. = Chúng mình nấu ăn trong bếp dùng chung. | This is a communal garden. = Đây là khu vườn chung.
+occupied | The house is occupied. = Ngôi nhà đang có người ở. | All the seats are occupied. = Tất cả chỗ ngồi đều có người.
+occupy | They occupy a small flat. = Họ sống trong một căn hộ nhỏ. | Books occupy the whole shelf. = Sách chiếm hết cả cái kệ.
+learn by rote | Don't just learn by rote. = Đừng chỉ học vẹt. | In the past, children had to learn by rote. = Ngày xưa trẻ em phải học vẹt.
+dependent | Babies are dependent on their parents. = Em bé phụ thuộc vào bố mẹ. | Don't be too dependent on your phone. = Đừng quá lệ thuộc vào điện thoại.
+family-oriented | Vietnamese people are family-oriented. = Người Việt Nam coi trọng gia đình. | My father is family-oriented. = Bố mình là người coi trọng gia đình.
+promise | I promise to help you. = Mình hứa sẽ giúp bạn. | He kept his promise. = Cậu ấy đã giữ lời hứa.
+annual | This is our annual festival. = Đây là lễ hội hằng năm của chúng mình. | The annual trip is in June. = Chuyến đi hằng năm vào tháng Sáu.
+possess | They possess a large farm. = Họ sở hữu một trang trại lớn. | She possesses a beautiful voice. = Cô ấy có giọng hát đẹp.
+low season | Hotels are cheap in the low season. = Khách sạn rẻ vào mùa vắng khách. | We travel in the low season. = Chúng mình đi du lịch vào mùa vắng khách.
+bilingual | My cousin is bilingual. = Anh họ mình nói được hai thứ tiếng. | This is a bilingual book. = Đây là một quyển sách song ngữ.
+propose | I propose a new plan. = Mình đề xuất một kế hoạch mới. | She proposed a picnic. = Cô ấy đề xuất một chuyến dã ngoại.
+robotic | This is a robotic arm. = Đây là một cánh tay rô-bốt. | They use robotic machines. = Họ dùng máy móc rô-bốt.
+fabric | This fabric is soft. = Loại vải này mềm. | She bought some fabric. = Cô ấy đã mua ít vải.
+reach | I can't reach the shelf. = Mình không với tới cái kệ. | We reached the top. = Chúng mình đã lên đến đỉnh.
+present | Use the present simple here. = Hãy dùng thì hiện tại đơn ở đây. | This is a present for you. = Đây là món quà cho bạn.

@@ -129,12 +129,10 @@ class TeachWriter {
   TeachWriter(this.g);
   late final ban = g.no > 5 ? 'em' : 'con';
   late final who = g.no > 5 ? 'Em' : 'Con';
-  static const numbered = 200;
+  static const numbered = 400;
 
-  TeachStep word(Word w, int i, int total) {
-    final u = g.units.firstWhere((u) => u.words.any((x) => x.en == w.en));
-    final find = RegExp('\\b${RegExp.escape(w.say)}\\b', caseSensitive: false);
-    final ex = u.sents.where((s) => s.$1 != w.say && find.hasMatch(s.$1)).firstOrNull;
+  /// [ex]: câu ví dụ, chỉ cho bài soạn kiểu cũ không có mẫu câu theo từ.
+  TeachStep word(Word w, int i, int total, [Sentence? ex]) {
     final spell = g.no <= 5 && RegExp(r'^[A-Za-z]{2,7}$').hasMatch(w.say);
     return TeachStep(Show.word, 'Từ mới', word: w, title: 'Từ ${i + 1}/$total', lines: ex == null ? const [] : [ex.$1, ex.$2], [
       Say.vi('Từ số ${i + 1}.', wait: 300),
@@ -156,8 +154,14 @@ class TeachWriter {
     ]);
   }
 
-  TeachStep sentence(Sentence s, int i, int total) => TeachStep(Show.sentence, 'Mẫu câu', title: 'Mẫu câu ${i + 1}/$total', lines: [s.$1, s.$2], [
-        const Say.vi('Nghe mẫu câu này nhé.', wait: 300),
+  static const _sentWith = 'Mẫu câu với từ', _sentMore = 'Thêm một câu nữa nhé.';
+  late final _sentAgain = 'Mình nghe lại các mẫu câu nhé. $who đọc theo cô.';
+
+  /// [w] là từ của mẫu câu này; [more]: câu thứ hai của cùng từ đó.
+  TeachStep sentence(Sentence s, int i, int total, {Word? w, bool more = false}) => TeachStep(Show.sentence, 'Mẫu câu', word: w, title: 'Mẫu câu ${i + 1}/$total', lines: [s.$1, s.$2], [
+        if (more) const Say.vi(_sentMore, wait: 300)
+        else if (w != null) ...[const Say.vi(_sentWith, wait: 150), _word(w)]
+        else const Say.vi('Nghe mẫu câu này nhé.', wait: 300),
         Say('en', s.$1, wait: 900), Say.vi('Nghĩa là: ${_stop(spokenVi(s.$2))}', wait: 900),
         Say.vi('Nghe lại chậm hơn, rồi $ban đọc theo nhé.', wait: 300),
         for (final r in const [.8, .9]) ...[Say('en', s.$1, rate: r, wait: 200), Say.rest(2200 + s.$1.length * 75)],
@@ -303,13 +307,15 @@ class TeachWriter {
 
   List<TeachStep> script(Lesson l) {
     final s = l.source(g);
+    final of = <String, Word>{for (final w in s.words.reversed) for (final x in g.examples(w)) x.$1: w}; // mẫu câu này của từ nào
+    final covered = {for (final x in s.sents) ?of[x.$1]};
     var p = 0;
     return [
       _title('Bài số ${l.no}', 'sun_with_face', '${s.words.length} từ mới, ${s.sents.length} mẫu câu${s.reads.isEmpty ? '' : ', 1 bài đọc'}', [
         Say.vi(_hello(l.no)), Say.vi('$who chỉ cần nhìn màn hình, nghe cô đọc, rồi đọc theo nhé.', wait: 900)]),
       if (s.words.isNotEmpty) ...[
         _title('Từ mới', 'books', '${s.words.length} từ', [Say.vi(_part(p++, 'từ mới')), Say.vi(_count('từ mới', s.words.length))]),
-        for (final (i, w) in s.words.indexed) word(w, i, s.words.length),
+        for (final (i, w) in s.words.indexed) word(w, i, s.words.length, covered.contains(w) ? null : g.examples(w).firstOrNull),
         TeachStep(Show.recap, 'Từ mới', words: s.words, title: 'Ôn lại từ mới', [
           Say.vi('Mình ôn lại các từ vừa học nhé. $who đọc theo cô.'),
           for (final (i, w) in s.words.indexed) ...[_word(w, mark: i, wait: 100), Say.rest(2000, mark: i)],
@@ -317,7 +323,11 @@ class TeachWriter {
       ],
       if (s.sents.isNotEmpty) ...[
         _title('Mẫu câu', 'speech_balloon', '${s.sents.length} câu', [Say.vi(_part(p++, 'mẫu câu')), Say.vi(_count('mẫu câu', s.sents.length))]),
-        for (final (i, x) in s.sents.indexed) sentence(x, i, s.sents.length),
+        for (final (i, x) in s.sents.indexed) sentence(x, i, s.sents.length, w: of[x.$1], more: i > 0 && of[x.$1] != null && of[x.$1] == of[s.sents[i - 1].$1]),
+        if (s.sents.length > 3) TeachStep(Show.reading, 'Mẫu câu', sub: 'list', title: 'Ôn lại mẫu câu', lines: [for (final x in s.sents) x.$1], [
+          Say.vi(_sentAgain),
+          for (final (i, x) in s.sents.indexed) ...[Say('en', x.$1, mark: i, wait: 200), Say.rest(1800 + x.$1.length * 75, mark: i)],
+        ]),
       ],
       if (s.reads.isNotEmpty) ...[
         _title('Bài đọc', 'blue_book', 'Nghe, rồi đọc theo', [Say.vi(_part(p++, 'bài đọc'))]),
@@ -341,7 +351,7 @@ class TeachWriter {
         Say.vi(_hello(numbered + 1)),
         for (var n = 1; n <= 12; n++) ...[Say.vi(_count('từ mới', n)), Say.vi(_count('mẫu câu', n)), Say.vi('Từ số $n.')],
         for (var i = 0; i <= counted; i++) _no(i),
-        for (final t in [_askWord, _askMeaning, _askSay, _reviewHello, _reviewHow, _reviewEnd, _quizNow, _onceMore]) Say.vi(t),
+        for (final t in [_askWord, _askMeaning, _askSay, _reviewHello, _reviewHow, _reviewEnd, _quizNow, _onceMore, _sentWith, _sentMore, _sentAgain]) Say.vi(t),
         for (var i = 0; i < 4; i++) for (final x in const ['từ mới', 'mẫu câu', 'bài đọc', 'luyện tập']) Say.vi(_part(i, x)),
         for (var c = 65; c < 91; c++) Say('en', String.fromCharCode(c)),
         // Lời cố định lấy từ chính các màn đã soạn, trừ phần riêng của từng bài.
@@ -361,11 +371,11 @@ class Review {
   const Review(this.steps, this.ids, this.lessons);
 }
 
-/// Các gói giọng: mỗi gói gồm lời của khoảng 40 từ, hoặc của câu, bài đọc, câu hỏi trong một bài.
+/// Các gói giọng: mỗi gói gồm lời của khoảng 10 từ và mẫu câu của chúng, hoặc của câu, bài đọc, câu hỏi trong một bài.
 /// Từ có ở nhiều bài thì thuộc bài đầu tiên, giống cách [Lesson.source] chọn.
 class VoiceMap {
   final Grade g;
-  static const chunk = 40;
+  static const chunk = 10; // gói nhỏ, vì mỗi bài chỉ cần 5 từ nằm ở nhiều gói
   late final _shared = 'c${g.no > 5 ? 2 : 1}';
   final packs = <String, List<Say>>{};
   final _word = <String, String>{}, _rest = <String, String>{}, byText = <String, String>{};
@@ -385,6 +395,12 @@ class VoiceMap {
       // Tên bài, tên chữ cái và đoạn nghe trong bài tập: để bấm loa ở đâu cũng có bản thu.
       for (final t in [u.title, u.letter, for (final q in u.qs) if (q[0].contains('=') && q[0].contains('_')) q[0].replaceFirst(RegExp('_+'), q[1]), for (final x in u.sents) ttsOf(x.$1).substring(4), for (final x in u.reads) ...linesOf(x.text)]) {
         (packs[rest] ??= []).addAll([for (final x in sentencesOf(t)) Say('en', x)]);
+      }
+    }
+    for (final x in g.words) {
+      for (final (i, s) in g.examples(x).indexed) {
+        if (i == 0) _add(_word[x.en]!, w.word(x, 0, 1, s));
+        if (!_rest.containsKey(s.$1)) _add(_rest[s.$1] = _word[x.en]!, w.sentence(s, 0, 1, w: x));
       }
     }
     final shared = {for (final s in packs.values.first) s.id};

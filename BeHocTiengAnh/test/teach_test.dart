@@ -244,7 +244,7 @@ void main() {
       for (var i = 0; i < 31; i++) {
         final l = Daily.compose(g, done, r);
         if (const [0, 1, 5, 30].contains(i)) {
-          for (final min in const [10, 20, 30]) {
+          for (final min in const [20, 30, 40]) {
             final a = w.session(l, done, min, {}, {for (final x in done) x.no}, r);
             final clips = <String, Uint8List>{for (final p in m.ofSteps(a.steps)) ...pack(p)};
             var ms = 0;
@@ -255,7 +255,7 @@ void main() {
               ms += clipMs(clips[x.id]!) ~/ x.rate;
             } }
             expect([for (final s in a.steps) s.title], containsAll(['Từ mới', 'Đố lại bài mới', 'Học xong rồi!', if (i > 0) 'Ôn bài cũ']));
-            if (i == 30 && n < 6 && min > 10) expect(ms / 60000, inInclusiveRange(min * .7, min * 1.3));
+            if (i == 30 && n < 6) expect(ms / 60000, inInclusiveRange(min * .7, min * 1.3));
             if (min == 20) out.add('l$n-b${i + 1}:${(ms / 60000).toStringAsFixed(0)}');
           }
         }
@@ -303,7 +303,7 @@ void main() {
     Daily.open(grades[3]!, Random(1)).markLearned();
     await page(t, '/g/3'); Navigator.of(t.element(find.byType(HomeScreen))).pushNamed('/g/3/day');
     for (var i = 0; i < 20; i++) { await t.pump(const Duration(milliseconds: 50)); }
-    await t.tap(find.byKey(const ValueKey('min-10')));
+    await t.tap(find.byKey(const ValueKey('min-20')));
     for (var i = 0; i < 40; i++) { await t.pump(const Duration(milliseconds: 50)); }
     final s = t.state<TeachScreenState>(find.byType(TeachScreen));
     var sec = 0;
@@ -378,6 +378,7 @@ void main() {
         for (final w in u.words) { need(w.sound); }
         for (final s in u.sents) { need('tts:${s.$1}'); }
         for (final x in u.reads) { need('tts:${x.text}'); }
+        for (final w in u.words) { for (final s in g.examples(w)) { need('tts:${s.$1}'); for (final t in buildBank(Source(words: [w], sents: [s]), g.words, Random(1))) { if (t.sound != null) need(t.sound!); } } }
         for (final t in buildBank(Source.unit(u), g.words, Random(1))) { if (t.sound != null) need(t.sound!); }
       }
       expect(miss, isEmpty, reason: 'lớp ${g.no}');
@@ -404,13 +405,85 @@ void main() {
 
   test('máy đã học từ bản cũ: giữ nguyên bài đã học và bài đang học', () {
     final g = grades[4]!, r = Random(8), old = <Lesson>[];
-    for (var k = 0; k < 5; k++) { old.add(Daily.compose(g, old, r)); }
+    // Bài kiểu cũ: 4 từ, 1 mẫu câu.
+    for (var k = 0; k < 5; k++) {
+      final l = Daily.compose(g, old, r);
+      old.add(Lesson(l.no, l.since, l.words.take(4).toList(), l.sents.take(1).toList(), l.qs, l.reads));
+    }
     Progress.instance.write('day/4', {'cur': old[4].json, 'done': [for (final l in old.take(4)) l.json]});
     final d = Daily.open(g);
-    expect(d.current.json, old[4].json);
-    expect([for (var n = 1; n < 6; n++) d.lesson(n).words.join()], [for (final l in old) l.words.join()]);
+    expect(d.current.words.take(4), old[4].words); expect(d.current.words.length, 5); expect(d.current.sents.length, 10);
+    expect([d.current.no, d.current.qs, d.current.reads, d.current.since], [5, old[4].qs, old[4].reads, old[4].since]);
+    expect([for (var n = 1; n < 5; n++) d.lesson(n).json], [for (final l in old.take(4)) l.json]);
+    final now = d.current.words;
+    expect({for (var n = 1; n <= d.total; n++) ...d.lesson(n).words}, {for (final w in g.words) w.en});
+    // Học lại bài cũ vẫn giảng được, mỗi từ có câu ví dụ.
+    for (final s in TeachWriter(g).script(d.lesson(1)).where((s) => s.show == Show.word)) { expect(s.says.any((x) => x.mark == 100) || d.lesson(1).sents.isNotEmpty, isTrue); }
+    expect(Daily.open(g).current.json, d.current.json);
     d.choose(9); d.choose(5);
-    expect(d.current.words, old[4].words);
+    expect(d.current.words, now);
+  });
+
+  test('máy cũ học nhảy bài: giữ bài đã học, không lặp từ, bài quá 5 từ thì chia bớt', () {
+    final g = grades[7]!, r = Random(8), a = <Lesson>[];
+    final w = [for (final x in g.words) x.en].toSet().toList();
+    for (final (i, no) in const [1, 2, 9, 3].indexed) { a.add(Lesson(no, '2026-12-01', w.sublist(i * 12, i * 12 + 12), [g.units[0].sents[i].$1], [], [])); }
+    Progress.instance.write('day/7', {'cur': a[3].json, 'done': [for (final l in a.take(3)) l.json], 'seed': 5, 'from': 0, 'first': a[0].json});
+    final d = Daily.open(g, r);
+    expect(d.current.no, 3); expect(d.current.words, a[3].words.take(5)); expect(d.lesson(9).json, a[2].json);
+    final all = [for (var n = 1; n <= d.total; n++) d.lesson(n)];
+    expect({for (final l in all) ...l.words}, w.toSet());
+    final fresh = [for (final l in all.take(all.length - 1)) ...l.words];
+    expect(fresh.toSet().length, fresh.length);
+    for (final n in const [4, 8, 10]) { expect(d.lesson(n).words.length, 5); }
+  });
+
+  test('mỗi bài 5 từ mới, 10 mẫu câu khác nhau, mỗi từ hai câu', () {
+    for (final g in grades.values) {
+      for (var k = 10; k < 16; k++) { // đủ mọi từ với mọi cách rút
+        Progress.instance.write('day/${g.no}', <String, dynamic>{});
+        final x = Daily.open(g, Random(k));
+        expect({for (var n = 1; n <= x.total; n++) ...x.lesson(n).words}.length, {for (final w in g.words) w.en}.length, reason: 'lớp ${g.no} lượt $k');
+      }
+      Progress.instance.write('day/${g.no}', <String, dynamic>{});
+      final d = Daily.open(g, Random(4));
+      for (var n = 1; n <= d.total; n++) {
+        final l = d.lesson(n), s = l.source(g);
+        expect(s.words.length, 5, reason: 'lớp ${g.no} bài $n'); expect(s.sents.toSet().length, 10, reason: 'lớp ${g.no} bài $n ${l.words}');
+        for (final w in s.words) { expect(s.sents.where((x) => g.examples(w).contains(x)).length, greaterThanOrEqualTo(2), reason: w.en); }
+      }
+      final t = TeachWriter(g);
+      debugPrint('lớp ${g.no}: ${d.total} bài, bài 1, 10, 30 dài ${[for (final n in const [1, 10, 30]) if (n <= d.total) (stepsMs(t.script(d.lesson(n))) / 60000).toStringAsFixed(1)].join(', ')} phút');
+    }
+  });
+
+  testWidgets('thanh kéo: chạm, kéo và remote đều nhảy tới đúng đoạn', (t) async {
+    for (final size in const [Size(360, 640), Size(1920, 1080)]) {
+      t.view.physicalSize = size; t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final s = await start(t, 5);
+      final bar = find.byType(SeekBar), box = t.getRect(bar), n = s.steps.length;
+      Offset at(int i) => Offset(box.left + box.width * (i + .5) / n, box.center.dy);
+      await t.tapAt(at(n ~/ 2)); await t.pump();
+      expect((s.step, s.line), (n ~/ 2, 0)); expect(s.paused, isFalse);
+      final g = await t.startGesture(at(n ~/ 2));
+      for (var i = n ~/ 2; i <= n - 3; i++) { await g.moveTo(at(i)); await t.pump(const Duration(milliseconds: 16)); }
+      expect(s.step, n ~/ 2, reason: 'đang kéo thì chưa nhảy'); expect(t.takeException(), isNull);
+      await g.up(); await t.pump();
+      expect(s.step, n - 3);
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowUp); await t.pump();
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft); await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft); await t.pump();
+      expect(s.step, n - 3);
+      await t.sendKeyEvent(LogicalKeyboardKey.select); await t.pump();
+      expect(s.step, n - 5);
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowRight); await t.pump(const Duration(seconds: 1)); await t.pump();
+      expect(s.step, n - 4);
+      await t.sendKeyEvent(LogicalKeyboardKey.select); await t.pump(); expect(s.paused, isTrue);
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowDown); await t.pump();
+      await t.sendKeyEvent(LogicalKeyboardKey.select); await t.pump(); expect(s.paused, isFalse);
+      expect(t.takeException(), isNull);
+      await close(t);
+    }
   });
 
   testWidgets('bảng bài học: remote chọn được, bấm ô thì mở đúng bài', (t) async {

@@ -298,8 +298,25 @@ class Grade {
   final List<Unit> units;
   final List<Collection> docs;
   final List<(String, List<Track>)> audio;
-  Grade(this.no, this.units, [this.docs = const [], this.audio = const []]);
+  final Map<String, List<Sentence>> _ex; // hai câu ví dụ soạn riêng cho mỗi từ
+  Grade(this.no, this.units, [this.docs = const [], this.audio = const [], this._ex = const {}]);
   late final List<Word> words = [for (final u in units) ...u.words];
+
+  /// Mọi mẫu câu theo chữ tiếng Anh. Câu trong tài liệu được ưu tiên khi trùng.
+  late final Map<String, Sentence> sentences = () {
+    final m = <String, Sentence>{};
+    for (final u in units) { for (final s in u.sents) { m.putIfAbsent(s.$1, () => s); } }
+    for (final l in _ex.values) { for (final s in l) { m.putIfAbsent(s.$1, () => s); } }
+    return m;
+  }();
+
+  final _with = <String, List<Sentence>>{};
+  /// Các câu có từ [w]: một câu trong tài liệu nếu có, rồi hai câu soạn riêng.
+  List<Sentence> examples(Word w) => _with[w.en] ??= () {
+    final find = RegExp('\\b${RegExp.escape(w.say)}\\b', caseSensitive: false);
+    final doc = [for (final u in units) ...u.sents].where((s) => s.$1 != w.say && s.$1.length <= 60 && find.hasMatch(s.$1)).firstOrNull;
+    return {if (doc != null) sentences[doc.$1]!, for (final s in _ex[w.en] ?? const <Sentence>[]) sentences[s.$1]!}.toList();
+  }();
 
   factory Grade.parse(int no, String json) {
     final d = jsonDecode(json) as Map<String, dynamic>;
@@ -333,7 +350,8 @@ class Grade {
     }
     String name(String k) => int.tryParse(k) != null ? 'Bài $k' : k[0] == 'r' ? 'Ôn tập ${k.substring(1)}' : 'Mở đầu';
     final order = heard.keys.toList()..sort((a, b) => _rank(a).compareTo(_rank(b)));
-    return Grade(no, list, docs, [for (final k in order) (name(k), heard[k]!)]);
+    return Grade(no, list, docs, [for (final k in order) (name(k), heard[k]!)],
+        (d['ex'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, [for (final s in rows(v)) (s[0], s[1])])));
   }
 
   static double _rank(String k) => double.tryParse(k) ?? (k[0] == 'r' ? 100 + double.parse(k.substring(1)) : 0);

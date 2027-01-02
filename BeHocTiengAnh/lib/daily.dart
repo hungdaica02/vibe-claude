@@ -17,7 +17,7 @@ class Lesson {
 
   Source source(Grade g) => Source(
         words: _find(g.words, words, (w) => w.en),
-        sents: _find([for (final u in g.units) ...u.sents], sents, (s) => s.$1),
+        sents: [for (final k in sents) ?g.sentences[k]],
         qs: _find([for (final u in g.units) ...u.qs], qs, (q) => q[0]),
         reads: _find([for (final u in g.units) ...u.reads], reads, (x) => x.text));
 
@@ -32,9 +32,10 @@ class Daily {
   final Grade g;
   Lesson current;
   final List<Lesson> learned;
-  final int _seed, _from; // bài sau số _from + 1 được soạn từ _seed, nên mở lại danh sách vẫn y như cũ
-  final Lesson _first; // bài số _from + 1
-  Daily._(this.g, this.current, this.learned, this._seed, this._from, this._first);
+  final int _seed;
+  final List<int> _base; // các bài đã học từ trước khi có lịch này, giữ nguyên
+  final Lesson? _first; // bài đang học dở lúc đó; mọi bài khác được soạn từ _seed, nên mở lại danh sách vẫn y như cũ
+  Daily._(this.g, this.current, this.learned, this._seed, this._base, this._first);
 
   static String _today() => DateTime.now().toIso8601String().substring(0, 10);
 
@@ -42,13 +43,17 @@ class Daily {
     final j = Progress.instance.read('day/${g.no}') as Map<String, dynamic>?, r = random ?? Random();
     final learned = [for (final x in j?['done'] as List? ?? []) Lesson.parse(x as Map<String, dynamic>)];
     final saved = j?['cur'] as Map<String, dynamic>?;
-    final cur = saved == null ? compose(g, learned, r) : Lesson.parse(saved);
-    if (j?['seed'] case final int seed) return Daily._(g, cur, learned, seed, j!['from'] as int, Lesson.parse(j['first'] as Map<String, dynamic>));
-    return Daily._(g, cur, learned, r.nextInt(1 << 31), learned.length, cur).._save();
+    if (j?['base'] case final List base) {
+      return Daily._(g, Lesson.parse(saved!), learned, j!['seed'] as int, List<int>.from(base), j['first'] == null ? null : Lesson.parse(j['first'] as Map<String, dynamic>));
+    }
+    // Lần đầu, hoặc máy còn bài soạn kiểu cũ: bài đã học giữ nguyên, bài đang học dở nâng lên đủ từ và mẫu câu.
+    final old = saved == null ? null : Lesson.parse(saved), review = old != null && learned.any((l) => l.no == old.no);
+    final cur = review ? old : compose(g, learned, r, no: old?.no, from: old);
+    return Daily._(g, cur, learned, r.nextInt(1 << 31), [for (final l in learned) l.no], review ? null : cur).._save();
   }
 
   void _save() => Progress.instance.write('day/${g.no}',
-      {'cur': current.json, 'done': [for (final l in learned) l.json], 'seed': _seed, 'from': _from, 'first': _first.json});
+      {'cur': current.json, 'done': [for (final l in learned) l.json], 'seed': _seed, 'base': _base, 'first': _first?.json});
 
   /// Đọc lại từ bộ nhớ, sau khi màn khác (Tự dạy, danh sách bài) đã chuyển bài.
   void reload() {
@@ -59,12 +64,13 @@ class Daily {
 
   bool isLearned(int no) => learned.any((l) => l.no == no);
 
+  /// Bài không soạn lại: bài đã học từ trước và bài đang học dở.
+  late final Map<int, Lesson> _fixed = {for (final l in learned) if (_base.contains(l.no)) l.no: l, if (_first != null) _first.no: _first};
+
   /// Số bài đủ để học hết từ của lớp; học hết rồi vẫn có thêm bài ôn lại.
   late final int _enough = () {
-    final words = {for (final w in g.words) w.en}.length;
-    var n = 0;
-    for (var sum = 0; sum < words; n++) { sum += wordCount(g, n); }
-    return n;
+    final left = {for (final w in g.words) w.en}..removeAll([for (final l in _fixed.values) ...l.words]);
+    return _fixed.length + (left.length / wordsPerLesson).ceil();
   }();
   int get total => [_enough, current.no, for (final l in learned) l.no].reduce(max);
 
@@ -72,10 +78,14 @@ class Daily {
   Lesson lesson(int no) {
     for (final l in learned) { if (l.no == no) return l; }
     if (no == current.no) return current;
-    final key = '$_seed/$_from/${_first.words.join()}';
-    if (_plans[g.no]?.$1 != key) _plans[g.no] = (key, [...([for (final l in learned) if (l.no <= _from) l]..sort((a, b) => a.no.compareTo(b.no))), _first]);
+    final key = '$_seed/${_base.join(',')}/${_first?.words.join()}';
+    if (_plans[g.no]?.$1 != key) _plans[g.no] = (key, []);
     final plan = _plans[g.no]!.$2;
-    while (plan.length < no) { plan.add(compose(g, plan, Random(_seed + plan.length))); }
+    final done = {for (final l in learned) l.no: l};
+    while (plan.length < no) {
+      final n = plan.length + 1;
+      plan.add(_fixed[n] ?? done[n] ?? compose(g, [...plan, for (final l in _fixed.values) if (l.no > n) l], Random(_seed + n), no: n));
+    }
     return plan[no - 1];
   }
 
@@ -106,36 +116,63 @@ class Daily {
     Progress.instance.write('seen/${g.no}', l.sublist(max(0, l.length - 2000)));
   }
 
-  /// Số từ của bài học sau [n] bài.
-  static int wordCount(Grade g, int n) => min((g.no <= 2 ? 3 : g.no > 5 ? 5 : 4) + n ~/ 4, g.no <= 2 ? 6 : g.no > 5 ? 12 : 10);
+  static const wordsPerLesson = 5, sentsPerWord = 2;
 
-  /// Soạn bài kế tiếp: rút ngẫu nhiên trong nhóm dễ nhất chưa học, số lượng tăng dần.
-  static Lesson compose(Grade g, List<Lesson> learned, Random r) {
-    final n = learned.length;
-    Set<String> used(List<String> Function(Lesson) f) => {for (final l in learned) ...f(l)};
-
-    List<String> draw(List<(String, double)> all, Set<String> gone, int count, int window) {
+  /// Kho của mỗi lớp, xếp sẵn từ dễ đến khó: từ, câu đố, bài đọc.
+  static final _ranked = Expando<(Map<String, Word>, List<String>, List<String>, List<String>)>();
+  static (Map<String, Word>, List<String>, List<String>, List<String>) _rank(Grade g) => _ranked[g] ??= () {
+    List<String> sort(Iterable<(String, double)> all) {
       final best = <String, double>{};
       for (final (k, v) in all) { best[k] = min(v, best[k] ?? double.infinity); }
-      final fresh = [for (final e in best.entries) if (!gone.contains(e.key)) e]..sort((a, b) => a.value.compareTo(b.value));
-      final out = (fresh.take(max(window, count)).toList()..shuffle(r)).take(count).toList();
-      if (out.length < count) { // học hết kho rồi thì lấy lại để ôn
-        out.addAll(([for (final e in best.entries) if (!out.any((x) => x.key == e.key)) e]..shuffle(r)).take(count - out.length));
-      }
-      out.sort((a, b) => a.value.compareTo(b.value));
-      return [for (final e in out) e.key];
+      return best.keys.toList()..sort((a, b) => best[a]!.compareTo(best[b]!));
+    }
+    return (
+      {for (final w in g.words.reversed) w.en: w},
+      sort([for (final u in g.units) for (final w in u.words)
+        (w.en, u.no * (g.no <= 2 ? 3.0 : 2.0) + w.say.length * .8 + ' '.allMatches(w.say).length * 3 - (w.image == null ? 0 : 3))]),
+      sort([for (final u in g.units) for (final q in u.qs) (q[0], u.no * 4.0 + q[0].length * .1)]),
+      sort([for (final u in g.units) for (final x in u.reads) (x.text, u.no * 4.0 + x.text.length * .05)]),
+    );
+  }();
+
+  /// Soạn bài kế tiếp: rút ngẫu nhiên từ trong nhóm dễ nhất chưa học, mỗi từ kèm hai mẫu câu có từ đó.
+  /// [from] là bài soạn kiểu cũ cần nâng lên: giữ từ, câu đố và bài đọc của nó.
+  static Lesson compose(Grade g, List<Lesson> learned, Random r, {int? no, Lesson? from}) {
+    final n = learned.length;
+    final (at, allWords, allQs, allReads) = _rank(g);
+    Set<String> used(List<String> Function(Lesson) f) => {for (final l in learned) ...f(l)};
+
+    /// Thứ tự ưu tiên: nhóm [window] mục dễ nhất chưa học đã xáo, các mục chưa học khác, rồi mục đã học để ôn.
+    Iterable<String> order(List<String> all, Set<String> gone, int window) sync* {
+      final fresh = [for (final k in all) if (!gone.contains(k)) k];
+      yield* fresh.take(window).toList()..shuffle(r);
+      yield* fresh.skip(window);
+      yield* [for (final k in all) if (gone.contains(k)) k]..shuffle(r);
+    }
+    List<String> draw(List<String> all, Set<String> gone, int count, int window) {
+      final out = order(all, gone, window).take(count).toSet();
+      return [for (final k in all) if (out.contains(k)) k];
     }
 
-    final count = wordCount(g, n);
-    final words = draw([
-      for (final u in g.units) for (final w in u.words)
-        (w.en, u.no * (g.no <= 2 ? 3.0 : 2.0) + w.say.length * .8 + ' '.allMatches(w.say).length * 3 - (w.image == null ? 0 : 3)),
-    ], used((l) => l.words), count, count * 3);
-    final sents = draw([for (final u in g.units) for (final s in u.sents) (s.$1, u.no * 4.0 + s.$1.length * .2)], used((l) => l.sents), min(1 + n ~/ 5, 4), 5);
-    final qs = draw([for (final u in g.units) for (final q in u.qs) (q[0], u.no * 4.0 + q[0].length * .1)], used((l) => l.qs), min(3 + n ~/ 4, 8), 10);
-    final reads = n < 2 && g.no == 1 ? const <String>[]
-        : draw([for (final u in g.units) for (final x in u.reads) (x.text, u.no * 4.0 + x.text.length * .05)], used((l) => l.reads), 1, 3);
-    return Lesson(n + 1, _today(), words, sents, qs, reads);
+    final words = <String, List<String>>{}, said = <String>{};
+    bool add(String k) {
+      final w = at[k];
+      if (w == null || words.containsKey(k)) return false;
+      final s = [for (final x in g.examples(w)) if (!said.contains(x.$1)) x.$1].take(sentsPerWord).toList();
+      if (s.length < sentsPerWord) return false; // trùng mẫu câu với từ khác trong bài: để bài sau
+      words[k] = s; said.addAll(s);
+      return true;
+    }
+    from?.words.take(wordsPerLesson).forEach(add);
+    final keep = words.keys.toList();
+    for (final k in order(allWords, used((l) => l.words), wordsPerLesson * 3)) {
+      if (words.length == wordsPerLesson) break;
+      add(k);
+    }
+    final list = [...keep, for (final k in allWords) if (words.containsKey(k) && !keep.contains(k)) k];
+    final qs = from?.qs ?? draw(allQs, used((l) => l.qs), min(4 + n ~/ 5, 8), 10);
+    final reads = from?.reads ?? (n < 2 && g.no == 1 ? const <String>[] : draw(allReads, used((l) => l.reads), 1, 3));
+    return Lesson(no ?? n + 1, from?.since ?? _today(), list, [for (final k in list) ...words[k]!], qs, reads);
   }
 }
 

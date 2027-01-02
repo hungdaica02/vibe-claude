@@ -134,8 +134,7 @@ void main() {
         a.markLearned();
         expect(a.current.no, l.no + 1);
       }
-      for (var i = 1; i < sizes.length; i++) { expect(sizes[i] - sizes[i - 1], inInclusiveRange(0, 1)); }
-      expect(sizes.last, greaterThan(sizes.first));
+      expect(sizes.toSet(), {5});
       if (g.no != 6 && g.no != 1) expect(units[10], greaterThan(units[0]), reason: 'lớp ${g.no}: $units');
       expect(levelFor(g.no, 24), 4);
       await Progress.instance.load();

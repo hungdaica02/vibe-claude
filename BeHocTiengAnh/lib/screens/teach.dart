@@ -163,6 +163,13 @@ class TeachScreenState extends State<TeachScreen> {
     });
     _play();
   }
+  /// Nhảy thẳng tới màn [to], từ thanh kéo.
+  void seek(int to) {
+    if (loading || empty) return;
+    _run++; _cancel(); Sound.stop();
+    setState(() { step = to.clamp(0, steps.length - 1); line = 0; ended = false; });
+    _play();
+  }
   void again() { step = line = 0; _play(); }
   void speed() {
     setState(() => fast = !fast);
@@ -258,9 +265,8 @@ class TeachScreenState extends State<TeachScreen> {
           Padding(
             padding: EdgeInsets.fromLTRB(16, tiny ? 2 : 8, 16, tiny ? 6 : 14),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(
-                  value: (step + line / s.says.length) / steps.length, minHeight: tiny ? 6 : 10, color: pink, backgroundColor: Colors.white)),
-              SizedBox(height: tiny ? 6 : 12),
+              SeekBar(steps: steps, at: step, value: (step + line / s.says.length) / steps.length, tiny: tiny, onSeek: seek, onOk: toggle),
+              SizedBox(height: tiny ? 2 : 6),
               FittedBox(child: Row(mainAxisSize: MainAxisSize.min, children: [
                 _button('Lùi lại', Icons.skip_previous_rounded, () => go(-1)),
                 const SizedBox(width: 14),
@@ -387,19 +393,30 @@ class _Stage extends StatelessWidget {
   Widget _sentence() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 26),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Art('speech_balloon', 90), const SizedBox(height: 14),
+          if (s.word?.drawing != null) SizedBox(width: wide ? 170 : 150, height: wide ? 170 : 150, child: WordPicture(s.word!, hint: true)) else const Art('speech_balloon', 90),
+          const SizedBox(height: 14),
           // Bài ôn: câu tiếng Anh giấu tới khi hiện đáp án, vẫn giữ chỗ để màn không nhảy.
-          Opacity(opacity: s.answer == 0 && (say.cue == Cue.talk || say.cue == Cue.think) ? 0 : 1, child: Text(s.lines[0], textAlign: TextAlign.center, style: _en.copyWith(fontSize: wide ? 54 : 38))),
+          Opacity(opacity: s.answer == 0 && (say.cue == Cue.talk || say.cue == Cue.think) ? 0 : 1, child: Text.rich(_marked(s.lines[0]), textAlign: TextAlign.center, style: _en.copyWith(fontSize: wide ? 54 : 38))),
           const SizedBox(height: 12),
           Text(s.lines[1], textAlign: TextAlign.center, style: _vi),
         ]),
       );
 
+  /// Tô màu từ mới trong mẫu câu.
+  TextSpan _marked(String t) {
+    final m = s.word == null ? null : RegExp('\\b${RegExp.escape(s.word!.say)}', caseSensitive: false).firstMatch(t);
+    return m == null ? TextSpan(text: t) : TextSpan(children: [
+      TextSpan(text: t.substring(0, m.start)),
+      TextSpan(text: m[0], style: const TextStyle(color: Color(0xFFF0307F), fontWeight: FontWeight.w700)),
+      TextSpan(text: t.substring(m.end)),
+    ]);
+  }
+
   Widget _reading() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Text.rich(TextSpan(children: [
           for (final (i, x) in s.lines.indexed)
-            TextSpan(text: '$x ', style: TextStyle(
+            TextSpan(text: s.sub == 'list' ? '${i + 1}. $x${i + 1 < s.lines.length ? '\n' : ''}' : '$x ', style: TextStyle(
                 color: say.mark < 0 || i == say.mark ? ink : const Color(0x775B3A6B),
                 backgroundColor: i == say.mark ? const Color(0xFFFFE08A) : null)),
         ]), style: _en.copyWith(fontSize: wide ? 36 : 25, height: 1.45)),
@@ -437,7 +454,7 @@ class SessionScreen extends StatelessWidget {
   const SessionScreen(this.g, {super.key});
   @override
   Widget build(BuildContext context) {
-    final last = Progress.instance.read('sessionMinutes') as int? ?? 20;
+    final last = max(20, Progress.instance.read('sessionMinutes') as int? ?? 20); // trước có lựa chọn 10 phút
     return Scene(
       title: 'Học hôm nay', tint: const Color(0xFFFFC98A),
       child: Center(child: SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(children: [
@@ -446,7 +463,7 @@ class SessionScreen extends StatelessWidget {
         const Text('Bấm một lần, app tự ôn bài cũ, dạy bài mới rồi đố lại.', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, color: ink)),
         const SizedBox(height: 22),
         Wrap(spacing: 18, runSpacing: 18, alignment: WrapAlignment.center, children: [
-          for (final (m, c) in const [(10, Color(0xFF4DBFA5)), (20, Color(0xFFFF8A3D)), (30, Color(0xFF8E5BE8))])
+          for (final (m, c) in const [(20, Color(0xFF4DBFA5)), (30, Color(0xFFFF8A3D)), (40, Color(0xFF8E5BE8))])
             Squishy(
               key: ValueKey('min-$m'), label: '$m phút', color: c, radius: 34, autofocus: m == last, padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 18),
               onTap: () { Progress.instance.write('sessionMinutes', m); Navigator.pushReplacementNamed(context, '/g/${g.no}/teach/day/$m'); },
@@ -454,8 +471,103 @@ class SessionScreen extends StatelessWidget {
             ),
         ]),
         const SizedBox(height: 16),
-        const Text('Thời gian chỉ là ước chừng. Mấy bài đầu còn ít nội dung nên có thể ngắn hơn.', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: ink)),
+        const Text('Bài mới dài khoảng 9 đến 15 phút, thời gian còn lại để ôn và đố. Thời gian chỉ là ước chừng.', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: ink)),
       ]))),
     );
   }
+}
+
+/// Thanh thời gian của bài: chạm hoặc kéo tới đoạn muốn học. Trên remote: đi lên thanh này, bấm trái phải.
+class SeekBar extends StatefulWidget {
+  final List<TeachStep> steps;
+  final int at;
+  final double value;
+  final bool tiny;
+  final ValueChanged<int> onSeek;
+  final VoidCallback onOk;
+  const SeekBar({super.key, required this.steps, required this.at, required this.value, required this.tiny, required this.onSeek, required this.onOk});
+  @override
+  State<SeekBar> createState() => _SeekBarState();
+}
+
+class _SeekBarState extends State<SeekBar> {
+  int? to; // đoạn đang chọn, chưa nhảy tới
+  bool lit = false;
+  Timer? wait;
+  int get count => widget.steps.length;
+  @override
+  void dispose() { wait?.cancel(); super.dispose(); }
+
+  void _pick(double x, double w) => setState(() => to = (x / w * count).floor().clamp(0, count - 1));
+  void _go() {
+    wait?.cancel();
+    final t = to;
+    if (t == null) return;
+    setState(() => to = null);
+    widget.onSeek(t);
+  }
+  KeyEventResult _key(FocusNode _, KeyEvent e) {
+    if (e is KeyUpEvent) return KeyEventResult.ignored;
+    final k = e.logicalKey, d = k == LogicalKeyboardKey.arrowRight ? 1 : k == LogicalKeyboardKey.arrowLeft ? -1 : 0;
+    if (d != 0) { // bấm liền nhiều lần rồi mới nhảy, để khỏi đọc ngắt quãng
+      setState(() => to = ((to ?? widget.at) + d).clamp(0, count - 1));
+      wait?.cancel(); wait = Timer(const Duration(milliseconds: 900), _go);
+      return KeyEventResult.handled;
+    }
+    if (e is KeyDownEvent && const [LogicalKeyboardKey.enter, LogicalKeyboardKey.select, LogicalKeyboardKey.gameButtonA, LogicalKeyboardKey.space].contains(k)) {
+      to == null ? widget.onOk() : _go();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  String _name(int i) {
+    final s = widget.steps[i];
+    final what = switch (s.show) { Show.title => s.sub, Show.word => s.word!.en, Show.sentence => s.answer == 0 ? s.title : s.lines[0], Show.quiz => 'Câu đố', _ => s.title };
+    return '${s.part}: $what';
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (_, b) {
+        final w = b.maxWidth, high = widget.tiny ? 26.0 : 40.0, bar = widget.tiny ? 8.0 : 12.0;
+        final v = to == null ? widget.value.clamp(0.0, 1.0) : (to! + .5) / count, knob = widget.tiny ? 18.0 : 26.0;
+        const tip = 300.0;
+        final wide = min(tip, w);
+        return Semantics(
+          slider: true, label: 'Thanh bài học', value: _name(to ?? widget.at),
+          child: Focus(
+            onKeyEvent: _key,
+            onFocusChange: (f) { setState(() => lit = f); if (!f) _go(); },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (d) => _pick(d.localPosition.dx, w),
+              onTapUp: (_) => _go(),
+              onTapCancel: () { if (mounted) setState(() => to = null); },
+              onHorizontalDragStart: (d) => _pick(d.localPosition.dx, w),
+              onHorizontalDragUpdate: (d) => _pick(d.localPosition.dx, w),
+              onHorizontalDragEnd: (_) => _go(),
+              onHorizontalDragCancel: () { if (mounted) setState(() => to = null); },
+              child: SizedBox(
+                width: w, height: high,
+                child: Stack(clipBehavior: Clip.none, children: [
+                  Positioned(left: 0, right: 0, top: (high - bar) / 2, height: bar, child: ClipRRect(borderRadius: BorderRadius.circular(bar / 2), child: LinearProgressIndicator(value: v, color: pink, backgroundColor: Colors.white))),
+                  // Vạch ở đầu mỗi phần: từ mới, mẫu câu, bài đọc, luyện tập.
+                  for (final (i, s) in widget.steps.indexed)
+                    if (i > 0 && s.show == Show.title) Positioned(left: w * i / count - 2, top: (high - bar) / 2 - 3, child: Container(width: 4, height: bar + 6, decoration: BoxDecoration(color: const Color(0xFF8E5BE8), borderRadius: BorderRadius.circular(2)))),
+                  Positioned(left: (w * v - knob / 2).clamp(0, w - knob), top: (high - knob) / 2, child: Container(
+                    width: knob, height: knob,
+                    decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: lit ? const Color(0xFF2962FF) : pink, width: lit ? 7 : 5),
+                        boxShadow: const [BoxShadow(color: Color(0x44000000), blurRadius: 4, offset: Offset(0, 2))]))),
+                  if (to != null || lit) Positioned(
+                    left: (w * v - wide / 2).clamp(0.0, w - wide), bottom: high, width: wide,
+                    child: IgnorePointer(child: Center(child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(16)),
+                      child: Text(_name(to ?? widget.at), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Andika', fontSize: 18, color: Colors.white)))))),
+                ]),
+              ),
+            ),
+          ),
+        );
+      });
 }

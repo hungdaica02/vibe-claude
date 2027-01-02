@@ -3,7 +3,8 @@
 Web app Flutter học tiếng Anh lớp 1 đến lớp 9 theo sách Global Success. Mỗi lớp có Bài Học Hôm Nay,
 Ôn Tập Hôm Nay, trò chơi từ vựng, luyện nghe, nói, đọc, viết, cùng sách, phiếu và băng nghe.
 **Tự dạy** (cho tivi): bấm một lần, app tự giảng hết Bài Học Hôm Nay có tiếng; **Tự ôn tập** tự hỏi rồi đọc đáp án từ các bài đã học; cả app dùng được bằng mũi tên, OK, Back của remote.
-**Học hôm nay** chạy cả buổi 10, 20 hoặc 30 phút: ôn bài cũ, dạy bài mới, đố lại. Lớp 1-2 có **Bài hát tự phát**. **Danh sách bài học** là bảng ô caro: bài đã học tô đậm, chưa học để mờ, bấm ô nào học bài đó. **Bố mẹ xem** ghi số bài, số từ, ngày học.
+Mỗi bài có 5 từ mới và 10 mẫu câu (2 câu mỗi từ), dài khoảng 9-15 phút. **Thanh bài học** ở dưới màn Tự dạy: chạm hoặc kéo tới đoạn muốn học, trên remote thì đi lên thanh rồi bấm trái phải.
+**Học hôm nay** chạy cả buổi 20, 30 hoặc 40 phút: ôn bài cũ, dạy bài mới, đố lại. Lớp 1-2 có **Bài hát tự phát**. **Danh sách bài học** là bảng ô caro: bài đã học tô đậm, chưa học để mờ, bấm ô nào học bài đó. **Bố mẹ xem** ghi số bài, số từ, ngày học.
 Lớp 3-9 có thêm kho đề và phiếu: bấm chọn, gõ vào chỗ trống, chấm điểm câu có đáp án.
 
 Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (không cần mã)
@@ -41,7 +42,7 @@ App web có gắn sẵn khoá giải mã, nên ai có link đều xem được n
 `tool/build_assets.py` và `tool/build_tests.py` tạo `assets/book/` từ tài liệu gốc (bình thường không cần chạy lại).
 Lớp 2-9: `tool/build_media.py` nén trang và băng nghe, `tool/build_grades.py` gộp từ vựng trong tài liệu với
 nội dung tự soạn ở `tool/content/` (mẫu câu, câu hỏi, bài đọc, phiên âm; cú pháp trong `tool/content/README.txt`).
-Muốn thêm câu hỏi thì sửa `tool/content/gN.txt` rồi chạy lại `build_grades.py`, sau đó luôn chạy `tool/build_hints.py`
+Muốn thêm câu hỏi thì sửa `tool/content/gN.txt` rồi chạy lại `build_grades.py`, sau đó luôn chạy `tool/build_hints.py`, `tool/build_examples.py` (hai câu mẫu cho mỗi từ, soạn trong `tool/content/examples*.txt`)
 (gắn hình minh hoạ cho từ theo `tool/content/hints.txt`, cách dùng ở đầu file).
 
 Kho đề và phiếu lớp 3-9: `tool/build_exams.py` chạy lần lượt `parse`, `write`, `pages` (`write` xoá ảnh trang cũ nên luôn chạy
