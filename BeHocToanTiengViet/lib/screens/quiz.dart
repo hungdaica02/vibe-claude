@@ -175,7 +175,7 @@ class QuizScreenState extends State<QuizScreen> {
                 key: ValueKey('key-$d'), radius: 20, padding: EdgeInsets.zero, label: d == 'x' ? 'Xoá' : d == 'ok' ? 'Trả lời' : d,
                 color: d == 'ok' ? (typed.isEmpty ? const Color(0xFFD5E8DB) : const Color(0xFF3BAA6B)) : d == 'x' ? softPink : Colors.white,
                 onTap: d == 'ok' ? (typed.isEmpty ? null : () => answer('${int.parse(typed)}')) : () => setState(() {
-                  if (d == 'x') { if (typed.isNotEmpty) typed = typed.substring(0, typed.length - 1); } else if (typed.length < 3) { typed += d; }
+                  if (d == 'x') { if (typed.isNotEmpty) typed = typed.substring(0, typed.length - 1); } else if (typed.length < 5) { typed += d; }
                 }),
                 child: Center(child: d == 'x' ? const Icon(Icons.backspace_rounded, color: pink, size: 28) : d == 'ok' ? const Icon(Icons.check_rounded, color: Colors.white, size: 38)
                     : Text(d, style: const TextStyle(fontSize: 32, height: 1, fontWeight: FontWeight.w700, color: ink))),

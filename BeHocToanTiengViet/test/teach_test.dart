@@ -18,21 +18,23 @@ void main() {
 
   test('kịch bản đủ lời cho mọi thẻ; ghi danh sách lời cần thu', () {
     expect(teachTalk.keys.where((k) => !lessonById.containsKey(k)), isEmpty);
-    final say = <String, String>{}, report = StringBuffer(); // tên file -> lời
+    final say = <String, String>{}, upper = <String, String>{}, report = StringBuffer(); // tên file -> lời
     for (final l in lessons) {
       final auto = l.tips.every((x) => x.fig is StoryFig || x.text.split(' – ').length == 2 && l.id.startsWith('v-'));
-      if (teachTalk[l.id] == null) { expect(auto, isTrue, reason: 'thiếu lời giảng ${l.id}'); } else { expect(teachTalk[l.id]!.length, l.tips.length, reason: l.id); }
+      if ((l.talk ?? teachTalk[l.id]) == null) { expect(auto, isTrue, reason: 'thiếu lời giảng ${l.id}'); } else { expect((l.talk ?? teachTalk[l.id])!.length, l.tips.length, reason: l.id); }
       expect(t.sampleQs(l).length, greaterThanOrEqualTo(3), reason: l.id);
       report.writeln('## ${l.id}');
       for (final b in t.teachLesson(l)) {
         expect(b.say.trim(), isNotEmpty, reason: l.id);
         report.writeln('${b.answer ? '=' : ' '} ${b.say}');
-        say[t.clipName(b.say)] = b.say;
+        (l.grade < 3 ? say : upper)[t.clipName(b.say)] = b.say;
       }
     }
     report.writeln('## KHO'); for (final l in lessons) { for (final q in t.bankQs(l)) { report.writeln('${l.id} | ${t.askSay(l, q)} | ${t.answerSay(l, q)} | ${t.whySay(l, q)}'); } }
     for (final s in [...t.quizSay, t.teachNext, t.teachEnd, ...t.reviewHello, t.reviewHalf, t.reviewEnd]) { say[t.clipName(s)] = s; }
-    final must = say.keys.toSet(), early = [...lessons]..sort((a, b) => a.stage - b.stage);
+    // Lớp 3 trở lên đang thu dần: bài chưa có tiếng thì app hiện chữ và chờ đủ lâu để đọc.
+    final must = say.keys.toSet(); upper.forEach((k, v) => say.putIfAbsent(k, () => v));
+    final early = [...lessons]..sort((a, b) => a.stage - b.stage);
     // Kho câu thêm: xếp để thu trọn từng câu, mỗi bài một câu rồi mới quay vòng. Câu chưa thu xong thì app không dùng.
     for (var k = 0; k < 40; k++) { for (final l in early) { final b = t.bankQs(l); if (k < b.length) { for (final s in [t.askSay(l, b[k]), t.answerSay(l, b[k]), if (b[k].why.isNotEmpty) t.whySay(l, b[k])]) { say[t.clipName(s)] = s; } } } }
     for (final s in t.allSay()) { say[t.clipName(s)] = s; }

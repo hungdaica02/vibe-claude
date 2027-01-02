@@ -24,6 +24,16 @@ class _LessonScreenState extends State<LessonScreen> {
 
   void go(int k) { setState(() => i = k); Sound.sfx('pop'); Sound.tell(tipSay(l, l.tips[k])); }
 
+  /// Bỏ dấu đã học (bấm nhầm hoặc bé quên bài): bài này thành bài học hôm nay.
+  Future<void> again() async {
+    final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
+          title: const Text('Học lại bài này?'),
+          content: Text('“${l.title}” sẽ thành bài học hôm nay và không còn được tính là đã học.', style: const TextStyle(fontSize: 18)),
+          actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Thôi')), TextButton(autofocus: true, onPressed: () => Navigator.pop(c, true), child: const Text('Học lại'))],
+        ));
+    if (ok == true) Progress.instance.unlearn(l);
+  }
+
   Future<void> done() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -81,8 +91,10 @@ class _LessonScreenState extends State<LessonScreen> {
               builder: (_, _) => Wrap(alignment: WrapAlignment.center, spacing: 14, runSpacing: 16, children: [
                 BigButton('Tự dạy', art: 'princess', color: const Color(0xFF8E6BE8), autofocus: true, onTap: () { Sound.stop(); Navigator.pushNamed(context, '/teach/${l.id}'); }),
                 BigButton('Luyện tập', art: 'pencil', color: color, onTap: () { Sound.stop(); Navigator.pushNamed(context, '/practice/${l.id}'); }),
-                if (Progress.instance.isLearned(l.id))
-                  const Padding(padding: EdgeInsets.all(10), child: Row(mainAxisSize: MainAxisSize.min, children: [Art('star', 30), SizedBox(width: 6), Text('Bé đã học bài này', style: TextStyle(fontSize: 19, color: ink))]))
+                if (Progress.instance.isLearned(l.id)) ...[
+                  const Padding(padding: EdgeInsets.all(10), child: Row(mainAxisSize: MainAxisSize.min, children: [Art('star', 30), SizedBox(width: 6), Text('Bé đã học bài này', style: TextStyle(fontSize: 19, color: ink))])),
+                  BigButton('Học lại', color: const Color(0xFF9C86C9), onTap: again),
+                ]
                 else
                   BigButton('Đã học', art: 'star', color: const Color(0xFF3BAA6B), onTap: done),
               ]),

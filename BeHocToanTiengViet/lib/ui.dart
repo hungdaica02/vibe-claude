@@ -10,6 +10,8 @@ const softPink = Color(0xFFFFE3F0);
 const green = Color(0xFF1F8A4D);
 
 const subjectName = {Subject.toan: 'Toán', Subject.tv: 'Tiếng Việt'};
+/// Từ lớp 6 môn Tiếng Việt gọi là Ngữ văn.
+String subjectAt(Subject s, int grade) => s == Subject.tv && grade >= 6 ? 'Ngữ văn' : subjectName[s]!;
 const subjectColor = {Subject.toan: Color(0xFF3F8FE0), Subject.tv: Color(0xFFF0559A)};
 const subjectArt = {Subject.toan: 'puzzle_piece', Subject.tv: 'books'};
 
@@ -31,8 +33,9 @@ class Squishy extends StatefulWidget {
   final EdgeInsets padding;
   final String? label;
   final bool autofocus;
+  final bool flat; // ô trong bảng: không đổ bóng, viền chọn vẽ bên trong để ô bên cạnh không che
   const Squishy({super.key, required this.child, this.onTap, this.color = Colors.white,
-      this.radius = 28, this.padding = const EdgeInsets.all(12), this.label, this.autofocus = false});
+      this.radius = 28, this.padding = const EdgeInsets.all(12), this.label, this.autofocus = false, this.flat = false});
   @override
   State<Squishy> createState() => _SquishyState();
 }
@@ -60,12 +63,13 @@ class _SquishyState extends State<Squishy> {
           onTapCancel: () => _set(false),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 90),
-            transform: Matrix4.translationValues(0, down ? 4 : 0, 0),
+            transform: Matrix4.translationValues(0, down && !widget.flat ? 4 : 0, 0),
             padding: widget.padding,
+            foregroundDecoration: widget.flat && lit ? BoxDecoration(border: Border.all(color: const Color(0xFFFFA000), width: 7)) : null,
             decoration: BoxDecoration(
               color: widget.color,
               borderRadius: BorderRadius.circular(widget.radius),
-              boxShadow: [BoxShadow(color: shade, offset: Offset(0, down ? 1 : 5)), if (lit) const BoxShadow(color: Color(0xFFFFA000), spreadRadius: 5)],
+              boxShadow: widget.flat ? null : [BoxShadow(color: shade, offset: Offset(0, down ? 1 : 5)), if (lit) const BoxShadow(color: Color(0xFFFFA000), spreadRadius: 5)],
             ),
             child: widget.child,
           ),

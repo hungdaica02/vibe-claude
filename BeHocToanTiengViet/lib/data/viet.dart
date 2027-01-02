@@ -4,6 +4,7 @@ import 'viet_word.dart';
 
 part 'viet_book.dart';
 part 'viet_more.dart';
+part 'upper_viet.dart';
 
 /// Tiếng có hình minh hoạ.
 const artOf = {

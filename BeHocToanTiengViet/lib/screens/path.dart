@@ -4,7 +4,7 @@ import '../data/model.dart';
 import '../state.dart';
 import '../ui.dart';
 
-/// Tất cả bài theo chặng: xem lại bài đã học, và phụ huynh chọn chặng bắt đầu.
+/// Bảng bài học theo lớp: ô caro, bài đã học tô đậm, bài chưa học để mờ. Chọn ô nào thì mở bài đó.
 class PathScreen extends StatefulWidget {
   final Subject subject;
   const PathScreen(this.subject, {super.key});
@@ -14,64 +14,81 @@ class PathScreen extends StatefulWidget {
 
 class _PathScreenState extends State<PathScreen> {
   late Subject s = widget.subject;
+  late int grade = Progress.instance.today(s)?.grade ?? 1;
 
-  Future<bool> _ask(String title, String text, String yes) async => await showDialog<bool>(context: context, builder: (c) => AlertDialog(
-        title: Text(title), content: Text(text, style: const TextStyle(fontSize: 17)),
-        actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Thôi')), TextButton(onPressed: () => Navigator.pop(c, true), child: Text(yes))],
-      )) == true;
+  Future<void> _follow() async {
+    final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
+          title: Text('Học $_name lớp $grade từ hôm nay?'),
+          content: const Text('Dành cho phụ huynh: bài học hôm nay của môn này sẽ lấy từ lớp đã chọn trở đi. Các bài đã học vẫn giữ nguyên.', style: TextStyle(fontSize: 17)),
+          actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Thôi')), TextButton(autofocus: true, onPressed: () => Navigator.pop(c, true), child: Text('Chọn lớp $grade'))],
+        ));
+    if (ok == true) Progress.instance.setStart(s, firstStage(grade));
+  }
+
+  String get _name => subjectAt(s, grade);
+
+  Widget _tab(String key, String text, bool on, VoidCallback go, {double size = 18, EdgeInsets pad = const EdgeInsets.symmetric(horizontal: 14, vertical: 7), bool first = false}) =>
+      Squishy(key: ValueKey(key), label: text, autofocus: first, radius: 18, padding: pad, color: on ? subjectColor[s]! : Colors.white, onTap: go,
+          child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: size, fontWeight: FontWeight.w700, color: on ? Colors.white : ink)));
 
   @override
   Widget build(BuildContext context) => Scene(
         title: 'Các bài học', tint: subjectColor[s]!,
         child: ListenableBuilder(listenable: Progress.instance, builder: (context, _) {
-          final g = Progress.instance, all = lessonsOf(s), done = all.where((l) => g.isLearned(l.id)).length;
+          final g = Progress.instance, all = lessonsOf(s).where((l) => l.grade == grade).toList()..sort((a, b) => a.stage - b.stage), done = all.where((l) => g.isLearned(l.id)).length;
           return Center(child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: const BoxConstraints(maxWidth: 1100),
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
-              Row(children: [
-                for (final x in Subject.values) ...[
-                  if (x.index > 0) const SizedBox(width: 12),
-                  Expanded(child: Squishy(key: ValueKey('tab-${x.name}'), label: subjectName[x], color: s == x ? subjectColor[x]! : Colors.white, radius: 22, onTap: () => setState(() => s = x),
-                      child: Center(child: Text(subjectName[x]!, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: s == x ? Colors.white : ink))))),
-                ],
+              Wrap(alignment: WrapAlignment.center, spacing: 9, runSpacing: 11, children: [
+                for (var k = 1; k <= 9; k++) _tab('grade-$k', 'Lớp $k', k == grade, () => setState(() => grade = k), size: 17, first: k == grade),
               ]),
               const SizedBox(height: 14),
-              Text('Bé đã học $done/${all.length} bài', textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, color: ink)),
-              for (var st = 1; st <= lastStage(s); st++) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 16, bottom: 8),
-                  child: Row(children: [
-                    Expanded(child: Text(st >= 11 ? 'Chặng $st · làm quen lớp 2' : 'Chặng $st', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: ink))),
-                    if (g.startOf(s) == st && st > 1) const Text('Bắt đầu từ đây', style: TextStyle(fontSize: 15, color: ink))
-                    else if (g.startOf(s) != st) TextButton(
-                      key: ValueKey('start-$st'),
-                      onPressed: () async {
-                        if (await _ask('Bắt đầu từ chặng $st?', 'Dành cho phụ huynh: bài học hôm nay môn ${subjectName[s]} sẽ được chọn lại từ chặng $st trở đi. Các bài đã học vẫn giữ nguyên.', 'Chọn chặng $st')) g.setStart(s, st);
-                      },
-                      child: const Text('Học từ chặng này'),
-                    ),
+              Wrap(alignment: WrapAlignment.center, spacing: 12, runSpacing: 11, children: [
+                for (final x in Subject.values) _tab('tab-${x.name}', subjectAt(x, grade), x == s, () => setState(() => s = x), size: 20, pad: const EdgeInsets.symmetric(horizontal: 26, vertical: 9)),
+              ]),
+              const SizedBox(height: 14),
+              Text('$_name lớp $grade: đã học $done/${all.length} bài', textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: ink)),
+              const SizedBox(height: 10),
+              LayoutBuilder(builder: (_, b) {
+                final cols = b.maxWidth < 460 ? 2 : b.maxWidth < 700 ? 3 : b.maxWidth < 900 ? 4 : 5;
+                return Container(
+                  decoration: BoxDecoration(border: Border.all(color: subjectColor[s]!, width: 2)),
+                  child: Column(children: [
+                    for (var row = 0; row * cols < all.length; row++) Row(children: [
+                      for (var c = 0; c < cols; c++) Expanded(child: row * cols + c < all.length
+                          ? _cell(all[row * cols + c], row * cols + c + 1, (row + c).isEven)
+                          : Container(height: 104, color: _shade(false, (row + c).isEven))),
+                    ]),
                   ]),
-                ),
-                for (final l in all.where((l) => l.stage == st)) Padding(padding: const EdgeInsets.only(bottom: 12), child: Squishy(
-                  label: l.title, color: g.isToday(l) ? const Color(0xFFFFF3C4) : Colors.white, radius: 22, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  onTap: () => Navigator.pushNamed(context, '/lesson/${l.id}'),
-                  child: Row(children: [
-                    Art(l.art, 42), const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(l.title, style: const TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: ink)),
-                      if (g.isToday(l)) const Text('Bài hôm nay', style: TextStyle(fontSize: 14, color: Color(0xFF8A5300))),
-                    ])),
-                    if (g.isLearned(l.id)) ...[
-                      const Art('star', 30),
-                      IconButton(tooltip: 'Học lại bài này', icon: const Icon(Icons.replay_rounded, color: pink), onPressed: () async {
-                        if (await _ask('Học lại bài này?', '“${l.title}” sẽ thành bài học hôm nay và không còn trong danh sách đã học.', 'Học lại')) g.unlearn(l);
-                      }),
-                    ],
-                  ]),
-                )),
-              ],
+                );
+              }),
+              const SizedBox(height: 16),
+              if (gradeOf(g.startOf(s)) == grade) Text('Bài học hôm nay đang lấy từ lớp này', textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, color: ink))
+              else Center(child: _tab('follow', 'Học lớp $grade từ hôm nay', false, _follow)),
             ]),
           ));
         }),
       );
+
+  Color _shade(bool learned, bool even) => learned ? Color.lerp(subjectColor[s]!, Colors.black, even ? .12 : .24)! : even ? Colors.white : Color.lerp(Colors.white, subjectColor[s]!, .13)!;
+
+  Widget _cell(Lesson l, int no, bool even) {
+    final g = Progress.instance, learned = g.isLearned(l.id), today = g.isToday(l), color = learned ? Colors.white : const Color(0xFF756C80);
+    return Squishy(
+      key: ValueKey('cell-${l.id}'), label: '${l.title}, ${learned ? 'đã học' : 'chưa học'}', radius: 0, flat: true, padding: EdgeInsets.zero, color: _shade(learned, even),
+      onTap: () => Navigator.pushNamed(context, '/lesson/${l.id}'),
+      child: Container(
+        height: 104, width: double.infinity, padding: const EdgeInsets.all(8),
+        decoration: today ? BoxDecoration(border: Border.all(color: const Color(0xFFF09A1A), width: 4)) : null,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Text('$no', style: TextStyle(fontSize: 15, height: 1.2, fontWeight: FontWeight.w700, color: color)), const Spacer(),
+            if (today) const Text('Hôm nay', style: TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF9A5200))),
+            if (learned) const Art('star', 19),
+          ]),
+          Expanded(child: Center(child: Text(l.title, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, height: 1.2, fontWeight: learned ? FontWeight.w800 : FontWeight.w500, color: color)))),
+        ]),
+      ),
+    );
+  }
 }

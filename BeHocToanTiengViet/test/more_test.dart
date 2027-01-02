@@ -50,7 +50,8 @@ void main() {
     t.recorded = {for (final s in [t.askSay(l, q), t.answerSay(l, q), t.whySay(l, q), 'Bé suy nghĩ rồi trả lời nhé.', 'Bé trả lời đúng không nào?']) t.clipName(s)};
     for (final (_, x) in t.voicedSet([l], 10, (_) => 1, Random(1))) { expect(t.voicedQ(l, x), isTrue); expect(t.recorded, contains(t.clipName(t.askSay(l, x)))); }
     expect(t.voicedSet([l], 10, (_) => 1, Random(1)), isNotEmpty);
-    t.recorded = {}; expect(t.voicedSet([l], 10, (_) => 1, Random(1)), isEmpty);
+    t.recorded = {}; // chưa thu câu nào: vẫn phải có câu hỏi, không được trống
+    for (final l in lessons) { expect(t.voicedSet([l], 10, (_) => 1, Random(1)).length, greaterThanOrEqualTo(5), reason: l.id); }
   });
 
   testWidgets('chỉnh giờ chờ bé nghĩ: màn tự dạy chờ đúng bấy nhiêu, và nhớ lại sau khi mở app', (w) async {

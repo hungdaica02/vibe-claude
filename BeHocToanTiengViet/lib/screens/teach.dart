@@ -231,7 +231,7 @@ class TeachScreenState extends State<TeachScreen> {
       t.Part.hello || t.Part.bye => Column(mainAxisSize: MainAxisSize.min, children: [
           Art(p.part == t.Part.bye ? 'trophy' : p.title == null ? p.lesson.art : 'crown', 150), const SizedBox(height: 8),
           Text(p.part == t.Part.hello ? p.title ?? p.lesson.title : 'Bé giỏi lắm!', textAlign: TextAlign.center, style: const TextStyle(fontSize: 42, height: 1.2, fontWeight: FontWeight.w800, color: pink)),
-          if (!reviewing) Text(subjectName[p.lesson.subject]!, style: const TextStyle(fontSize: 24, color: ink)),
+          if (!reviewing) Text('${subjectAt(p.lesson.subject, p.lesson.grade)} lớp ${p.lesson.grade}', style: const TextStyle(fontSize: 24, color: ink)),
         ]),
       t.Part.tip || t.Part.recap => Column(mainAxisSize: MainAxisSize.min, children: [
           if (p.tip!.fig case StoryFig f) _story(f, b, v.$1) else FigView(p.tip!.fig, height: 220, shown: v.$2, hot: v.$3),

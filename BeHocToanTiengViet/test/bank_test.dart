@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Tính lại phép tính viết trong câu hỏi, độc lập với bộ sinh đề.
 int? calc(String e) {
-  final t = e.replaceAll(RegExp(r' (cm|dm)'), '').split(' ');
+  final t = e.replaceAll(RegExp(r' (cm|dm)'), '').replaceAllMapped(RegExp(r'(?<=\d) (?=\d{3}(?!\d))'), (_) => '').split(' ');
   if (t.length.isEven || t.any((x) => !RegExp(r'^(\d+|[+−])$').hasMatch(x))) return null;
   var v = int.parse(t[0]);
   for (var i = 1; i < t.length; i += 2) { v += (t[i] == '+' ? 1 : -1) * int.parse(t[i + 1]); }
@@ -35,7 +35,7 @@ void main() {
     final need = {...stickers, ...artOf.values, for (final l in lessons) ...[l.art, for (final t in l.tips) ...arts(t.fig)]};
     expect([for (final a in need) if (!File('assets/art/$a.png').existsSync()) a], isEmpty);
     for (final s in Subject.values) {
-      for (var st = 1; st <= lastStage(s); st++) { expect(lessonsOf(s).where((l) => l.stage == st), isNotEmpty, reason: '$s $st'); }
+      for (var g = 1; g <= 9; g++) { expect(lessonsOf(s).where((l) => l.grade == g).length, greaterThanOrEqualTo(6), reason: '$s lớp $g'); expect(gradeOf(firstStage(g)), g); }
     }
   });
 
@@ -99,7 +99,7 @@ void main() {
               expect(q.options.toSet().length, q.options.length, reason: why);
               expect(q.options, contains(q.answer), reason: why);
             case Kind.number:
-              expect(int.parse(q.answer), inInclusiveRange(0, 999), reason: why);
+              expect(int.parse(q.answer), inInclusiveRange(0, l.grade < 3 ? 999 : 99999), reason: why);
             case Kind.order:
               expect([...q.options]..sort(), [...q.order]..sort(), reason: why);
               expect(q.options.join('|'), isNot(q.order.join('|')), reason: why);
@@ -107,11 +107,11 @@ void main() {
           final m = RegExp(r'^(?:Điền dấu: )?(.+?) (= \?|…) ?(\d+)?$').firstMatch(q.text), v = m == null ? null : calc(m[1]!);
           if (v != null) {
             computed++;
-            if (m![3] == null) { expect(q.answer, '$v', reason: why); }
+            if (m![3] == null) { expect(q.answer.replaceAll(' ', '').replaceAll('−', '-'), '$v', reason: why); }
             else { final b = int.parse(m[3]!); expect(q.answer, v > b ? '>' : v < b ? '<' : '=', reason: why); }
           }
           final md = RegExp(r'^(\d+) ([×:]) (\d+) = \?$').firstMatch(q.text);
-          if (md != null) { final a = int.parse(md[1]!), b = int.parse(md[3]!); expect(int.parse(q.answer), md[2] == '×' ? a * b : a / b, reason: why); computed++; }
+          if (md != null && !q.answer.contains(',')) { final a = int.parse(md[1]!), b = int.parse(md[3]!); expect(int.parse(q.answer.replaceAll(' ', '').replaceAll('−', '-')), md[2] == '×' ? a * b : a / b, reason: why); computed++; }
           final gap = RegExp(r'^(\d+|\?) ([×:]) (\d+|\?) = (\d+)$').firstMatch(q.text);
           if (gap != null) { int at(int i) => int.parse(gap[i] == '?' ? q.answer : gap[i]!); expect(gap[2] == '×' ? at(1) * at(3) : at(1) / at(3), at(4), reason: why); computed++; }
           final train = RegExp(r'^Bắt đầu từ (\d+), (.+)\. Được số nào').firstMatch(q.text);

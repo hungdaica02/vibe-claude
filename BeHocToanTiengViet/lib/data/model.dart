@@ -76,6 +76,15 @@ class Q {
 
 /// Đổi kí hiệu toán thành lời để máy đọc.
 String speakable(String s) => s
+    .replaceAllMapped(RegExp(r'(?<=\d) (?=\d{3}(?!\d))'), (_) => '')
+    .replaceAll('km/giờ', 'ki lô mét trên giờ')
+    .replaceAllMapped(RegExp(r'(?<![\wÀ-ỹ])(cm|dm|m)([²³])'), (m) => '${const {'cm': 'xăng ti mét', 'dm': 'đề xi mét', 'm': 'mét'}[m[1]]} ${m[2] == '²' ? 'vuông' : 'khối'}')
+    .replaceAll('³√', ' căn bậc ba của ').replaceAll('√', ' căn bậc hai của ')
+    .replaceAllMapped(RegExp(r'[⁰¹²³⁴⁵⁶⁷⁸⁹]'), (m) => m[0] == '²' ? ' bình phương' : ' mũ ${'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(m[0]!)}')
+    .replaceAllMapped(RegExp(r'\|−(\d+)\|'), (m) => 'giá trị tuyệt đối của âm ${m[1]}')
+    .replaceAllMapped(RegExp(r'(\d+|x)/(\d+)'), (m) => '${m[1]} phần ${m[2]}').replaceAllMapped(RegExp(r'(?<=[AB-Z]{2})/(?=[A-Z]{2})'), (_) => ' trên ').replaceAll('/', ' phần ')
+    .replaceAllMapped(RegExp(r'(^|[(=<>;:] ?|là: |và |là |, )−(?=[\d ]|căn|x)'), (m) => '${m[1]}âm ')
+    .replaceAll('°', ' độ').replaceAll('%', ' phần trăm').replaceAll('Δ', 'đen ta').replaceAll('π', ' pi').replaceAll('≈', ' gần bằng ')
     .replaceAll('“', '').replaceAll('”', '')
     .replaceAll(RegExp(r'\bcm\b'), 'xăng ti mét')
     .replaceAll(RegExp(r'\bkg\b'), 'ki lô gam').replaceAll(RegExp(r'\bdm\b'), 'đề xi mét').replaceAll(RegExp(r'\bkm\b'), 'ki lô mét')
@@ -101,8 +110,14 @@ class Lesson {
   final int stage; // chặng: càng lớn càng khó
   final List<Tip> tips;
   final List<Gen> gens; // xếp từ dễ đến khó
-  const Lesson(this.id, this.subject, this.stage, this.title, this.art, this.tips, this.gens);
+  final List<String>? talk; // lời cô giảng thêm cho từng thẻ; null thì lấy ở teach_talk.dart
+  const Lesson(this.id, this.subject, this.stage, this.title, this.art, this.tips, this.gens, {this.talk});
+  int get grade => gradeOf(stage);
 }
+
+/// Lớp 1: chặng 1–10, lớp 2: 11–16, từ lớp 3 mỗi lớp 3 chặng.
+int firstStage(int grade) => grade == 1 ? 1 : grade == 2 ? 11 : 17 + (grade - 3) * 3;
+int gradeOf(int stage) => stage < 11 ? 1 : stage < 17 ? 2 : 3 + (stage - 17) ~/ 3;
 
 T one<T>(Random r, List<T> l) => l[r.nextInt(l.length)];
 /// Số ngẫu nhiên từ [a] đến [b], tính cả hai đầu.

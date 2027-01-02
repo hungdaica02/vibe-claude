@@ -74,11 +74,11 @@ class _TodayCard extends StatelessWidget {
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
-            child: Text(subjectName[s]!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+            child: Text(subjectAt(s, l?.grade ?? 1), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
           ),
           const SizedBox(height: 4),
           Text(l?.title ?? 'Bé đã học hết rồi!', style: const TextStyle(fontSize: 21, height: 1.2, fontWeight: FontWeight.w800, color: ink)),
-          Text(l == null ? 'Bé ôn tập mỗi ngày nhé' : 'Chặng ${l.stage}${day > 1 ? ' · học ngày thứ $day' : ''}', style: const TextStyle(fontSize: 16, color: Color(0xFF7A5E88))),
+          Text(l == null ? 'Bé ôn tập mỗi ngày nhé' : 'Lớp ${l.grade}${day > 1 ? ' · học ngày thứ $day' : ''}', style: const TextStyle(fontSize: 16, color: Color(0xFF7A5E88))),
         ])),
         const Icon(Icons.play_circle_fill_rounded, color: pink, size: 44),
       ]),

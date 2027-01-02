@@ -91,7 +91,8 @@ bool voicedQ(Lesson l, Q q) {
 /// Câu hỏi có đủ tiếng của một bài: kho câu, cộng câu mới ra ngẫu nhiên mà lời đọc trùng với lời đã thu.
 List<Q> voicedQs(Lesson l, Random r) {
   final seen = <String>{};
-  return [...bankQs(l), if (recorded != null) for (final i in practiceSet(l, 60, r)) i.q].where((q) => voicedQ(l, q) && seen.add('${q.key}|${q.answer}')).toList();
+  final out = [...bankQs(l), if (recorded != null) for (final i in practiceSet(l, 60, r)) i.q].where((q) => voicedQ(l, q) && seen.add('${q.key}|${q.answer}')).toList();
+  return out.isEmpty ? [...bankQs(l)] : out; // bài chưa thu tiếng: vẫn hỏi, chỉ có chữ
 }
 
 /// Lời đọc một câu trong phần luyện tập, trùng với lời đã thu nếu câu nằm trong kho.
@@ -115,7 +116,7 @@ void _ask(List<Beat> out, Page p, Q q, Set<String> told) {
 
 /// Kịch bản dạy trọn một bài.
 List<Beat> teachLesson(Lesson l) {
-  final out = <Beat>[], talk = teachTalk[l.id], n = l.tips.length;
+  final out = <Beat>[], talk = l.talk ?? teachTalk[l.id], n = l.tips.length;
   final hello = Page(Part.hello, l, 'Bài học hôm nay');
   out.add(Beat(hello, teachSay(l, 'Chào bé yêu! Hôm nay cô và bé cùng học bài: ${l.title}.'), 1.5, show: 'Chào bé yêu! Hôm nay cô và bé cùng học bài: ${l.title}.'));
   out.add(Beat(hello, 'Bé ngồi ngay ngắn, nhìn lên màn hình và lắng nghe cô nhé.', 2));
