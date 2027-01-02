@@ -10,7 +10,10 @@ Bản web: https://hungdaica02.github.io/vibe-claude/BeHocToanTiengViet/web_app/
 - **Ôn tập hôm nay**: nhập số câu (1–50), đề lấy ngẫu nhiên từ các bài đã học. Bài hay sai và bài mới học ra nhiều hơn, câu dễ trước câu khó sau.
 - **Các bài học**: xem lại mọi bài, học lại bài bấm nhầm, hoặc chọn chặng bắt đầu cho bé đã học qua phần đầu.
 
-Tiến độ lưu trong trình duyệt của từng máy. Giọng đọc dùng giọng tiếng Việt có sẵn của trình duyệt.
+Tiến độ lưu trong trình duyệt của từng máy. Trang phụ huynh có mã và QR để chép sang máy khác.
+
+- **Dành cho phụ huynh**: tốc độ giọng cô, thời gian chờ bé nghĩ, số bài đã học, bài hay sai, chép tiến độ.
+- **Tiếng**: Tự dạy, Tự ôn tập dùng lời thu sẵn. Luyện tập, Ôn tập dùng lời thu sẵn nếu có, không thì dùng giọng của máy; máy không có giọng tiếng Việt thì chỉ ra những câu đã thu.
 
 ## Sửa và chạy
 
@@ -23,6 +26,7 @@ python tool/build_github.py    # build ra web_app/, commit rồi push main là w
 
 Tự dạy và Tự ôn tập (cho tivi): `lib/teach.dart` dựng kịch bản từ bài học, lời cô giảng ở `lib/data/teach_talk.dart`, màn hình ở `lib/screens/teach.dart`.
 Tiếng là mp3 trong `web_app/voice/`. Đổi chữ trong bài, lời giảng hoặc câu hỏi thì thu lại phần thiếu: xem đầu file `tool/make_voice.py`.
+`web_app/voice/times.json` là danh sách lời đã thu kèm mốc từng từ: app dựa vào đó để tô chữ, chỉ hình và chọn câu có tiếng. Kho câu (`bankQs`) chưa thu đủ thì app tự bỏ qua câu thiếu.
 
 Ngân hàng bài ở `lib/data/`: `math.dart`, `math_more.dart`, `math_book.dart`, `viet.dart`, `viet_more.dart`, `viet_book.dart`. Mỗi bài gồm thẻ giảng (`Tip`) và các hàm sinh câu hỏi (`Gen`) xếp từ dễ đến khó.
 Đừng đổi `id` của bài đã phát hành: tiến độ của bé lưu theo `id`.

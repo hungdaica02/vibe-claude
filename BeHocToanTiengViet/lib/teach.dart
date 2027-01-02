@@ -70,6 +70,37 @@ List<Q> sampleQs(Lesson l) {
   return out;
 }
 
+final _banks = <String, List<Q>>{};
+/// Kho câu có tiếng thu sẵn của bài: khoảng 15 câu gồm cả các câu làm mẫu, từ dễ đến khó.
+List<Q> bankQs(Lesson l) => _banks.putIfAbsent(l.id, () {
+      String id(Q q) => '${q.spoken}|${q.answer}';
+      final base = sampleQs(l), seen = {for (final q in base) id(q)}, all = [for (final i in practiceSet(l, 60, SameRandom('${l.id}+'))) i.q];
+      return [for (final (k, q) in base.indexed) ...[q, ...all.skip(k * all.length ~/ base.length).take(all.length ~/ base.length).where((q) => seen.add(id(q))).take(2)]];
+    });
+
+/// Tên các file tiếng đã thu (từ times.json); null là chưa biết, coi như đủ.
+Set<String>? recorded;
+bool heard(String say) => recorded?.contains(clipName(say)) ?? true;
+/// Mọi lời khi hỏi đáp câu này đều đã thu.
+bool voicedQ(Lesson l, Q q) {
+  if (recorded == null) return true;
+  final out = <Beat>[];
+  _ask(out, Page(Part.ask, l, '', q: q), q, {});
+  return out.every((b) => heard(b.say));
+}
+/// Câu hỏi có đủ tiếng của một bài: kho câu, cộng câu mới ra ngẫu nhiên mà lời đọc trùng với lời đã thu.
+List<Q> voicedQs(Lesson l, Random r) {
+  final seen = <String>{};
+  return [...bankQs(l), if (recorded != null) for (final i in practiceSet(l, 60, r)) i.q].where((q) => voicedQ(l, q) && seen.add('${q.key}|${q.answer}')).toList();
+}
+
+/// Lời đọc một câu trong phần luyện tập, trùng với lời đã thu nếu câu nằm trong kho.
+String askSay(Lesson l, Q q) => teachSay(l, q.say ?? q.text);
+String whySay(Lesson l, Q q) => teachSay(l, q.why);
+/// Lời giải nếu đã thu, không thì chỉ đọc đáp án.
+String endSay(Lesson l, Q q) => heard(whySay(l, q)) ? whySay(l, q) : answerSay(l, q);
+const quizSay = ['Đúng rồi!', 'Chưa đúng, bé thử lại nhé', 'Tuyệt vời!', 'Bé làm xong rồi!', 'Bé giỏi quá!'];
+
 /// Một câu hỏi: đọc câu, chờ bé nghĩ, rồi đọc đáp án. Bài đọc chỉ đọc lần đầu gặp ([told]).
 void _ask(List<Beat> out, Page p, Q q, Set<String> told) {
   final l = p.lesson, fig = q.fig;
@@ -125,6 +156,20 @@ List<Beat> teachLesson(Lesson l) {
   return out;
 }
 
+const _count = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'];
+/// Chỗ cô đếm trong lời: (vị trí từ, số vừa đếm). Chỉ nhận dãy tăng dần từng 1, từ hai số trở lên, không quá [total].
+List<(int, int)> countHits(String say, int total) {
+  final words = say.toLowerCase().split(RegExp(r'\s+')), v = [for (final w in words) () { final x = w.replaceAll(RegExp(r'[^0-9a-zà-ỹđ]'), ''), k = _count.indexOf(x); return k > 0 ? k : int.tryParse(x) ?? -1; }()];
+  var best = <(int, int)>[];
+  for (var a = 0; a < v.length; a++) {
+    if (v[a] < 1) continue;
+    final run = [(a, v[a])];
+    while (a + 1 < v.length && v[a + 1] == v[a] + 1) { a++; run.add((a, v[a])); }
+    if (run.length > 1 && run.length > best.length && run.last.$2 <= total) best = run;
+  }
+  return best;
+}
+
 const teachNext = 'Mình nghỉ một chút, rồi học tiếp bài sau nhé.';
 const teachEnd = 'Buổi học hôm nay kết thúc rồi. Hẹn gặp lại bé ở buổi học sau!';
 
@@ -140,10 +185,10 @@ const reviewHello = ['Chào bé yêu! Mình cùng ôn lại các bài đã học
 const reviewHalf = 'Bé đã làm được một nửa rồi. Cố lên nào!';
 const reviewEnd = 'Bé đã ôn tập xong rồi. Bé giỏi lắm! Hẹn gặp lại bé nhé!';
 
-/// Tự ôn tập: tối đa [n] câu từ các bài đã học, không lặp. Chỉ dùng các câu làm mẫu vì đã có tiếng thu sẵn.
+/// Chọn tối đa [n] câu trong kho có tiếng của các bài đã học, không lặp.
 /// Bài nào cũng có mặt nếu đủ chỗ, bài hay sai ([weight] cao) ra nhiều hơn, dễ trước khó sau.
-List<Beat> teachReview(List<Lesson> learned, int n, double Function(Lesson) weight, Random r) {
-  final left = {for (final l in [...learned]..shuffle(r)) l: sampleQs(l)..shuffle(r)}, picked = <(Lesson, Q)>[];
+List<(Lesson, Q)> voicedSet(List<Lesson> learned, int n, double Function(Lesson) weight, Random r) {
+  final left = {for (final l in [...learned]..shuffle(r)) l: voicedQs(l, r)..shuffle(r)}, picked = <(Lesson, Q)>[];
   for (final e in left.entries) { if (picked.length < n && e.value.isNotEmpty) picked.add((e.key, e.value.removeLast())); }
   while (picked.length < n) {
     left.removeWhere((_, q) => q.isEmpty);
@@ -152,10 +197,16 @@ List<Beat> teachReview(List<Lesson> learned, int n, double Function(Lesson) weig
     final l = left.keys.firstWhere((l) => (x -= weight(l)) <= 0, orElse: () => left.keys.last);
     picked.add((l, left[l]!.removeLast()));
   }
-  if (picked.isEmpty) return [];
   // Câu cùng bài đứng cạnh nhau để không phải đọc lại bài đọc.
   final order = {for (final (i, l) in learned.indexed) l: i};
-  picked.sort((a, b) => a.$1.stage != b.$1.stage ? a.$1.stage - b.$1.stage : a.$1 != b.$1 ? order[a.$1]! - order[b.$1]! : (a.$2.fig is StoryFig && b.$2.fig is StoryFig) ? (a.$2.fig as StoryFig).title.compareTo((b.$2.fig as StoryFig).title) : 0);
+  picked.sort((a, b) => a.$1.stage != b.$1.stage ? a.$1.stage - b.$1.stage : a.$1 != b.$1 ? order[a.$1]! - order[b.$1]! : (a.$2.fig is StoryFig && b.$2.fig is StoryFig) ? (a.$2.fig as StoryFig).title.compareTo((b.$2.fig as StoryFig).title) : bankQs(a.$1).indexOf(a.$2) - bankQs(b.$1).indexOf(b.$2));
+  return picked;
+}
+
+/// Tự ôn tập: hỏi rồi tự đọc đáp án.
+List<Beat> teachReview(List<Lesson> learned, int n, double Function(Lesson) weight, Random r) {
+  final picked = voicedSet(learned, n, weight, r);
+  if (picked.isEmpty) return [];
   final out = <Beat>[], told = <String>{}, hello = Page(Part.hello, picked.first.$1, 'Ôn tập hôm nay', title: 'Ôn tập hôm nay');
   for (final s in reviewHello) { out.add(Beat(hello, s, 1.5)); }
   for (final (i, (l, q)) in picked.indexed) {
@@ -167,8 +218,10 @@ List<Beat> teachReview(List<Lesson> learned, int n, double Function(Lesson) weig
   return out;
 }
 
+List<Beat> _bankBeats(Lesson l) { final out = <Beat>[], told = <String>{}; for (final q in bankQs(l)) { _ask(out, Page(Part.ask, l, '', q: q), q, told); } return out; }
+
 /// Mọi lời cần thu thành mp3.
-Set<String> allSay() => {for (final l in lessons) for (final b in teachLesson(l)) b.say, teachNext, teachEnd, ...reviewHello, reviewHalf, reviewEnd};
+Set<String> allSay() => {for (final l in lessons) ...[for (final b in teachLesson(l)) b.say, for (final b in _bankBeats(l)) b.say, for (final q in bankQs(l)) if (q.why.isNotEmpty) whySay(l, q)], ...quizSay, teachNext, teachEnd, ...reviewHello, reviewHalf, reviewEnd};
 
 /// Tên file mp3 tính từ lời đọc: đổi lời thì đổi tên nên không bao giờ nghe nhầm bản cũ.
 String clipName(String text) {

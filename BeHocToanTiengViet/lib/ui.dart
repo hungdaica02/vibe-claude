@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'data/model.dart';
 import 'state.dart';
 
@@ -72,6 +73,22 @@ class _SquishyState extends State<Squishy> {
       ),
     );
   }
+}
+
+/// Ô nhập chữ dùng được với remote: lên, xuống thì rời ô sang nút bên cạnh thay vì mắc kẹt trong ô.
+class RemoteField extends StatelessWidget {
+  final Widget child;
+  const RemoteField({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => Focus(
+        canRequestFocus: false, skipTraversal: true, child: child,
+        onKeyEvent: (_, e) {
+          final up = e.logicalKey == LogicalKeyboardKey.arrowUp;
+          if (e is KeyUpEvent || !up && e.logicalKey != LogicalKeyboardKey.arrowDown) return KeyEventResult.ignored;
+          FocusManager.instance.primaryFocus?.focusInDirection(up ? TraversalDirection.up : TraversalDirection.down);
+          return KeyEventResult.handled;
+        },
+      );
 }
 
 class BigButton extends StatelessWidget {
@@ -219,7 +236,7 @@ class _FloatersState extends State<Floaters> with SingleTickerProviderStateMixin
 /// Pháo hoa chúc mừng. Trả về true nếu bé bấm nút phụ [again].
 Future<bool> party(BuildContext context, {required String title, required String text, String? sticker, String? again, String go = 'Tiếp tục'}) async {
   Sound.sfx('win');
-  Sound.say('$title $text');
+  Sound.hasVoice ? Sound.say('$title $text') : Sound.say(title);
   final r = await showDialog<bool>(
     context: context, barrierDismissible: false, barrierColor: const Color(0x995B3A6B),
     builder: (c) => _Party(title, sticker == null ? text : '$text\nBé có sticker mới!', sticker, again, go),

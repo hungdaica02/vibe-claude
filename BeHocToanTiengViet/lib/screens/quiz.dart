@@ -5,6 +5,7 @@ import '../data/lessons.dart';
 import '../data/model.dart';
 import '../figs.dart';
 import '../state.dart';
+import '../teach.dart';
 import '../ui.dart';
 
 /// Làm từng câu: trả lời, xem giải thích, bấm Tiếp tục. Sai lần đầu được thử lại một lần.
@@ -31,9 +32,16 @@ class QuizScreenState extends State<QuizScreen> {
   bool get hinting => !over && wrong.isNotEmpty;
 
   @override
-  void initState() { super.initState(); items = widget.make(); Sound.say(q.spoken); }
+  void initState() { super.initState(); items = widget.make(); _read(); }
   @override
   void dispose() { Sound.stop(); scroll.dispose(); super.dispose(); }
+
+  void _read({bool story = false}) {
+    final l = items[i].lesson, ask = askSay(l, q), f = q.fig;
+    if (!story || f is! StoryFig) { Sound.say(ask); return; }
+    final text = teachSay(l, '${f.title}. ${f.text}');
+    Sound.say('$text $ask', [text, ask]);
+  }
 
   void answer(String v) {
     if (over) return;
@@ -47,14 +55,14 @@ class QuizScreenState extends State<QuizScreen> {
     });
     if (over) Progress.instance.record(items[i].lesson, ok && first);
     Sound.sfx(ok ? 'yes' : 'no');
-    Sound.say(ok ? 'Đúng rồi!' : over ? speakable(q.why) : 'Chưa đúng, bé thử lại nhé');
+    Sound.say(ok ? 'Đúng rồi!' : over ? (Sound.hasVoice ? whySay(items[i].lesson, q) : endSay(items[i].lesson, q)) : 'Chưa đúng, bé thử lại nhé');
   }
 
   void next() {
     if (i + 1 == items.length) { _finish(); return; }
     setState(() { i++; wrong.clear(); picked.clear(); typed = ''; over = right = false; });
     if (scroll.hasClients) scroll.jumpTo(0);
-    Sound.say(q.spoken);
+    _read();
   }
 
   Future<void> _finish() async {
@@ -66,7 +74,7 @@ class QuizScreenState extends State<QuizScreen> {
     if (!mounted) return;
     if (again) {
       setState(() { items = widget.make(); i = good = 0; wrong.clear(); picked.clear(); missed.clear(); typed = ''; over = right = finished = false; });
-      Sound.say(q.spoken);
+      _read();
     } else if (missed.isEmpty) { Navigator.maybePop(context); }
   }
 
@@ -114,7 +122,7 @@ class QuizScreenState extends State<QuizScreen> {
         padding: EdgeInsets.all(low ? 12 : 16), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .82), borderRadius: BorderRadius.circular(30)),
         child: Column(children: [
           Row(children: [
-            SpeakerButton(size: 46, onTap: () => Sound.say(q.fig is StoryFig ? '${(q.fig as StoryFig).text} ${q.spoken}' : q.spoken)), const SizedBox(width: 12),
+            SpeakerButton(size: 46, onTap: () => _read(story: true)), const SizedBox(width: 12),
             Expanded(child: Text(q.text, style: TextStyle(fontFamily: 'Andika', fontSize: low ? 21 : 24, height: 1.35, color: ink))),
           ]),
           if (q.fig != null) Padding(padding: EdgeInsets.only(top: low ? 8 : 12), child: FigView(q.fig!, height: low ? 125 : 170)),

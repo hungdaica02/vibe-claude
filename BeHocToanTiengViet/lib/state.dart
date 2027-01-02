@@ -6,9 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/lessons.dart';
 import 'data/model.dart';
 import 'speech/speech.dart';
+import 'sync.dart';
 import 'teach.dart';
 
 const starsPerSticker = 3;
+/// Tự dạy: tốc độ giọng đọc, độ dài quãng nghỉ, số giây chờ bé nghĩ.
+const paceRate = [.85, 1.0, 1.15], paceRest = [1.4, 1.0, .7], thinkTimes = [4, 6, 10];
 const stickers = [
   'rabbit_face', 'cupcake', 'ribbon', 'butterfly', 'strawberry', 'panda', 'rainbow', 'lollipop', 'tulip', 'hamster', 'crown', 'ice_cream',
   'dolphin', 'rose', 'koala', 'gem_stone', 'penguin', 'cherry_blossom', 'dress', 'swan', 'ferris_wheel', 'flamingo', 'hatching_chick',
@@ -25,7 +28,7 @@ class Progress extends ChangeNotifier {
   static DateTime Function() now = DateTime.now;
 
   SharedPreferences? _prefs;
-  int stars = 0, reviewSize = 10;
+  int stars = 0, reviewSize = 10, pace = 1, think = 1;
   /// Bài đã học theo thứ tự học.
   List<String> learned = [];
   final Map<Subject, String?> _today = {};
@@ -42,6 +45,8 @@ class Progress extends ChangeNotifier {
     } catch (e) { debugPrint('Tiến độ hỏng, bắt đầu lại: $e'); }
     stars = d['stars'] as int? ?? 0;
     reviewSize = d['reviewSize'] as int? ?? 10;
+    pace = (d['pace'] as int? ?? 1).clamp(0, 2);
+    think = (d['think'] as int? ?? 1).clamp(0, 2);
     learned = [for (final id in d['learned'] as List? ?? []) if (lessonById.containsKey(id)) id as String];
     _stats = {for (final e in (d['stats'] as Map? ?? {}).entries) e.key as String: List<int>.from(e.value as List)};
     for (final s in Subject.values) {
@@ -56,7 +61,7 @@ class Progress extends ChangeNotifier {
 
   void _save() {
     _prefs?.setString(storeKey, jsonEncode({
-      'stars': stars, 'reviewSize': reviewSize, 'learned': learned, 'stats': _stats,
+      'stars': stars, 'reviewSize': reviewSize, 'pace': pace, 'think': think, 'learned': learned, 'stats': _stats,
       for (final s in Subject.values) ...{'today_${s.name}': _today[s], 'since_${s.name}': _since[s], 'start_${s.name}': _start[s]},
     }));
     notifyListeners();
@@ -104,6 +109,25 @@ class Progress extends ChangeNotifier {
     _save();
   }
   void setReviewSize(int n) { reviewSize = n; _save(); }
+  void setTeaching({int? pace, int? think}) { this.pace = pace ?? this.pace; this.think = think ?? this.think; _save(); }
+
+  /// Kết quả tự làm bài: (bài, số câu đã làm, số câu đúng ngay lần đầu).
+  List<(Lesson, int, int)> results() => [for (final e in _stats.entries) if (lessonById[e.key] != null) (lessonById[e.key]!, e.value[0], e.value[1])];
+
+  SyncData pack() => SyncData(stars, {for (final s in Subject.values) s: startOf(s)}, {..._today}, learned);
+  /// Gộp tiến độ từ máy khác: không bỏ bài nào đã học ở máy này.
+  void merge(SyncData d) {
+    learned.addAll([for (final id in d.learned) if (!learned.contains(id)) id]);
+    stars = max(stars, d.stars);
+    for (final s in Subject.values) {
+      _start[s] = max(startOf(s), d.start[s] ?? 1);
+      final theirs = d.today[s];
+      if (theirs != null && lessonById[theirs]?.subject == s && !learned.contains(theirs)) {
+        if (_today[s] != theirs) { _today[s] = theirs; _since[s] = _day(now()); }
+      } else if (_today[s] == null || learned.contains(_today[s])) { _draw(s); }
+    }
+    _save();
+  }
 
   void record(Lesson l, bool ok) {
     final s = _stats.putIfAbsent(l.id, () => [0, 0]);
@@ -137,20 +161,46 @@ class Sound {
   static bool enabled = true; // tắt trong widget test
   static AudioPlayer? _sfx;
 
-  static void say(String text) { if (enabled) { stopClip(); speak(text); } }
-  static void stop() { if (enabled) { stopSpeaking(); stopClip(); } }
+  static bool get hasVoice => !enabled || hasVietnameseVoice();
+
+  /// Mốc thời gian từng từ (phần trăm giây) của các lời đã thu, theo tên file. Rỗng nếu chưa tải được.
+  static Map<String, List<int>> marks = {};
+  static Future<void> loadMarks([int turn = 0]) async {
+    try {
+      final s = await fetchText('voice/times.json');
+      if (s != null) marks = {for (final e in (jsonDecode(s) as Map<String, dynamic>).entries) e.key: List<int>.from(e.value as List)};
+      if (marks.isNotEmpty) recorded = marks.keys.toSet();
+    } catch (e) {
+      debugPrint('times.json: $e');
+      if (turn < 3) { await Future<void>.delayed(const Duration(seconds: 3)); return loadMarks(turn + 1); } // mạng tivi chập chờn
+    }
+  }
+
+  static int _turn = 0;
+  /// Đọc [text]: dùng lời đã thu nếu có đủ, không thì dùng giọng của máy. [parts]: các đoạn đã thu ghép thành [text].
+  static Future<void> say(String text, [List<String>? parts]) async {
+    if (!enabled) return;
+    stop();
+    final turn = _turn, all = parts ?? [text], have = all.where((p) => marks.containsKey(clipName(p))).toList();
+    if (have.length < all.length && hasVoice) { speak(text); return; }
+    for (final p in have) {
+      final h = await playClip(clipUrl(p));
+      if (turn != _turn || h != Heard.done) return;
+    }
+  }
+  static void stop() { if (enabled) { _turn++; stopSpeaking(); stopClip(); } }
 
   /// Đọc lời giảng bằng file mp3 thu sẵn; máy không phát được thì dùng giọng của trình duyệt.
   /// Xong khi đọc hết. Trả về false nếu trình duyệt chưa cho phát tiếng vì người dùng chưa bấm gì.
   static Future<bool> narrate(String text) async {
     if (!enabled) { await Future.delayed(const Duration(milliseconds: 50)); return true; }
-    final h = await playClip(clipUrl(text));
+    final h = await playClip(clipUrl(text), paceRate[Progress.instance.pace]);
     if (h == Heard.blocked) return false;
     if (h == Heard.failed) await speakWait(text);
     return true;
   }
   /// Đọc thẻ bài, không chờ.
-  static void tell(String text) { if (enabled) { stopSpeaking(); narrate(text); } }
+  static void tell(String text) { if (enabled) { stop(); narrate(text); } }
 
   static Future<void> sfx(String name) async {
     if (!enabled) return;

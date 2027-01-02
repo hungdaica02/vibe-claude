@@ -1,7 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../data/model.dart';
-import '../speech/speech.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -38,7 +37,8 @@ class HomeScreen extends StatelessWidget {
                 Expanded(child: _Quick('Các bài học', 'rainbow', const Color(0xFF4DBFA5), '/path/toan')), const SizedBox(width: 14),
                 Expanded(child: _Quick('Sticker của bé', 'ribbon', const Color(0xFFFF9E80), '/stickers')),
               ]),
-              const _VoiceNote(),
+              const SizedBox(height: 14),
+              const _Quick('Dành cho phụ huynh', 'trophy', Color(0xFF9C86C9), '/parent'),
             ]);
           }),
         ),
@@ -133,29 +133,6 @@ class _Quick extends StatelessWidget {
           Art(art, 36), const SizedBox(width: 8),
           Text(text, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700)),
         ])),
-      );
-}
-
-/// Báo cho phụ huynh khi máy không có giọng đọc tiếng Việt.
-class _VoiceNote extends StatefulWidget {
-  const _VoiceNote();
-  @override
-  State<_VoiceNote> createState() => _VoiceNoteState();
-}
-
-class _VoiceNoteState extends State<_VoiceNote> {
-  bool show = false;
-  @override
-  void initState() {
-    super.initState();
-    // Trình duyệt nạp danh sách giọng hơi trễ.
-    if (Sound.enabled) Future.delayed(const Duration(seconds: 3), () { if (mounted) setState(() => show = !hasVietnameseVoice()); });
-  }
-  @override
-  Widget build(BuildContext context) => !show ? const SizedBox.shrink() : const Padding(
-        padding: EdgeInsets.only(top: 22),
-        child: Text('Phụ huynh: máy này chưa có giọng đọc tiếng Việt nên nút loa trong phần luyện tập sẽ im lặng (Tự dạy và Tự ôn tập vẫn có tiếng). Mở bằng Microsoft Edge, hoặc cài giọng tiếng Việt trong phần cài đặt của máy.',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: ink)),
       );
 }
 

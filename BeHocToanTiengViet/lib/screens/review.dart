@@ -51,11 +51,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
               const Text('Bé muốn làm bao nhiêu câu?', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: ink)), const SizedBox(height: 12),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Squishy(label: 'Bớt câu', radius: 30, onTap: () => setCount(count - 1), child: const Icon(Icons.remove_rounded, size: 32, color: pink)), const SizedBox(width: 14),
-                SizedBox(width: 120, child: TextField(
+                SizedBox(width: 120, child: RemoteField(child: TextField(
                   controller: field, textAlign: TextAlign.center, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
                   onChanged: (_) => setState(() {}), style: const TextStyle(fontSize: 36, height: 1.1, fontWeight: FontWeight.w800, color: ink),
                   decoration: InputDecoration(filled: true, fillColor: Colors.white, semanticCounterText: '', border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none)),
-                )), const SizedBox(width: 14),
+                ))), const SizedBox(width: 14),
                 Squishy(label: 'Thêm câu', radius: 30, onTap: () => setCount(count + 1), child: const Icon(Icons.add_rounded, size: 32, color: pink)),
               ]),
               const SizedBox(height: 14),

@@ -28,6 +28,10 @@ class TeachScreenState extends State<TeachScreen> {
   bool playing = true, blocked = false, ended = false;
   Timer? _timer;
   Completer<void>? _resting;
+  /// Theo lời cô: từ đang đọc, số hình đã hiện (null là hết), hình đang chỉ vào.
+  final live = ValueNotifier<(int, int?, int)>((-1, null, -1));
+  Timer? _tick;
+  final _since = Stopwatch();
 
   @override
   void initState() {
@@ -37,11 +41,12 @@ class TeachScreenState extends State<TeachScreen> {
     _play();
   }
   @override
-  void dispose() { _halt(); keepAwake(false); _node.dispose(); super.dispose(); }
+  void dispose() { _halt(); keepAwake(false); _node.dispose(); live.dispose(); super.dispose(); }
 
   void _halt() {
     _run++;
     _timer?.cancel();
+    _tick?.cancel();
     if (_resting?.isCompleted == false) _resting!.complete();
     Sound.stop();
   }
@@ -56,14 +61,48 @@ class TeachScreenState extends State<TeachScreen> {
     final run = ++_run;
     while (true) {
       for (final b in beats.skip(i + 1).take(2)) { if (Sound.enabled) preloadClip(t.clipUrl(b.say)); }
+      _follow();
       final ok = await Sound.narrate(beats[i].say);
       if (!mounted || run != _run) return;
+      _tick?.cancel();
+      live.value = (-1, null, -1);
       if (!ok) { setState(() { playing = false; blocked = true; }); return; }
-      await _rest(beats[i].rest);
+      await _rest(beats[i].think ? thinkTimes[Progress.instance.think].toDouble() : beats[i].rest * paceRest[Progress.instance.pace]);
       if (!mounted || run != _run) return;
       if (i == beats.length - 1) { _node.unfocus(); setState(() => ended = true); keepAwake(false); return; }
       setState(() => i++);
     }
+  }
+
+  /// Cho chữ sáng và hình hiện ra theo đúng lời đang đọc.
+  void _follow() {
+    _tick?.cancel();
+    live.value = (-1, null, -1);
+    if (!Sound.enabled) return;
+    final b = beats[i], f = b.page.tip?.fig ?? b.page.q?.fig, marks = Sound.marks[t.clipName(b.say)] ?? const <int>[], total = f is CountFig ? f.n + f.n2 : 0;
+    final fresh = total > 1 && b.page.part == t.Part.tip && (i == 0 || !identical(beats[i - 1].page, b.page)), hits = total == 0 ? const <(int, int)>[] : t.countHits(b.say, total);
+    final point = hits.isEmpty && total > 0 && b.answer && b.page.q?.answer == '$total' && marks.isNotEmpty && b.say.contains('đếm'), step = min(450, 2600 ~/ max(1, total));
+    _since..reset()..start();
+    void look() {
+      final ms = clipMs(), at = ms ~/ 10;
+      var word = -1, hot = -1;
+      if (ms > 0) { for (var k = 0; k < marks.length && marks[k] <= at; k++) { word = k; } }
+      for (final (k, n) in hits) { if (word >= k) hot = n - 1; }
+      if (hits.isNotEmpty && word > hits.last.$1 + 1) hot = -1;
+      if (point && word >= 0) hot = min(total - 1, at * total ~/ (marks.last + 60));
+      live.value = (word, fresh && _since.elapsedMilliseconds < step * total ? _since.elapsedMilliseconds ~/ step : null, hot);
+    }
+    look();
+    _tick = Timer.periodic(const Duration(milliseconds: 80), (_) => look());
+  }
+
+  /// Chữ [show] với từ đang đọc được tô sáng, nếu [show] khớp từng từ với lời [say].
+  Widget _karaoke(String show, String say, int word, TextStyle style, {TextAlign align = TextAlign.center}) {
+    final parts = RegExp(r'\s*\S+').allMatches(show).map((m) => m[0]!).toList();
+    if (word < 0 || parts.length != say.trim().split(RegExp(r'\s+')).length) return Text(show, textAlign: align, style: style);
+    return Text.rich(TextSpan(children: [
+      for (final (k, p) in parts.indexed) TextSpan(text: p, style: k == word ? const TextStyle(color: Color(0xFFD81B72)) : null),
+    ]), textAlign: align, style: style);
   }
 
   void toggle() {
@@ -147,7 +186,7 @@ class TeachScreenState extends State<TeachScreen> {
                     duration: const Duration(milliseconds: 350),
                     child: LayoutBuilder(key: ObjectKey(b.page), builder: (_, box) => SizedBox.expand(child: FittedBox(
                       fit: BoxFit.contain,
-                      child: SizedBox(width: box.maxWidth > box.maxHeight * 1.1 ? ((b.page.tip?.fig ?? b.page.q?.fig) is StoryFig ? 720 : b.page.q != null ? 640 : 540) : max(300, min(box.maxWidth, 520)), child: _page(b)),
+                      child: SizedBox(width: box.maxWidth > box.maxHeight * 1.1 ? ((b.page.tip?.fig ?? b.page.q?.fig) is StoryFig ? 720 : b.page.q != null ? 640 : 540) : max(300, min(box.maxWidth, 520)), child: ValueListenableBuilder(valueListenable: live, builder: (_, v, _) => _page(b, v))),
                     ))),
                   ),
                 )),
@@ -170,13 +209,13 @@ class TeachScreenState extends State<TeachScreen> {
           Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: max(200, MediaQuery.sizeOf(context).width - unit * 6)),
-              child: Text(!playing ? (blocked ? 'Bấm OK hoặc chạm màn hình để bắt đầu' : 'Đang tạm dừng. Bấm OK hoặc chạm màn hình để học tiếp') : b.show.isEmpty ? 'Bé nghe cô giảng nhé' : b.show,
+              child: playing && b.show.isNotEmpty ? ValueListenableBuilder(valueListenable: live, builder: (_, v, _) => _karaoke(b.show, b.say, v.$1, TextStyle(fontFamily: 'Andika', fontSize: unit * .95, height: 1.3, color: ink), align: TextAlign.start)) : Text(!playing ? (blocked ? 'Bấm OK hoặc chạm màn hình để bắt đầu' : 'Đang tạm dừng. Bấm OK hoặc chạm màn hình để học tiếp') : b.show.isEmpty ? 'Bé nghe cô giảng nhé' : b.show,
                   style: TextStyle(fontFamily: 'Andika', fontSize: unit * .95, height: 1.3, color: playing ? ink : Colors.white)),
             ))),
             if (playing && b.think) Padding(
               padding: EdgeInsets.only(top: unit * .2),
               child: TweenAnimationBuilder<double>(
-                key: ValueKey(i), tween: Tween(begin: 1, end: 0), duration: const Duration(seconds: 8),
+                key: ValueKey(i), tween: Tween(begin: 1, end: 0), duration: Duration(seconds: thinkTimes[Progress.instance.think] + 2),
                 builder: (_, v, _) => ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: v, minHeight: unit * .3, color: const Color(0xFFE89B00), backgroundColor: Colors.white)),
               ),
             ),
@@ -186,7 +225,7 @@ class TeachScreenState extends State<TeachScreen> {
 
   TextStyle _big(double s) => TextStyle(fontFamily: 'Andika', fontSize: s, height: 1.35, color: ink);
 
-  Widget _page(t.Beat b) {
+  Widget _page(t.Beat b, (int, int?, int) v) {
     final p = b.page;
     return switch (p.part) {
       t.Part.hello || t.Part.bye => Column(mainAxisSize: MainAxisSize.min, children: [
@@ -195,16 +234,29 @@ class TeachScreenState extends State<TeachScreen> {
           if (!reviewing) Text(subjectName[p.lesson.subject]!, style: const TextStyle(fontSize: 24, color: ink)),
         ]),
       t.Part.tip || t.Part.recap => Column(mainAxisSize: MainAxisSize.min, children: [
-          FigView(p.tip!.fig, height: 220),
-          if (p.tip!.fig is! StoryFig) ...[const SizedBox(height: 14), Text(p.tip!.text, textAlign: TextAlign.center, style: _big(32))],
+          if (p.tip!.fig case StoryFig f) _story(f, b, v.$1) else FigView(p.tip!.fig, height: 220, shown: v.$2, hot: v.$3),
+          if (p.tip!.fig is! StoryFig) ...[const SizedBox(height: 14), _karaoke(p.tip!.text, b.say, v.$1, _big(32))],
         ]),
-      t.Part.ask => _ask(p.q!, b.answer),
+      t.Part.ask => _ask(p.q!, b, v),
     };
   }
 
-  Widget _ask(Q q, bool open) => Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(q.text, textAlign: TextAlign.center, style: _big(29)),
-        if (q.fig != null) ...[const SizedBox(height: 10), FigView(q.fig!, height: 170)],
+  /// Bài đọc, chữ sáng theo giọng cô.
+  Widget _story(StoryFig f, t.Beat b, int word) {
+    final n = f.title.split(' ').length, whole = b.say.trim().split(RegExp(r'\s+')).length, body = f.text.trim().split(RegExp(r'\s+')).length;
+    final on = word >= 0 && whole == n + body, rest = List.filled(body, 'x').join(' '), head = List.filled(n, 'x').join(' ');
+    return Container(
+      width: 620, padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFFFF8E1), borderRadius: BorderRadius.circular(22)),
+      child: Column(children: [
+        _karaoke(f.title, head, on && word < n ? word : -1, const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: pink)),
+        _karaoke(f.text, rest, on && word >= n ? word - n : -1, _big(23), align: TextAlign.start),
+      ]),
+    );
+  }
+
+  Widget _ask(Q q, t.Beat b, (int, int?, int) v) { final open = b.answer; return Column(mainAxisSize: MainAxisSize.min, children: [
+        _karaoke(q.text, b.say, v.$1, _big(29)),
+        if (q.fig != null) ...[const SizedBox(height: 10), if (q.fig case StoryFig f) _story(f, b, v.$1) else FigView(q.fig!, height: 170, hot: v.$3)],
         const SizedBox(height: 14),
         if (q.kind == Kind.number)
           _chip(open ? '${q.answer}${q.unit.isEmpty ? '' : ' ${q.unit}'}' : '?${q.unit.isEmpty ? '' : ' ${q.unit}'}', open, 40)
@@ -214,7 +266,7 @@ class TeachScreenState extends State<TeachScreen> {
           ]),
           if (q.kind == Kind.order && open) ...[const SizedBox(height: 12), _chip(q.answer, true, 27)],
         ],
-      ]);
+      ]); }
 
   Widget _chip(String s, bool right, double size) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),

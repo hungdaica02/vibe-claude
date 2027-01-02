@@ -47,7 +47,15 @@ Future<void> speakWait(String text) async {
 web.HTMLAudioElement? _audio;
 Completer<Heard>? _clip;
 
-Future<Heard> playClip(String url) {
+/// Đoạn đang phát đã chạy được bao nhiêu mili giây (theo bản thu, không tính tốc độ phát).
+int clipMs() => ((_audio?.currentTime ?? 0) * 1000).round();
+
+Future<String?> fetchText(String url) async {
+  final r = await web.window.fetch(url.toJS).toDart;
+  return r.ok ? (await r.text().toDart).toDart : null;
+}
+
+Future<Heard> playClip(String url, [double rate = 1]) {
   stopClip();
   final a = _audio ??= web.HTMLAudioElement(), c = _clip = Completer<Heard>();
   Timer? guard;
@@ -57,6 +65,7 @@ Future<Heard> playClip(String url) {
   a.onended = ((web.Event _) => end(Heard.done)).toJS;
   a.onerror = ((web.Event _) => end(Heard.failed)).toJS;
   a.ontimeupdate = ((web.Event _) => alive()).toJS;
+  a.defaultPlaybackRate = rate; // giữ nguyên cao độ giọng
   a.src = url;
   alive();
   a.play().toDart.then((_) {}, onError: (Object e) {

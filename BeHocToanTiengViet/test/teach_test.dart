@@ -30,6 +30,11 @@ void main() {
         say[t.clipName(b.say)] = b.say;
       }
     }
+    report.writeln('## KHO'); for (final l in lessons) { for (final q in t.bankQs(l)) { report.writeln('${l.id} | ${t.askSay(l, q)} | ${t.answerSay(l, q)} | ${t.whySay(l, q)}'); } }
+    for (final s in [...t.quizSay, t.teachNext, t.teachEnd, ...t.reviewHello, t.reviewHalf, t.reviewEnd]) { say[t.clipName(s)] = s; }
+    final must = say.keys.toSet(), early = [...lessons]..sort((a, b) => a.stage - b.stage);
+    // Kho câu thêm: xếp để thu trọn từng câu, mỗi bài một câu rồi mới quay vòng. Câu chưa thu xong thì app không dùng.
+    for (var k = 0; k < 40; k++) { for (final l in early) { final b = t.bankQs(l); if (k < b.length) { for (final s in [t.askSay(l, b[k]), t.answerSay(l, b[k]), if (b[k].why.isNotEmpty) t.whySay(l, b[k])]) { say[t.clipName(s)] = s; } } } }
     for (final s in t.allSay()) { say[t.clipName(s)] = s; }
     // Khác lời thì khác tên file.
     expect(say.length, t.allSay().length);
@@ -39,7 +44,10 @@ void main() {
     final dir = Directory('web_app/voice');
     if (dir.existsSync()) {
       final have = {for (final f in dir.listSync()) f.uri.pathSegments.last.replaceAll('.mp3', '')};
-      expect(say.keys.toSet().difference(have), isEmpty, reason: 'chạy python tool/make_voice.py');
+      expect(must.difference(have), isEmpty, reason: 'chạy python tool/make_voice.py');
+      final marks = (jsonDecode(File('web_app/voice/times.json').readAsStringSync()) as Map).keys.toSet();
+      expect(marks.difference(have), isEmpty); expect(must.difference(marks), isEmpty);
+      for (final e in (jsonDecode(File('web_app/voice/times.json').readAsStringSync()) as Map).entries) { if (say[e.key] != null) expect((e.value as List).length, say[e.key]!.trim().split(RegExp(r'\s+')).length, reason: say[e.key]); }
     }
   });
 
@@ -65,7 +73,7 @@ void main() {
     for (var k = 0; k < 400; k++) {
       final r = Random(k), learned = ([...lessons]..shuffle(r)).take(1 + r.nextInt(k.isEven ? 6 : 40)).toList(), n = 1 + r.nextInt(50);
       final beats = t.teachReview(learned, n, (l) => 1 + l.stage % 3, r), pages = {for (final b in beats) if (b.page.part == t.Part.ask) b.page}.toList();
-      final most = [for (final l in learned) t.sampleQs(l).length].fold(0, (a, b) => a + b);
+      final most = [for (final l in learned) t.bankQs(l).length].fold(0, (a, b) => a + b);
       expect(pages.length, min(n, most));
       expect({for (final p in pages) '${p.lesson.id}|${p.q!.key}'}.length, pages.length);
       expect({for (final p in pages) p.lesson}.length, min(n, learned.length)); // trải đều các bài

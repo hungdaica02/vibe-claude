@@ -9,7 +9,10 @@ const _violet = Color(0xFFB388FF), _blue = Color(0xFF5CB3F0), _yellow = Color(0x
 class FigView extends StatelessWidget {
   final Fig fig;
   final double height;
-  const FigView(this.fig, {super.key, this.height = 170});
+  /// Nhóm hình để đếm: số hình đã hiện ra (null là hiện hết) và hình đang được chỉ vào (−1 là không).
+  final int? shown;
+  final int hot;
+  const FigView(this.fig, {super.key, this.height = 170, this.shown, this.hot = -1});
 
   @override
   Widget build(BuildContext context) => switch (fig) {
@@ -17,7 +20,7 @@ class FigView extends StatelessWidget {
         BigFig f => FittedBox(fit: BoxFit.scaleDown, child: Text(f.text, style: const TextStyle(fontFamily: 'Andika', fontSize: 58, height: 1.3, color: ink))),
         CountFig f => _fit(360, Column(mainAxisSize: MainAxisSize.min, children: [
             _group(f.art, f.n, f.cross),
-            if (f.art2 != null) ...[const SizedBox(height: 10), _group(f.art2!, f.n2, 0)],
+            if (f.art2 != null) ...[const SizedBox(height: 10), _group(f.art2!, f.n2, 0, f.n)],
           ])),
         ShapeFig f => _fit(360, Wrap(spacing: 12, runSpacing: 12, alignment: WrapAlignment.center, children: [
             for (final s in f.shapes) CustomPaint(size: f.shapes.length == 1 ? const Size(150, 120) : const Size(76, 60), painter: _ShapePainter(s)),
@@ -62,12 +65,12 @@ class FigView extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: height), child: FittedBox(fit: BoxFit.scaleDown, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: w), child: child)));
 
   /// Xếp 5 hình một hàng cho dễ đếm.
-  Widget _group(String art, int n, int cross) => SizedBox(width: 5 * 58, child: Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
+  Widget _group(String art, int n, int cross, [int from = 0]) => SizedBox(width: 5 * 58, child: Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
         for (var i = 0; i < n; i++)
-          Stack(alignment: Alignment.center, children: [
+          AnimatedScale(duration: const Duration(milliseconds: 220), curve: Curves.easeOutBack, scale: shown != null && from + i >= shown! ? 0 : from + i == hot ? 1.3 : 1, child: Stack(alignment: Alignment.center, children: [
             Opacity(opacity: i >= n - cross ? .35 : 1, child: Art(art, 50)),
             if (i >= n - cross) const Icon(Icons.close_rounded, size: 50, color: Color(0xFFE53935)),
-          ]),
+          ])),
       ]));
   Widget _cell(Color c, [double size = 16]) => Container(width: size, height: size, margin: const EdgeInsets.all(.5), decoration: BoxDecoration(color: c, border: Border.all(color: Colors.white, width: size / 16), borderRadius: BorderRadius.circular(size / 4)));
   Widget _brick(int? n) => Container(width: 72, height: 52, margin: const EdgeInsets.all(2), alignment: Alignment.center,
