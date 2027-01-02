@@ -25,12 +25,13 @@ class HomeScreen extends StatelessWidget {
                 const StarBadge(),
               ]),
               const SizedBox(height: 16),
-              if (Subject.values.any((s) => Progress.instance.today(s) != null)) const _TeachCard(),
+              if (Subject.values.any((s) => Progress.instance.today(s) != null)) ...[const _AutoCard('teach', 'Tự dạy', 'Bấm một lần, cô giảng hết bài hôm nay', '/teach', autofocus: true), const SizedBox(height: 22)],
               const _Heading('sun_with_face', 'Bài học hôm nay'),
               if (narrow) ...[cards[0], const SizedBox(height: 16), cards[1]]
               else IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: cards[0]), const SizedBox(width: 16), Expanded(child: cards[1])])),
               const SizedBox(height: 22),
               const _Heading('magic_wand', 'Ôn tập hôm nay'),
+              if (Progress.instance.learned.isNotEmpty) ...[_AutoCard('selfreview', 'Tự ôn tập', 'Bấm một lần, cô hỏi ${Progress.instance.reviewSize} câu rồi đọc đáp án', '/selfreview/all/${Progress.instance.reviewSize}'), const SizedBox(height: 16)],
               const _ReviewCard(),
               const SizedBox(height: 20),
               Row(children: [
@@ -85,23 +86,22 @@ class _TodayCard extends StatelessWidget {
   }
 }
 
-/// Một lần bấm là app tự dạy cả hai bài hôm nay.
-class _TeachCard extends StatelessWidget {
-  const _TeachCard();
+/// Một lần bấm là app tự chạy: dạy hai bài hôm nay, hoặc ôn các bài đã học.
+class _AutoCard extends StatelessWidget {
+  final String id, title, text, to;
+  final bool autofocus;
+  const _AutoCard(this.id, this.title, this.text, this.to, {this.autofocus = false});
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 22),
-        child: Squishy(
-          key: const ValueKey('teach'), autofocus: true, color: const Color(0xFF8E6BE8), label: 'Tự dạy', onTap: () => Navigator.pushNamed(context, '/teach'),
-          child: const Row(children: [
-            Art('princess', 72), SizedBox(width: 14),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Tự dạy', style: TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w800, color: Colors.white)),
-              Text('Bấm một lần, cô giảng hết bài hôm nay', style: TextStyle(fontSize: 18, height: 1.25, color: Colors.white)),
-            ])),
-            Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 52),
-          ]),
-        ),
+  Widget build(BuildContext context) => Squishy(
+        key: ValueKey(id), autofocus: autofocus, color: const Color(0xFF8E6BE8), label: title, onTap: () => Navigator.pushNamed(context, to),
+        child: Row(children: [
+          const Art('princess', 72), const SizedBox(width: 14),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w800, color: Colors.white)),
+            Text(text, style: const TextStyle(fontSize: 18, height: 1.25, color: Colors.white)),
+          ])),
+          const Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 52),
+        ]),
       );
 }
 
@@ -154,7 +154,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
   @override
   Widget build(BuildContext context) => !show ? const SizedBox.shrink() : const Padding(
         padding: EdgeInsets.only(top: 22),
-        child: Text('Phụ huynh: máy này chưa có giọng đọc tiếng Việt nên nút loa trong phần luyện tập sẽ im lặng (phần Tự dạy vẫn có tiếng). Mở bằng Microsoft Edge, hoặc cài giọng tiếng Việt trong phần cài đặt của máy.',
+        child: Text('Phụ huynh: máy này chưa có giọng đọc tiếng Việt nên nút loa trong phần luyện tập sẽ im lặng (Tự dạy và Tự ôn tập vẫn có tiếng). Mở bằng Microsoft Edge, hoặc cài giọng tiếng Việt trong phần cài đặt của máy.',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: ink)),
       );
 }

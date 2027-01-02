@@ -13,13 +13,16 @@ import '../ui.dart';
 /// Nút OK (hoặc chạm màn hình): dừng / học tiếp. Trái, phải: lùi, tới một trang.
 class TeachScreen extends StatefulWidget {
   final List<Lesson> lessons;
-  const TeachScreen(this.lessons, {super.key});
+  final int review; // > 0: tự ôn tập bấy nhiêu câu thay vì dạy bài
+  const TeachScreen(this.lessons, {super.key, this.review = 0});
   @override
   State<TeachScreen> createState() => TeachScreenState();
 }
 
 class TeachScreenState extends State<TeachScreen> {
-  late final List<t.Beat> beats = t.teachAll(widget.lessons);
+  bool get reviewing => widget.review > 0;
+  late List<t.Beat> beats = _make();
+  List<t.Beat> _make() => reviewing ? t.teachReview(widget.lessons, widget.review, Progress.instance.weight, Random()) : t.teachAll(widget.lessons);
   final _node = FocusNode(debugLabel: 'teach');
   int i = 0, _run = 0;
   bool playing = true, blocked = false, ended = false;
@@ -99,7 +102,7 @@ class TeachScreenState extends State<TeachScreen> {
   }
 
   void again() {
-    setState(() { ended = false; playing = true; i = 0; });
+    setState(() { if (reviewing) beats = _make(); ended = false; playing = true; i = 0; });
     _node.requestFocus();
     keepAwake(true);
     _play();
@@ -131,7 +134,7 @@ class TeachScreenState extends State<TeachScreen> {
                   Squishy(label: 'Quay lại', radius: 40, padding: EdgeInsets.all(unit * .25), onTap: () { final n = Navigator.of(context); n.canPop() ? n.pop() : n.pushReplacementNamed('/'); },
                       child: Icon(Icons.arrow_back_rounded, color: pink, size: unit * 1.3)),
                   SizedBox(width: unit * .6),
-                  Expanded(child: Text(l?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: unit, fontWeight: FontWeight.w800, color: ink))),
+                  Expanded(child: Text(reviewing ? 'Tự ôn tập' : l?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: unit, fontWeight: FontWeight.w800, color: ink))),
                   if (b != null && !ended) Text(b.page.label, style: TextStyle(fontSize: unit * .8, color: ink)),
                 ]),
                 SizedBox(height: unit * .5),
@@ -187,9 +190,9 @@ class TeachScreenState extends State<TeachScreen> {
     final p = b.page;
     return switch (p.part) {
       t.Part.hello || t.Part.bye => Column(mainAxisSize: MainAxisSize.min, children: [
-          Art(p.part == t.Part.hello ? p.lesson.art : 'trophy', 150), const SizedBox(height: 8),
-          Text(p.part == t.Part.hello ? p.lesson.title : 'Bé giỏi lắm!', textAlign: TextAlign.center, style: const TextStyle(fontSize: 42, height: 1.2, fontWeight: FontWeight.w800, color: pink)),
-          Text(subjectName[p.lesson.subject]!, style: const TextStyle(fontSize: 24, color: ink)),
+          Art(p.part == t.Part.bye ? 'trophy' : p.title == null ? p.lesson.art : 'crown', 150), const SizedBox(height: 8),
+          Text(p.part == t.Part.hello ? p.title ?? p.lesson.title : 'Bé giỏi lắm!', textAlign: TextAlign.center, style: const TextStyle(fontSize: 42, height: 1.2, fontWeight: FontWeight.w800, color: pink)),
+          if (!reviewing) Text(subjectName[p.lesson.subject]!, style: const TextStyle(fontSize: 24, color: ink)),
         ]),
       t.Part.tip || t.Part.recap => Column(mainAxisSize: MainAxisSize.min, children: [
           FigView(p.tip!.fig, height: 220),
@@ -220,15 +223,15 @@ class TeachScreenState extends State<TeachScreen> {
       );
 
   Widget _end(double unit) {
-    final fresh = widget.lessons.any((l) => !Progress.instance.isLearned(l.id));
+    final fresh = !reviewing && widget.lessons.any((l) => !Progress.instance.isLearned(l.id));
     return Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [
       Art('trophy', unit * 7),
-      Text(beats.isEmpty ? 'Bé đã học hết các bài rồi!' : 'Bé đã học xong buổi hôm nay!', style: TextStyle(fontSize: unit * 1.6, fontWeight: FontWeight.w800, color: pink)),
+      Text(reviewing ? (beats.isEmpty ? 'Bé học xong một bài rồi mình ôn nhé!' : 'Bé đã ôn tập xong!') : beats.isEmpty ? 'Bé đã học hết các bài rồi!' : 'Bé đã học xong buổi hôm nay!', style: TextStyle(fontSize: unit * 1.6, fontWeight: FontWeight.w800, color: pink)),
       if (beats.isNotEmpty && fresh) Text('Bé thuộc bài thì bấm “Đã học” để có bài mới. Chưa thuộc thì mai mình học lại nhé.', style: TextStyle(fontSize: unit * .8, color: ink)),
       SizedBox(height: unit),
       Row(mainAxisSize: MainAxisSize.min, children: [
         BigButton('Về trang chính', autofocus: true, onTap: home),
-        if (beats.isNotEmpty) ...[const SizedBox(width: 18), BigButton('Nghe lại', color: const Color(0xFF8E6BE8), onTap: again)],
+        if (beats.isNotEmpty) ...[const SizedBox(width: 18), BigButton(reviewing ? 'Ôn câu khác' : 'Nghe lại', color: const Color(0xFF8E6BE8), onTap: again)],
         if (beats.isNotEmpty && fresh) ...[const SizedBox(width: 18), BigButton('Đã học', art: 'star', color: const Color(0xFF3BAA6B), onTap: learned)],
       ]),
     ])));

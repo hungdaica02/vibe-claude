@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'package:be_hoc_toan_tv/data/lessons.dart';
 import 'package:be_hoc_toan_tv/data/model.dart';
 import 'package:be_hoc_toan_tv/data/teach_talk.dart';
 import 'package:be_hoc_toan_tv/screens/teach.dart';
 import 'package:be_hoc_toan_tv/teach.dart' as t;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
@@ -28,10 +30,9 @@ void main() {
         say[t.clipName(b.say)] = b.say;
       }
     }
-    for (final s in [t.teachNext, t.teachEnd]) { say[t.clipName(s)] = s; }
+    for (final s in t.allSay()) { say[t.clipName(s)] = s; }
     // Khác lời thì khác tên file.
-    final all = {for (final l in lessons) for (final b in t.teachLesson(l)) b.say, t.teachNext, t.teachEnd};
-    expect(say.length, all.length);
+    expect(say.length, t.allSay().length);
     File('build/teach.txt')..createSync(recursive: true)..writeAsStringSync('$report');
     File('build/voice.json').writeAsStringSync(jsonEncode(say));
     // Đã thu tiếng thì phải đủ.
@@ -57,6 +58,41 @@ void main() {
     await w.sendKeyEvent(LogicalKeyboardKey.enter); // "Về trang chính" được chọn sẵn
     await settle(w);
     expect(find.byType(TeachScreen), findsNothing);
+  });
+
+  test('tự ôn tập: đúng số câu, không trùng, chỉ bài đã học, câu nào cũng có tiếng', () {
+    final voice = t.allSay();
+    for (var k = 0; k < 400; k++) {
+      final r = Random(k), learned = ([...lessons]..shuffle(r)).take(1 + r.nextInt(k.isEven ? 6 : 40)).toList(), n = 1 + r.nextInt(50);
+      final beats = t.teachReview(learned, n, (l) => 1 + l.stage % 3, r), pages = {for (final b in beats) if (b.page.part == t.Part.ask) b.page}.toList();
+      final most = [for (final l in learned) t.sampleQs(l).length].fold(0, (a, b) => a + b);
+      expect(pages.length, min(n, most));
+      expect({for (final p in pages) '${p.lesson.id}|${p.q!.key}'}.length, pages.length);
+      expect({for (final p in pages) p.lesson}.length, min(n, learned.length)); // trải đều các bài
+      expect(pages.every((p) => learned.contains(p.lesson)), isTrue);
+      for (var i = 1; i < pages.length; i++) { expect(pages[i].lesson.stage, greaterThanOrEqualTo(pages[i - 1].lesson.stage)); }
+      expect(beats.where((b) => !voice.contains(b.say)).map((b) => b.say), isEmpty);
+      for (final p in pages) { expect(beats.where((b) => identical(b.page, p) && b.think).length, 1); expect(beats.any((b) => identical(b.page, p) && b.answer), isTrue); }
+    }
+    expect(t.teachReview([], 10, (_) => 1, Random(1)), isEmpty);
+  });
+
+  testWidgets('tự ôn tập từ trang chính: remote bấm một lần là chạy hết', (w) async {
+    w.view.physicalSize = const Size(1920, 1080); w.view.devicePixelRatio = 1; addTearDown(w.view.reset);
+    await open(w);
+    expect(find.byKey(const ValueKey('selfreview')), findsNothing); // chưa học bài nào
+    for (final id in ['m-dem5', 'v-a', 'v-doc1']) { g.markLearned(lessonById[id]!); }
+    await settle(w);
+    for (var k = 0; k < 2; k++) { await w.sendKeyEvent(LogicalKeyboardKey.arrowDown); await settle(w); }
+    final stats = g.stars;
+    await w.sendKeyEvent(LogicalKeyboardKey.enter); await settle(w);
+    expect(teach(w).reviewing, isTrue);
+    for (var n = 0; n < 2000 && !teach(w).ended; n++) { await w.pump(const Duration(milliseconds: 500)); expect(w.takeException(), isNull); }
+    expect(teach(w).ended, isTrue); await settle(w);
+    expect(find.text('Đã học'), findsNothing); expect(g.stars, stats);
+    await tap(w, find.text('Ôn câu khác'));
+    expect(teach(w).ended, isFalse);
+    teach(w).toggle(); await settle(w);
   });
 
   testWidgets('OK để dừng và học tiếp, trái phải để đổi trang', (w) async {

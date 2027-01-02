@@ -30,10 +30,11 @@ Widget pageFor(String name) {
     case 'teach': return TeachScreen(l != null ? [l] : [for (final s in Subject.values) ?Progress.instance.today(s)]);
     case 'lesson' when l != null: return LessonScreen(l);
     case 'practice' when l != null: return QuizScreen(title: l.title, color: subjectColor[l.subject]!, make: () => practiceSet(l, 10, Random()));
-    case 'quiz':
+    case 'selfreview' || 'quiz':
       final subjects = switch (p.length > 1 ? p[1] : '') { 'toan' => {Subject.toan}, 'tv' => {Subject.tv}, _ => {...Subject.values} };
       final n = ((p.length > 2 ? int.tryParse(p[2]) : null) ?? 10).clamp(1, maxReview), g = Progress.instance;
       if (g.learnedOf(subjects).isEmpty) return const ReviewScreen();
+      if (p[0] == 'selfreview') return TeachScreen(g.learnedOf(subjects), review: n);
       return QuizScreen(title: 'Ôn tập hôm nay', color: const Color(0xFF8E6BE8), make: () => reviewSet(g.learnedOf(subjects), n, g.weight, Random()));
   }
   return const HomeScreen();

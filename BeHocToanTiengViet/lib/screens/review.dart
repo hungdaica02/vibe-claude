@@ -65,7 +65,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
               const SizedBox(height: 8),
               const Text('Tối đa $maxReview câu. Từ 5 câu trở lên được thưởng sao.', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Color(0xFF7A5E88))),
               const SizedBox(height: 18),
-              Center(child: BigButton('Bắt đầu', art: 'star', onTap: count == 0 ? null : () { g.setReviewSize(count); Navigator.pushNamed(context, '/quiz/$subject/$count'); })),
+              Wrap(alignment: WrapAlignment.center, spacing: 14, runSpacing: 14, children: [
+                BigButton('Tự ôn tập', art: 'princess', color: const Color(0xFF8E6BE8), autofocus: true, onTap: count == 0 ? null : () { g.setReviewSize(count); Navigator.pushNamed(context, '/selfreview/$subject/$count'); }),
+                BigButton('Bắt đầu', art: 'star', onTap: count == 0 ? null : () { g.setReviewSize(count); Navigator.pushNamed(context, '/quiz/$subject/$count'); }),
+              ]),
             ]),
           ));
         }),

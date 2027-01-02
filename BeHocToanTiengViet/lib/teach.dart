@@ -25,7 +25,8 @@ class Page {
   final Tip? tip;
   final Q? q;
   final String label;
-  const Page(this.part, this.lesson, this.label, {this.tip, this.q});
+  final String? title; // thay cho tên bài
+  const Page(this.part, this.lesson, this.label, {this.tip, this.q, this.title});
 }
 
 /// Một nhịp: cô nói [say] rồi nghỉ [rest] giây.
@@ -69,6 +70,18 @@ List<Q> sampleQs(Lesson l) {
   return out;
 }
 
+/// Một câu hỏi: đọc câu, chờ bé nghĩ, rồi đọc đáp án. Bài đọc chỉ đọc lần đầu gặp ([told]).
+void _ask(List<Beat> out, Page p, Q q, Set<String> told) {
+  final l = p.lesson, fig = q.fig;
+  if (fig is StoryFig && told.add(fig.title)) out.add(Beat(p, teachSay(l, '${fig.title}. ${fig.text}'), 1.5, show: 'Bé nghe cô đọc bài'));
+  out.add(Beat(p, teachSay(l, q.say ?? q.text), .5, show: 'Bé nghe câu hỏi nhé'));
+  out.add(Beat(p, 'Bé suy nghĩ rồi trả lời nhé.', 6, think: true));
+  out.add(Beat(p, answerSay(l, q), 1, answer: true, show: 'Đáp án đây rồi'));
+  // Lời giải chỉ lặp lại đáp án thì không đọc nữa.
+  final why = teachSay(l, q.why), same = q.why.isEmpty || q.why.startsWith('Đáp án') || why.replaceAll('.', '') == teachSay(l, q.answer).replaceAll('.', '');
+  if (same) { out.add(Beat(p, 'Bé trả lời đúng không nào?', 2, answer: true)); } else { out.add(Beat(p, why, 2.5, answer: true, show: q.why)); }
+}
+
 /// Kịch bản dạy trọn một bài.
 List<Beat> teachLesson(Lesson l) {
   final out = <Beat>[], talk = teachTalk[l.id], n = l.tips.length;
@@ -97,15 +110,9 @@ List<Beat> teachLesson(Lesson l) {
   }
   final qs = sampleQs(l);
   for (final (i, q) in qs.indexed) {
-    final p = Page(Part.ask, l, 'Câu ${i + 1} trên ${qs.length}', q: q), fig = q.fig;
+    final p = Page(Part.ask, l, 'Câu ${i + 1} trên ${qs.length}', q: q);
     if (i == 0) out.add(Beat(p, 'Bây giờ cô và bé cùng làm thử vài câu nhé.', 1));
-    if (fig is StoryFig && told.add(fig.title)) out.add(Beat(p, teachSay(l, '${fig.title}. ${fig.text}'), 1.5, show: 'Bé nghe cô đọc bài'));
-    out.add(Beat(p, teachSay(l, q.say ?? q.text), .5, show: 'Bé nghe câu hỏi nhé'));
-    out.add(Beat(p, 'Bé suy nghĩ rồi trả lời nhé.', 6, think: true));
-    out.add(Beat(p, answerSay(l, q), 1, answer: true, show: 'Đáp án đây rồi'));
-    // Lời giải chỉ lặp lại đáp án thì không đọc nữa.
-    final why = teachSay(l, q.why), same = q.why.isEmpty || q.why.startsWith('Đáp án') || why.replaceAll('.', '') == teachSay(l, q.answer).replaceAll('.', '');
-    if (same) { out.add(Beat(p, 'Bé trả lời đúng không nào?', 2, answer: true)); } else { out.add(Beat(p, why, 2.5, answer: true, show: q.why)); }
+    _ask(out, p, q, told);
   }
   // Ôn lại: bài đọc thì chỉ nhắc tên, đọc lại cả bài sẽ quá dài.
   for (final (i, t) in l.tips.indexed) {
@@ -128,6 +135,40 @@ List<Beat> teachAll(List<Lesson> ls) => [
         Beat(Page(Part.bye, l, 'Hết bài'), i < ls.length - 1 ? teachNext : teachEnd, i < ls.length - 1 ? 5 : 0),
       ],
     ];
+
+const reviewHello = ['Chào bé yêu! Mình cùng ôn lại các bài đã học nhé.', 'Cô đọc câu hỏi, bé trả lời thật to nhé.'];
+const reviewHalf = 'Bé đã làm được một nửa rồi. Cố lên nào!';
+const reviewEnd = 'Bé đã ôn tập xong rồi. Bé giỏi lắm! Hẹn gặp lại bé nhé!';
+
+/// Tự ôn tập: tối đa [n] câu từ các bài đã học, không lặp. Chỉ dùng các câu làm mẫu vì đã có tiếng thu sẵn.
+/// Bài nào cũng có mặt nếu đủ chỗ, bài hay sai ([weight] cao) ra nhiều hơn, dễ trước khó sau.
+List<Beat> teachReview(List<Lesson> learned, int n, double Function(Lesson) weight, Random r) {
+  final left = {for (final l in [...learned]..shuffle(r)) l: sampleQs(l)..shuffle(r)}, picked = <(Lesson, Q)>[];
+  for (final e in left.entries) { if (picked.length < n && e.value.isNotEmpty) picked.add((e.key, e.value.removeLast())); }
+  while (picked.length < n) {
+    left.removeWhere((_, q) => q.isEmpty);
+    if (left.isEmpty) break;
+    var x = r.nextDouble() * left.keys.fold(0.0, (a, l) => a + weight(l));
+    final l = left.keys.firstWhere((l) => (x -= weight(l)) <= 0, orElse: () => left.keys.last);
+    picked.add((l, left[l]!.removeLast()));
+  }
+  if (picked.isEmpty) return [];
+  // Câu cùng bài đứng cạnh nhau để không phải đọc lại bài đọc.
+  final order = {for (final (i, l) in learned.indexed) l: i};
+  picked.sort((a, b) => a.$1.stage != b.$1.stage ? a.$1.stage - b.$1.stage : a.$1 != b.$1 ? order[a.$1]! - order[b.$1]! : (a.$2.fig is StoryFig && b.$2.fig is StoryFig) ? (a.$2.fig as StoryFig).title.compareTo((b.$2.fig as StoryFig).title) : 0);
+  final out = <Beat>[], told = <String>{}, hello = Page(Part.hello, picked.first.$1, 'Ôn tập hôm nay', title: 'Ôn tập hôm nay');
+  for (final s in reviewHello) { out.add(Beat(hello, s, 1.5)); }
+  for (final (i, (l, q)) in picked.indexed) {
+    final p = Page(Part.ask, l, 'Câu ${i + 1} trên ${picked.length}', q: q);
+    if (picked.length >= 8 && i == picked.length ~/ 2) out.add(Beat(p, reviewHalf, 1));
+    _ask(out, p, q, told);
+  }
+  out.add(Beat(Page(Part.bye, picked.last.$1, 'Hết bài'), reviewEnd, 1));
+  return out;
+}
+
+/// Mọi lời cần thu thành mp3.
+Set<String> allSay() => {for (final l in lessons) for (final b in teachLesson(l)) b.say, teachNext, teachEnd, ...reviewHello, reviewHalf, reviewEnd};
 
 /// Tên file mp3 tính từ lời đọc: đổi lời thì đổi tên nên không bao giờ nghe nhầm bản cũ.
 String clipName(String text) {

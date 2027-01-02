@@ -21,7 +21,7 @@ flutter test
 python tool/build_github.py    # build ra web_app/, commit rồi push main là web tự cập nhật
 ```
 
-Tự dạy (cho tivi): `lib/teach.dart` dựng kịch bản từ bài học, lời cô giảng ở `lib/data/teach_talk.dart`, màn hình ở `lib/screens/teach.dart`.
+Tự dạy và Tự ôn tập (cho tivi): `lib/teach.dart` dựng kịch bản từ bài học, lời cô giảng ở `lib/data/teach_talk.dart`, màn hình ở `lib/screens/teach.dart`.
 Tiếng là mp3 trong `web_app/voice/`. Đổi chữ trong bài, lời giảng hoặc câu hỏi thì thu lại phần thiếu: xem đầu file `tool/make_voice.py`.
 
 Ngân hàng bài ở `lib/data/`: `math.dart`, `math_more.dart`, `math_book.dart`, `viet.dart`, `viet_more.dart`, `viet_book.dart`. Mỗi bài gồm thẻ giảng (`Tip`) và các hàm sinh câu hỏi (`Gen`) xếp từ dễ đến khó.
