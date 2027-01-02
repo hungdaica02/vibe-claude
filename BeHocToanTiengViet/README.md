@@ -24,6 +24,8 @@ flutter test
 python tool/build_github.py    # build ra web_app/, commit rồi push main là web tự cập nhật
 ```
 
+Tự dạy có nút "Đã học" và "Chọn bài" ngay từ đầu (remote: bấm lên); `/teachlist` là bảng mọi bài để chọn bài Tự dạy.
+
 Tự dạy và Tự ôn tập (cho tivi): `lib/teach.dart` dựng kịch bản từ bài học, lời cô giảng ở `lib/data/teach_talk.dart`, màn hình ở `lib/screens/teach.dart`.
 Tiếng là mp3 trong `web_app/voice/`. Đổi chữ trong bài, lời giảng hoặc câu hỏi thì thu lại phần thiếu: xem đầu file `tool/make_voice.py`.
 `web_app/voice/times.json` là danh sách lời đã thu kèm mốc từng từ: app dựa vào đó để tô chữ, chỉ hình và chọn câu có tiếng. Kho câu (`bankQs`) chưa thu đủ thì app tự bỏ qua câu thiếu.

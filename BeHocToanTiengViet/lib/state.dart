@@ -165,6 +165,7 @@ class Sound {
 
   /// Mốc thời gian từng từ (phần trăm giây) của các lời đã thu, theo tên file. Rỗng nếu chưa tải được.
   static Map<String, List<int>> marks = {};
+  static Future<void>? marksReady;
   static Future<void> loadMarks([int turn = 0]) async {
     try {
       final s = await fetchText('voice/times.json');

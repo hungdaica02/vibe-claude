@@ -33,9 +33,10 @@ class Squishy extends StatefulWidget {
   final EdgeInsets padding;
   final String? label;
   final bool autofocus;
+  final FocusNode? node;
   final bool flat; // ô trong bảng: không đổ bóng, viền chọn vẽ bên trong để ô bên cạnh không che
   const Squishy({super.key, required this.child, this.onTap, this.color = Colors.white,
-      this.radius = 28, this.padding = const EdgeInsets.all(12), this.label, this.autofocus = false, this.flat = false});
+      this.radius = 28, this.padding = const EdgeInsets.all(12), this.label, this.autofocus = false, this.flat = false, this.node});
   @override
   State<Squishy> createState() => _SquishyState();
 }
@@ -50,7 +51,7 @@ class _SquishyState extends State<Squishy> {
       button: widget.onTap != null,
       label: widget.label,
       child: FocusableActionDetector(
-        enabled: widget.onTap != null, autofocus: widget.autofocus,
+        enabled: widget.onTap != null, autofocus: widget.autofocus, focusNode: widget.node,
         mouseCursor: widget.onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
         onShowFocusHighlight: (v) => mounted ? setState(() => lit = v) : null,
         onFocusChange: (v) { if (v) Scrollable.ensureVisible(context, alignment: .5, duration: const Duration(milliseconds: 150)); },

@@ -122,6 +122,39 @@ void main() {
     teach(w).toggle(); await settle(w);
   });
 
+  testWidgets('Đã học có ngay từ đầu: remote bấm lên rồi OK, sang bài kế, hết bài thì kết thúc', (w) async {
+    w.view.physicalSize = const Size(1920, 1080); w.view.devicePixelRatio = 1; addTearDown(w.view.reset);
+    await open(w, '/teach');
+    Future<void> key(LogicalKeyboardKey k) async { await w.sendKeyEvent(k); await settle(w); }
+    final first = teach(w).beats.first.page.lesson, last = teach(w).beats.last.page.lesson;
+    expect(first.id, isNot(last.id)); expect(find.text('Đã học'), findsOneWidget);
+    await key(LogicalKeyboardKey.arrowUp); await key(LogicalKeyboardKey.arrowDown); await key(LogicalKeyboardKey.enter);
+    expect(teach(w).playing, isFalse); expect(g.learned, isEmpty); // xuống là về lại bài, OK chỉ tạm dừng
+    await key(LogicalKeyboardKey.arrowUp); await key(LogicalKeyboardKey.enter);
+    expect(g.learned, [first.id]); expect(teach(w).playing, isTrue); expect(teach(w).ended, isFalse);
+    expect(teach(w).beats[teach(w).i].page.lesson.id, last.id);
+    await key(LogicalKeyboardKey.arrowUp); await key(LogicalKeyboardKey.enter);
+    expect(g.learned, [first.id, last.id]); expect(teach(w).ended, isTrue); expect(find.text('Đã học'), findsNothing);
+    await key(LogicalKeyboardKey.enter); expect(find.byType(TeachScreen), findsNothing); // "Về trang chính" được chọn sẵn
+  });
+
+  testWidgets('chọn bài Tự dạy: từ trang chính, và đổi bài khi đang dạy', (w) async {
+    w.view.physicalSize = const Size(1920, 1080); w.view.devicePixelRatio = 1; addTearDown(w.view.reset);
+    await open(w);
+    Future<void> key(LogicalKeyboardKey k) async { await w.sendKeyEvent(k); await settle(w); }
+    await key(LogicalKeyboardKey.arrowRight); await key(LogicalKeyboardKey.enter);
+    expect(find.text('Chọn bài Tự dạy'), findsOneWidget); expect(find.byType(TeachScreen), findsNothing);
+    await tap(w, find.byKey(const ValueKey('grade-5')));
+    final id = lessons.firstWhere((l) => l.grade == 5 && l.subject == Subject.toan).id;
+    await tap(w, find.byKey(ValueKey('cell-$id')));
+    expect(teach(w).beats.first.page.lesson.id, id); expect(teach(w).playing, isTrue);
+    await key(LogicalKeyboardKey.arrowUp); await key(LogicalKeyboardKey.arrowRight); await key(LogicalKeyboardKey.enter);
+    expect(find.byType(TeachScreen), findsNothing); expect(find.byKey(ValueKey('cell-$id')), findsOneWidget); // về đúng bảng cũ, lớp cũ
+    await open(w, '/teach'); await tap(w, find.byKey(const ValueKey('teach-pick')));
+    expect(find.byType(TeachScreen), findsNothing); expect(find.byKey(const ValueKey('grade-1')), findsOneWidget);
+    await w.pump(const Duration(seconds: 30)); expect(w.takeException(), isNull);
+  });
+
   testWidgets('remote: mũi tên đi được tới mọi nút ở trang chính', (w) async {
     w.view.physicalSize = const Size(1280, 720); w.view.devicePixelRatio = 1; addTearDown(w.view.reset);
     await open(w);

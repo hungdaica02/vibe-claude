@@ -24,7 +24,14 @@ class HomeScreen extends StatelessWidget {
                 const StarBadge(),
               ]),
               const SizedBox(height: 16),
-              if (Subject.values.any((s) => Progress.instance.today(s) != null)) ...[const _AutoCard('teach', 'Tự dạy', 'Bấm một lần, cô giảng hết bài hôm nay', '/teach', autofocus: true), const SizedBox(height: 22)],
+              Builder(builder: (_) {
+                const pick = _Quick('Chọn bài Tự dạy', 'rainbow', Color(0xFF6F8FE8), '/teachlist');
+                if (!Subject.values.any((s) => Progress.instance.today(s) != null)) return pick;
+                const teach = _AutoCard('teach', 'Tự dạy', 'Bấm một lần, cô giảng hết bài hôm nay', '/teach', autofocus: true);
+                return narrow ? const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [teach, SizedBox(height: 14), pick])
+                    : const IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(flex: 5, child: teach), SizedBox(width: 16), Expanded(flex: 3, child: pick)]));
+              }),
+              const SizedBox(height: 22),
               const _Heading('sun_with_face', 'Bài học hôm nay'),
               if (narrow) ...[cards[0], const SizedBox(height: 16), cards[1]]
               else IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: cards[0]), const SizedBox(width: 16), Expanded(child: cards[1])])),

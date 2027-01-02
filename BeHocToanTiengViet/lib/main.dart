@@ -18,7 +18,7 @@ import 'ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Progress.instance.load();
-  Sound.loadMarks();
+  Sound.marksReady = Sound.loadMarks();
   runApp(const App());
 }
 
@@ -32,6 +32,7 @@ Widget pageFor(String name) {
   switch (p[0]) {
     case 'stickers': return const StickerScreen();
     case 'path': return PathScreen(p.length > 1 && p[1] == 'tv' ? Subject.tv : Subject.toan);
+    case 'teachlist': return PathScreen(p.length > 1 && p[1] == 'tv' ? Subject.tv : Subject.toan, teach: true);
     case 'review': return const ReviewScreen();
     case 'parent': return const ParentScreen();
     case 'nhap': return ParentScreen(code: p.length > 1 ? p[1] : null);

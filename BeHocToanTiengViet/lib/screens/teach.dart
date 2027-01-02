@@ -10,7 +10,7 @@ import '../teach.dart' as t;
 import '../ui.dart';
 
 /// Tự dạy: bấm một lần rồi app tự giảng, tự sang trang cho đến hết bài. Dành cho tivi.
-/// Nút OK (hoặc chạm màn hình): dừng / học tiếp. Trái, phải: lùi, tới một trang.
+/// Nút OK (hoặc chạm màn hình): dừng / học tiếp. Trái, phải: lùi, tới một trang. Lên: tới nút Đã học, Chọn bài; xuống: về lại bài.
 class TeachScreen extends StatefulWidget {
   final List<Lesson> lessons;
   final int review; // > 0: tự ôn tập bấy nhiêu câu thay vì dạy bài
@@ -23,7 +23,7 @@ class TeachScreenState extends State<TeachScreen> {
   bool get reviewing => widget.review > 0;
   late List<t.Beat> beats = _make();
   List<t.Beat> _make() => reviewing ? t.teachReview(widget.lessons, widget.review, Progress.instance.weight, Random()) : t.teachAll(widget.lessons);
-  final _node = FocusNode(debugLabel: 'teach');
+  final _node = FocusNode(debugLabel: 'teach'), _top = FocusNode(debugLabel: 'teach-top');
   int i = 0, _run = 0;
   bool playing = true, blocked = false, ended = false;
   Timer? _timer;
@@ -41,7 +41,7 @@ class TeachScreenState extends State<TeachScreen> {
     _play();
   }
   @override
-  void dispose() { _halt(); keepAwake(false); _node.dispose(); live.dispose(); super.dispose(); }
+  void dispose() { _halt(); keepAwake(false); _node.dispose(); _top.dispose(); live.dispose(); super.dispose(); }
 
   void _halt() {
     _run++;
@@ -131,8 +131,14 @@ class TeachScreenState extends State<TeachScreen> {
   }
 
   KeyEventResult _key(FocusNode _, KeyEvent e) {
-    if (ended || !_node.hasPrimaryFocus || e is! KeyDownEvent) return KeyEventResult.ignored;
+    if (ended || e is! KeyDownEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
+    if (!_node.hasPrimaryFocus) {
+      if (k != LogicalKeyboardKey.arrowDown) return KeyEventResult.ignored;
+      _node.requestFocus();
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.arrowUp && !reviewing) { _top.requestFocus(); return KeyEventResult.handled; }
     if (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter || k == LogicalKeyboardKey.select || k == LogicalKeyboardKey.space ||
         k == LogicalKeyboardKey.mediaPlayPause || k == LogicalKeyboardKey.mediaPlay || k == LogicalKeyboardKey.mediaPause) { toggle(); return KeyEventResult.handled; }
     if (k == LogicalKeyboardKey.arrowRight) { jump(1); return KeyEventResult.handled; }
@@ -147,10 +153,48 @@ class TeachScreenState extends State<TeachScreen> {
     _play();
   }
   void home() => Navigator.of(context).popUntil((r) => r.isFirst);
+  /// Bấm "Đã học" giữa chừng: tính bài đang dạy là đã học, sang bài kế tiếp của buổi hoặc kết thúc.
+  void learnedNow() {
+    final l = beats[i].page.lesson, next = beats.indexWhere((b) => b.page.lesson.id != l.id, i);
+    _halt();
+    Progress.instance.markLearned(l);
+    Sound.sfx('win');
+    setState(() { playing = true; blocked = false; if (next < 0) { ended = true; } else { i = next; } });
+    if (ended) { _node.unfocus(); keepAwake(false); return; }
+    _node.requestFocus();
+    keepAwake(true);
+    _play();
+  }
+  /// Mở bảng mọi bài để chọn bài khác cho cô dạy; đang mở từ bảng thì quay về bảng đó.
+  void pick() {
+    final n = Navigator.of(context), s = beats.isEmpty ? Subject.toan : beats[i].page.lesson.subject;
+    var found = false;
+    _halt();
+    n.popUntil((r) => r.isFirst || (found = r.settings.name?.startsWith('/teachlist') ?? false));
+    if (!found) n.pushNamed('/teachlist/${s.name}');
+  }
   void learned() {
     for (final l in widget.lessons) { Progress.instance.markLearned(l); }
     Sound.sfx('win');
     home();
+  }
+
+  Widget _tool(String key, String text, IconData icon, Color color, double unit, VoidCallback go, {FocusNode? node}) => Squishy(
+        key: ValueKey(key), node: node, label: text, color: color, radius: unit, padding: EdgeInsets.symmetric(horizontal: unit * .6, vertical: unit * .2), onTap: go,
+        child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, color: Colors.white, size: unit), SizedBox(width: unit * .25),
+          Text(text, maxLines: 1, style: TextStyle(fontSize: unit * .85, fontWeight: FontWeight.w800, color: Colors.white)),
+        ]),
+      );
+  /// Hai nút luôn có sẵn từ đầu bài.
+  List<Widget> _tools(Lesson l, double unit) {
+    final done = Progress.instance.isLearned(l.id);
+    return [
+      if (done) Row(mainAxisSize: MainAxisSize.min, children: [Art('star', unit * 1.2), SizedBox(width: unit * .2), Text('Bài đã học', style: TextStyle(fontSize: unit * .8, fontWeight: FontWeight.w700, color: ink))])
+      else _tool('teach-learned', 'Đã học', Icons.check_rounded, const Color(0xFF2E8B57), unit, learnedNow, node: _top),
+      SizedBox(width: unit * .6),
+      _tool('teach-pick', 'Chọn bài', Icons.grid_view_rounded, const Color(0xFF8E6BE8), unit, pick, node: done ? _top : null),
+    ];
   }
 
   @override
@@ -175,7 +219,9 @@ class TeachScreenState extends State<TeachScreen> {
                   SizedBox(width: unit * .6),
                   Expanded(child: Text(reviewing ? 'Tự ôn tập' : l?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: unit, fontWeight: FontWeight.w800, color: ink))),
                   if (b != null && !ended) Text(b.page.label, style: TextStyle(fontSize: unit * .8, color: ink)),
+                  if (l != null && !ended && !reviewing && size.width >= size.height) ...[SizedBox(width: unit * .8), ..._tools(l, unit)],
                 ]),
+                if (l != null && !ended && !reviewing && size.width < size.height) Padding(padding: EdgeInsets.only(top: unit * .5), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: _tools(l, unit))),
                 SizedBox(height: unit * .5),
                 ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: ended ? 1 : beats.isEmpty ? 0 : i / beats.length, minHeight: unit * .3, color: color, backgroundColor: Colors.white)),
                 SizedBox(height: unit * .5),
@@ -209,7 +255,7 @@ class TeachScreenState extends State<TeachScreen> {
           Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: max(200, MediaQuery.sizeOf(context).width - unit * 6)),
-              child: playing && b.show.isNotEmpty ? ValueListenableBuilder(valueListenable: live, builder: (_, v, _) => _karaoke(b.show, b.say, v.$1, TextStyle(fontFamily: 'Andika', fontSize: unit * .95, height: 1.3, color: ink), align: TextAlign.start)) : Text(!playing ? (blocked ? 'Bấm OK hoặc chạm màn hình để bắt đầu' : 'Đang tạm dừng. Bấm OK hoặc chạm màn hình để học tiếp') : b.show.isEmpty ? 'Bé nghe cô giảng nhé' : b.show,
+              child: playing && b.show.isNotEmpty ? ValueListenableBuilder(valueListenable: live, builder: (_, v, _) => _karaoke(b.show, b.say, v.$1, TextStyle(fontFamily: 'Andika', fontSize: unit * .95, height: 1.3, color: ink), align: TextAlign.start)) : Text(!playing ? (blocked ? 'Bấm OK hoặc chạm màn hình để bắt đầu' : 'Tạm dừng. Bấm OK hoặc chạm để học tiếp') : b.show.isEmpty ? 'Bé nghe cô giảng nhé' : b.show,
                   style: TextStyle(fontFamily: 'Andika', fontSize: unit * .95, height: 1.3, color: playing ? ink : Colors.white)),
             ))),
             if (playing && b.think) Padding(
@@ -284,6 +330,7 @@ class TeachScreenState extends State<TeachScreen> {
       Row(mainAxisSize: MainAxisSize.min, children: [
         BigButton('Về trang chính', autofocus: true, onTap: home),
         if (beats.isNotEmpty) ...[const SizedBox(width: 18), BigButton(reviewing ? 'Ôn câu khác' : 'Nghe lại', color: const Color(0xFF8E6BE8), onTap: again)],
+        if (!reviewing) ...[const SizedBox(width: 18), BigButton('Chọn bài khác', color: const Color(0xFF8E6BE8), onTap: pick)],
         if (beats.isNotEmpty && fresh) ...[const SizedBox(width: 18), BigButton('Đã học', art: 'star', color: const Color(0xFF3BAA6B), onTap: learned)],
       ]),
     ])));
