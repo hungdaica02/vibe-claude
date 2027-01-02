@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -60,5 +61,24 @@ class Remote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Listener(
       onPointerDown: (_) => touched = true,
-      child: Focus(canRequestFocus: false, skipTraversal: true, onKeyEvent: _key, child: child));
+      child: Focus(canRequestFocus: false, skipTraversal: true, onKeyEvent: _key, child: BigScreen(child: child)));
+}
+
+/// Màn hình lớn (tivi) thì phóng to cả app, vì người xem ngồi xa: vẽ như màn 1280 rồi kéo giãn ra.
+class BigScreen extends StatelessWidget {
+  final Widget child;
+  const BigScreen({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final m = MediaQuery.of(context), size = m.size;
+    final k = max(1.0, min(size.width / 1280, size.height / 640));
+    return FittedBox(
+      fit: BoxFit.fill,
+      child: SizedBox(
+        width: size.width / k, height: size.height / k,
+        child: MediaQuery(data: m.copyWith(size: size / k, devicePixelRatio: m.devicePixelRatio * k, padding: m.padding / k,
+            viewInsets: m.viewInsets / k, viewPadding: m.viewPadding / k), child: child),
+      ),
+    );
+  }
 }

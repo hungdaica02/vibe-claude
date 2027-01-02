@@ -183,9 +183,10 @@ class TeachScreenState extends State<TeachScreen> {
           Expanded(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 10, vertical: 4),
-              child: Center(
+              child: SizedBox.expand(
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 350),
+                  layoutBuilder: (now, old) => Stack(fit: StackFit.expand, children: [...old, ?now]),
                   child: FittedBox(
                     key: ValueKey(step),
                     child: Container(

@@ -159,6 +159,18 @@ void main() {
     await close(t);
   });
 
+  testWidgets('màn tivi phóng to, màn nhỏ giữ nguyên', (t) async {
+    addTearDown(t.view.reset); t.view.devicePixelRatio = 1;
+    for (final (size, k) in const [(Size(1920, 1080), 1.5), (Size(3840, 2160), 3.0), (Size(1280, 720), 1.0), (Size(390, 844), 1.0)]) {
+      t.view.physicalSize = size;
+      await t.pumpWidget(DefaultAssetBundle(bundle: _Quiet(), child: App(key: UniqueKey())));
+      await t.pump(const Duration(seconds: 1));
+      expect(MediaQuery.sizeOf(t.element(find.byType(Scaffold).first)), size / k);
+      expect(t.getSize(find.byType(App)), size);
+      await close(t);
+    }
+  });
+
   testWidgets('trang bài học có nút Tự dạy', (t) async {
     await start(t, 2);
     Navigator.of(t.element(find.byType(TeachScreen))).pushNamed('/g/2/today');
