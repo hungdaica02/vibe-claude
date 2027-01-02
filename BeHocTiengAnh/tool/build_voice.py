@@ -43,9 +43,11 @@ if __name__=='__main__':
             n+=x
             if k%2000==0: print(k,len(J),round(time.time()-t),'s',flush=True)
     D='assets/book/v'; os.makedirs(D,exist_ok=True); size=0
-    for f in os.listdir(D): os.remove(f'{D}/{f}')
+    for f in os.listdir(D):
+        if f[:-4] not in P: os.remove(f'{D}/{f}')
     for p,d in P.items():
         ix={}; b=b''
         for i in d: c=open(f'{OUT}/{i}.mp3','rb').read(); ix[i]=[len(b),len(c)]; b+=c
-        h=json.dumps(ix,separators=(',',':')).encode(); x=struct.pack('<I',len(h))+h+b; size+=len(x); open(f'{D}/{p}.bin','wb').write(x)
+        h=json.dumps(ix,separators=(',',':')).encode(); x=struct.pack('<I',len(h))+h+b; size+=len(x); f=f'{D}/{p}.bin'
+        if not os.path.exists(f) or open(f,'rb').read()!=x: open(f,'wb').write(x)   # gói không đổi thì giữ nguyên, khỏi khoá lại
     print('thu mới',n,'trong',round(time.time()-t),'s;',len(P),'gói',round(size/1e6,1),'MB, to nhất',max(os.path.getsize(f'{D}/{f}') for f in os.listdir(D)))

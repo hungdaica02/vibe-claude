@@ -104,6 +104,7 @@ Widget _gradePage(Grade g, List<String> p) {
       return DailyScreen(g, past: ok ? n : null);
     case 'teach':
       final ok = n != null && n >= 1 && n <= Daily.open(g).learned.length;
+      if (p.length > 1 && p[1] == 'review') return TeachScreen(g, review: (p.length > 2 ? int.tryParse(p[2]) ?? 10 : 10).clamp(1, 200));
       return TeachScreen(g, past: ok ? n : null);
     case 'review': return ReviewScreen(g);
     case 'exams' when g.no > 2: return p.length > 1 ? ExamScreen(g.no, p[1]) : ExamsScreen(g.no);

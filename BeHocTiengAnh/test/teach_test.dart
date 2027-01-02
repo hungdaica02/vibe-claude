@@ -159,6 +159,80 @@ void main() {
     await close(t);
   });
 
+  test('tự ôn tập: đủ số câu, chỉ từ bài đã học, đủ bản thu, lần sau ra câu khác', () {
+    final have = <String, Set<String>>{};
+    Set<String> pack(String p) => have[p] ??= readPack(ByteData.sublistView(File('assets/book/v/$p.bin').readAsBytesSync())).keys.toSet();
+    for (var n = 1; n <= 9; n++) {
+      final g = grades[n]!, m = VoiceMap(g), w = TeachWriter(g), r = Random(n);
+      final done = <Lesson>[];
+      for (var i = 0; i < 40; i++) {
+        done.add(Daily.compose(g, done, r));
+        final a = w.review(done, i == 39 ? 200 : 10, {}, r);
+        if (i > 1) expect(a.ids.length, i == 39 ? greaterThan(60) : 10);
+        expect(a.ids.toSet().length, a.ids.length);
+        final clips = {for (final p in m.ofSteps(a.steps)) ...pack(p)};
+        for (final s in a.steps) {
+          if (s.show == Show.quiz) { expect(s.lines.toSet().length, s.lines.length); expect(s.answer, inInclusiveRange(0, s.lines.length - 1)); }
+          for (final x in s.says) { if (x.text.isNotEmpty) expect(clips, contains(x.id), reason: 'lớp $n: ${x.lang} ${x.text}'); }
+        }
+        final known = {for (final l in done) ...[...l.words, ...l.sents, ...l.qs]};
+        for (final x in a.ids) { expect(known, contains(x.substring(2))); }
+        if (i == 20) expect(w.review(done, 10, a.ids.toSet(), r).ids.toSet().intersection(a.ids.toSet()), isEmpty);
+      }
+    }
+  });
+
+  testWidgets('tự ôn tập: chưa có bài thì chỉ sang Tự dạy, có bài thì tự chạy hết rồi ra đề khác', (t) async {
+    Future<TeachScreenState> go() async {
+      await close(t);
+      Remote.touched = true;
+      await t.pumpWidget(DefaultAssetBundle(bundle: _Quiet(), child: MaterialApp(
+          onGenerateRoute: (s) => MaterialPageRoute(settings: s, builder: (_) => pageFor(s.name!)), home: TeachScreen(grades[4]!, review: 6))));
+      for (var i = 0; i < 30; i++) { await t.pump(const Duration(milliseconds: 20)); }
+      return t.state<TeachScreenState>(find.byType(TeachScreen));
+    }
+    await go();
+    expect(find.byKey(const ValueKey('toTeach')), findsOneWidget);
+    for (var k = 0; k < 4; k++) { Daily.open(grades[4]!, Random(k)).markLearned(Random(k + 9)); }
+    final s = await go();
+    var sec = 0;
+    while (!s.ended && sec < 1200) { await t.pump(const Duration(seconds: 1)); sec++; }
+    expect(s.ended, isTrue);
+    final old = s.quiz!.ids.toSet();
+    await t.pump(const Duration(seconds: 1));
+    await t.sendKeyEvent(LogicalKeyboardKey.enter); // OK ở nút đang chọn: ôn tiếp
+    for (var i = 0; i < 30; i++) { await t.pump(const Duration(milliseconds: 50)); }
+    expect(s.ended, isFalse); expect(s.quiz!.ids.toSet().intersection(old), isEmpty);
+    await close(t);
+  });
+
+  for (final size in const [Size(320, 568), Size(568, 320), Size(1280, 720), Size(1920, 1080)]) {
+    testWidgets('Tự ôn tập không tràn màn hình $size', (t) async {
+      t.view.physicalSize = size; t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      for (var g = 1; g <= 9; g++) {
+        for (var k = 0; k < 12; k++) { Daily.open(grades[g]!, Random(k)).markLearned(Random(k + 50)); }
+        Remote.touched = true;
+        await t.pumpWidget(DefaultAssetBundle(key: UniqueKey(), bundle: _Quiet(), child: MaterialApp(
+            theme: ThemeData(fontFamily: 'Baloo', fontFamilyFallback: const ['Andika']), home: TeachScreen(grades[g]!, review: 25))));
+        for (var i = 0; i < 30; i++) { await t.pump(const Duration(milliseconds: 20)); }
+        final s = t.state<TeachScreenState>(find.byType(TeachScreen));
+        for (var i = 0; i < s.steps.length; i++) {
+          for (final c in Cue.values) {
+            final k = s.steps[i].says.indexWhere((x) => x.cue == c);
+            if (k < 0) continue;
+            s.step = i; s.line = k;
+            s.toggle(); await t.pump(const Duration(milliseconds: 400));
+            if (s.paused) s.toggle();
+            await t.pump(const Duration(milliseconds: 30));
+            expect(t.takeException(), isNull, reason: 'lớp $g màn $i');
+          }
+        }
+        await close(t);
+      }
+    });
+  }
+
   testWidgets('màn tivi phóng to, màn nhỏ giữ nguyên', (t) async {
     addTearDown(t.view.reset); t.view.devicePixelRatio = 1;
     for (final (size, k) in const [(Size(1920, 1080), 1.5), (Size(3840, 2160), 3.0), (Size(1280, 720), 1.0), (Size(390, 844), 1.0)]) {

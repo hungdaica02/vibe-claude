@@ -2,7 +2,7 @@
 
 Web app Flutter học tiếng Anh lớp 1 đến lớp 9 theo sách Global Success. Mỗi lớp có Bài Học Hôm Nay,
 Ôn Tập Hôm Nay, trò chơi từ vựng, luyện nghe, nói, đọc, viết, cùng sách, phiếu và băng nghe.
-**Tự dạy** (cho tivi): bấm một lần, app tự giảng hết Bài Học Hôm Nay có tiếng; cả app dùng được bằng mũi tên, OK, Back của remote.
+**Tự dạy** (cho tivi): bấm một lần, app tự giảng hết Bài Học Hôm Nay có tiếng; **Tự ôn tập** tự hỏi rồi đọc đáp án từ các bài đã học; cả app dùng được bằng mũi tên, OK, Back của remote.
 Lớp 3-9 có thêm kho đề và phiếu: bấm chọn, gõ vào chỗ trống, chấm điểm câu có đáp án.
 
 Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (không cần mã)

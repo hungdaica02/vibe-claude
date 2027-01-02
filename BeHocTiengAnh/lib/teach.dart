@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'daily.dart';
 import 'data.dart';
+import 'tasks.dart';
 
 /// Trạng thái màn hình khi một lời giảng đang phát.
 enum Cue { talk, turn, think, reveal }
@@ -179,7 +180,7 @@ class TeachWriter {
     final k = opts.indexOf(q[1]);
     Say opt(String o, {int wait = 500, int mark = -1, Cue cue = Cue.talk}) => Say(isVi(o) ? 'vi' : 'en', isVi(o) ? spokenVi(o) : o, wait: wait, mark: mark, cue: cue);
     return TeachStep(Show.quiz, part, title: q[0], sub: full ?? '', lines: opts, answer: k, [
-      Say.vi('Câu số ${i + 1}.', wait: 300),
+      _no(i),
       ..._ask(q[0]),
       for (final (j, o) in opts.indexed) opt(o, mark: j),
       Say.vi('$who chọn đáp án nào?', wait: 0, cue: Cue.think),
@@ -188,6 +189,75 @@ class TeachWriter {
       opt(q[1], wait: 800, cue: Cue.reveal),
       if (full != null && full != q[1]) Say('en', full, wait: 1500, cue: Cue.reveal),
     ]);
+  }
+
+  static const counted = 50;
+  Say _no(int i) => Say.vi(i < counted ? 'Câu số ${i + 1}.' : 'Câu tiếp theo.', wait: 300);
+  static const _askWord = 'Từ nào có nghĩa như sau?', _askMeaning = 'Nghe từ này, rồi chọn nghĩa đúng nhé.', _askSay = 'Nói câu này bằng tiếng Anh nhé.';
+  late final _reviewHello = 'Chào $who! Mình cùng ôn lại các bài đã học nhé.';
+  late final _reviewHow = 'Cô đọc câu hỏi, $ban nghĩ rồi nói to đáp án nhé.';
+  late final _reviewEnd = 'Ôn xong rồi! $who nhớ bài giỏi lắm.';
+
+  /// Cho nghĩa, tìm từ tiếng Anh. [others] là các từ gây nhiễu, cũng lấy từ bài đã học.
+  TeachStep wordQuiz(Word w, List<Word> others, int i, Random r) {
+    final opts = [w, ...others]..shuffle(r);
+    return TeachStep(Show.quiz, 'Ôn từ', title: w.vi, word: w, lines: [for (final o in opts) o.en], answer: opts.indexOf(w), [
+      _no(i), const Say.vi(_askWord, wait: 300), Say.vi('Nghĩa là: ${_stop(spokenVi(w.vi))}', wait: 800),
+      for (final (j, o) in opts.indexed) _word(o, mark: j, wait: 600),
+      const Say.rest(6000, cue: Cue.think),
+      const Say.vi('Đáp án đúng là:', wait: 200, cue: Cue.reveal), _word(w, cue: Cue.reveal), _word(w, rate: .85, wait: 1500, cue: Cue.reveal),
+    ]);
+  }
+
+  /// Nghe từ tiếng Anh, chọn nghĩa.
+  TeachStep meaningQuiz(Word w, List<Word> others, int i, Random r) {
+    final opts = [w, ...others]..shuffle(r);
+    return TeachStep(Show.quiz, 'Ôn nghe', title: w.en, lines: [for (final o in opts) o.vi], answer: opts.indexOf(w), [
+      _no(i), const Say.vi(_askMeaning, wait: 300), _word(w), _word(w, rate: .85, wait: 400),
+      const Say.rest(7000, cue: Cue.think),
+      const Say.vi('Đáp án đúng là:', wait: 200, cue: Cue.reveal), _word(w, cue: Cue.reveal), Say.vi('Nghĩa là: ${_stop(spokenVi(w.vi))}', wait: 1500, cue: Cue.reveal),
+    ]);
+  }
+
+  /// Cho câu tiếng Việt, tự nói câu tiếng Anh; câu đúng hiện ra sau.
+  TeachStep recall(Sentence s, int i) => TeachStep(Show.sentence, 'Ôn nói', title: 'Nói bằng tiếng Anh', lines: [s.$1, s.$2], answer: 0, [
+        _no(i), const Say.vi(_askSay, wait: 300), Say.vi('Nghĩa là: ${_stop(spokenVi(s.$2))}', wait: 500),
+        Say.rest(5000 + s.$1.length * 80, cue: Cue.think),
+        const Say.vi('Đáp án đúng là:', wait: 200, cue: Cue.reveal), Say('en', s.$1, wait: 900, cue: Cue.reveal),
+        Say('en', s.$1, rate: .85, wait: 200, cue: Cue.reveal), Say.rest(2200 + s.$1.length * 75),
+      ]);
+
+  /// Bài ôn tự chạy: rút [count] câu từ các bài đã học, câu chưa gặp ra trước.
+  Review review(List<Lesson> learned, int count, Set<String> seen, Random r) {
+    final s = Source.all([for (final l in learned) l.source(g)]);
+    final words = s.words.where((w) => _speakable(w.vi)).toList();
+    final near = {for (final w in words) w: [for (final o in words) if (o.say.toLowerCase() != w.say.toLowerCase() && spokenVi(o.vi) != spokenVi(w.vi)) o]};
+    final pool = <(String, String, TeachStep Function(int))>[
+      for (final w in words) if (near[w]!.length >= 2) ...[
+        ('w|${w.en}', w.en, (i) => wordQuiz(w, _few(near[w]!, r), i, r)),
+        ('m|${w.en}', w.en, (i) => meaningQuiz(w, _few(near[w]!, r), i, r)),
+      ],
+      for (final x in s.sents) ('s|${x.$1}', x.$1, (i) => recall(x, i)),
+      for (final q in s.qs) ('q|${q[0]}', q[0], (i) => quiz(q, i, 'Ôn tập')),
+    ]..shuffle(r);
+    // Câu chưa gặp lên trước, rồi tránh hỏi một từ hai lần khi còn từ khác.
+    final asked = <String>{}, first = <(String, String, TeachStep Function(int))>[], later = <(String, String, TeachStep Function(int))>[];
+    for (final x in [...pool.where((x) => !seen.contains(x.$1)), ...pool.where((x) => seen.contains(x.$1))]) { (asked.add(x.$2) ? first : later).add(x); }
+    final picks = [...first, ...later].take(count).toList()..shuffle(r);
+    return Review([
+      _title('Ôn tập', 'crown', '${picks.length} câu từ ${learned.length} bài đã học', [Say.vi(_reviewHello), Say.vi(_reviewHow, wait: 900)]),
+      for (final (i, x) in picks.indexed) x.$3(i),
+      _title('Ôn xong rồi!', 'glowing_star', '${picks.length} câu', [Say.vi(_reviewEnd)]),
+    ], [for (final x in picks) x.$1]);
+  }
+  /// Hai từ gây nhiễu, không trùng chữ hay nghĩa với nhau.
+  static List<Word> _few(List<Word> l, Random r) {
+    final out = <Word>[];
+    for (final w in [...l]..shuffle(r)) {
+      if (out.every((o) => o.say.toLowerCase() != w.say.toLowerCase() && spokenVi(o.vi) != spokenVi(w.vi))) out.add(w);
+      if (out.length == 2) break;
+    }
+    return out;
   }
 
   String _hello(int no) => no <= numbered ? 'Chào $ban! Hôm nay mình học bài số $no nhé.' : 'Chào $ban! Hôm nay mình học bài mới nhé.';
@@ -234,7 +304,9 @@ class TeachWriter {
   /// Lời dùng chung cho mọi bài, nằm trong gói "chung".
   List<Say> common() => [
         Say.vi(_hello(numbered + 1)),
-        for (var n = 1; n <= 12; n++) ...[Say.vi(_count('từ mới', n)), Say.vi(_count('mẫu câu', n)), Say.vi('Từ số $n.'), Say.vi('Câu số $n.')],
+        for (var n = 1; n <= 12; n++) ...[Say.vi(_count('từ mới', n)), Say.vi(_count('mẫu câu', n)), Say.vi('Từ số $n.')],
+        for (var i = 0; i <= counted; i++) _no(i),
+        for (final t in [_askWord, _askMeaning, _askSay, _reviewHello, _reviewHow, _reviewEnd]) Say.vi(t),
         for (var i = 0; i < 4; i++) for (final x in const ['từ mới', 'mẫu câu', 'bài đọc', 'luyện tập']) Say.vi(_part(i, x)),
         for (var c = 65; c < 91; c++) Say('en', String.fromCharCode(c)),
         // Lời cố định lấy từ chính các màn đã soạn, trừ phần riêng của từng bài.
@@ -244,6 +316,13 @@ class TeachWriter {
         for (final t in ['$who xem từng chữ cái nhé.', 'Ví dụ.', '$who giỏi lắm!', 'Hay lắm! Mình học tiếp nhé.']) Say.vi(t),
       ];
   static bool _own(String t) => t.startsWith('Nghĩa là:') || t.startsWith('Gợi ý:') || t.startsWith('Chào ');
+}
+
+/// Một bài ôn tự chạy và mã các câu đã rút.
+class Review {
+  final List<TeachStep> steps;
+  final List<String> ids;
+  const Review(this.steps, this.ids);
 }
 
 /// Các gói giọng: mỗi gói gồm lời của khoảng 40 từ, hoặc của câu, bài đọc, câu hỏi trong một bài.
@@ -276,6 +355,13 @@ class VoiceMap {
     }
   }
   void _add(String pack, TeachStep s) => (packs[pack] ??= []).addAll(s.says.where((x) => x.text.isNotEmpty));
+
+  /// Các gói cần cho một bài ôn: gói chung và gói chứa từng lời.
+  Set<String> ofSteps(List<TeachStep> steps) {
+    final where = _where ??= {for (final e in packs.entries) for (final s in e.value) s.id: e.key};
+    return {_shared, for (final t in steps) for (final s in t.says) if (s.text.isNotEmpty) ?where[s.id]};
+  }
+  Map<String, String>? _where;
 
   Set<String> of(Lesson l) => {
         _shared,
@@ -311,7 +397,7 @@ class Voices {
     }
   }
 
-  static Future<void> forLesson(AssetBundle b, Grade g, Lesson l) => Future.wait([for (final p in map(g).of(l)) _load(b, p)]);
+  static Future<void> load(AssetBundle b, Set<String> packs) => Future.wait([for (final p in packs) _load(b, p)]);
   static Uint8List? clip(String id) {
     for (final p in _packs.values) { if (p[id] case final Uint8List x) return x; }
     return null;

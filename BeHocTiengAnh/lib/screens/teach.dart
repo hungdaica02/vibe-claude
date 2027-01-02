@@ -10,11 +10,13 @@ import '../state.dart';
 import '../teach.dart';
 import '../ui.dart';
 
+/// Có [review] thì là "Tự ôn tập" với số câu đó.
 /// "Tự dạy": bấm một lần, app tự giảng Bài Học Hôm Nay từ đầu đến hết.
 class TeachScreen extends StatefulWidget {
   final Grade g;
   final int? past;
-  const TeachScreen(this.g, {super.key, this.past});
+  final int? review;
+  const TeachScreen(this.g, {super.key, this.past, this.review});
   @override
   State<TeachScreen> createState() => TeachScreenState();
 }
@@ -22,7 +24,23 @@ class TeachScreen extends StatefulWidget {
 class TeachScreenState extends State<TeachScreen> {
   late final day = Daily.open(widget.g);
   late final Lesson lesson = widget.past == null ? day.current : day.learned[widget.past! - 1];
-  late final List<TeachStep> steps = TeachWriter(widget.g).script(lesson);
+  bool get reviewing => widget.review != null;
+  bool get empty => reviewing && day.learned.isEmpty;
+  late Review? quiz = _newQuiz();
+  late List<TeachStep> steps = quiz?.steps ?? (empty ? const [] : TeachWriter(widget.g).script(lesson));
+  Review? _newQuiz() => !reviewing || empty ? null : TeachWriter(widget.g).review(day.learned, widget.review!, {..._seen}, Random());
+  String get _seenKey => 'teachSeen/${widget.g.no}';
+  List<String> get _seen => List<String>.from(Progress.instance.read(_seenKey) as List? ?? []);
+  void _remember() {
+    final ids = quiz!.ids.toSet(), l = [..._seen.where((x) => !ids.contains(x)), ...ids];
+    Progress.instance.write(_seenKey, l.sublist(max(0, l.length - 1000)));
+  }
+  /// Đề ôn khác, chạy luôn.
+  void another() {
+    _run++; _cancel(); Sound.stop();
+    quiz = _newQuiz(); steps = quiz!.steps; step = line = 0; ended = false;
+    _load();
+  }
   final own = <String, Uint8List>{}; // bản thu có sẵn của từ lớp 1
   int step = 0, line = 0, _run = 0;
   bool loading = true, silent = false, paused = false, ended = false;
@@ -38,7 +56,7 @@ class TeachScreenState extends State<TeachScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (loading && _run == 0) { _run = 1; _load(); }
+    if (loading && _run == 0 && !empty) { _run = 1; _load(); }
   }
   @override
   void dispose() { _run++; _cancel(); Sound.stop(); speech.awake(false); super.dispose(); }
@@ -47,7 +65,8 @@ class TeachScreenState extends State<TeachScreen> {
     final b = DefaultAssetBundle.of(context);
     setState(() { loading = true; silent = false; });
     try {
-      await Voices.forLesson(b, widget.g, lesson);
+      final m = Voices.map(widget.g);
+      await Voices.load(b, reviewing ? m.ofSteps(steps) : m.of(lesson));
     } catch (e) {
       debugPrint('Chưa tải được giọng giảng: $e');
       silent = true;
@@ -88,7 +107,7 @@ class TeachScreenState extends State<TeachScreen> {
       if (my != _run || !mounted) return;
       if (line + 1 < steps[step].says.length) { line++; }
       else if (step + 1 < steps.length) { step++; line = 0; }
-      else { return setState(() => ended = true); }
+      else { if (reviewing) _remember(); return setState(() => ended = true); }
     }
   }
 
@@ -107,6 +126,7 @@ class TeachScreenState extends State<TeachScreen> {
   }
 
   void toggle() {
+    if (empty) return;
     if (ended) return again();
     if (loading) return;
     if (waiting || paused) { _play(); return; }
@@ -114,7 +134,7 @@ class TeachScreenState extends State<TeachScreen> {
     setState(() => paused = true);
   }
   void go(int d) {
-    if (loading) return;
+    if (loading || empty) return;
     _run++; _cancel(); Sound.stop();
     setState(() {
       // Bấm lùi khi màn đang chạy dở thì dạy lại màn đó trước.
@@ -145,9 +165,9 @@ class TeachScreenState extends State<TeachScreen> {
           const SingleActivator(LogicalKeyboardKey.mediaTrackPrevious): () => go(-1),
         },
         child: Scene(
-          title: 'Tự dạy: Bài số ${lesson.no}', tint: const Color(0xFFFFC98A),
-          child: loading ? _message('headphone', 'Đang chuẩn bị giọng giảng...', const [CircularProgressIndicator(color: pink)])
-              : waiting ? _message('sun_with_face', 'Bài số ${lesson.no} đã sẵn sàng', [BigButton('Bấm OK để bắt đầu', key: const ValueKey('start'), art: 'star', autofocus: true, onTap: _play)])
+          title: reviewing ? 'Tự ôn tập' : 'Tự dạy: Bài số ${lesson.no}', tint: reviewing ? const Color(0xFFA8E6CF) : const Color(0xFFFFC98A),
+          child: empty ? _nothing() : loading ? _message('headphone', 'Đang chuẩn bị giọng giảng...', const [CircularProgressIndicator(color: pink)])
+              : waiting ? _message('sun_with_face', reviewing ? 'Bài ôn đã sẵn sàng' : 'Bài số ${lesson.no} đã sẵn sàng', [BigButton('Bấm OK để bắt đầu', key: const ValueKey('start'), art: 'star', autofocus: true, onTap: _play)])
               : ended ? _end() : _lesson(),
         ),
       );
@@ -160,7 +180,19 @@ class TeachScreenState extends State<TeachScreen> {
           const SizedBox(height: 20), ...more,
         ]))));
 
-  Widget _end() => _message('glowing_star', 'Học xong bài số ${lesson.no} rồi!', [
+  Widget _nothing() => _message('books', 'Chưa có bài nào để ôn', [
+        const Text('Học xong một bài rồi bấm "Đã học", bài đó sẽ có trong phần ôn.', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, color: ink)),
+        const SizedBox(height: 18),
+        BigButton('Học bài với Tự dạy', key: const ValueKey('toTeach'), art: 'microphone', autofocus: true,
+            onTap: () => Navigator.pushReplacementNamed(context, '/g/${widget.g.no}/teach')),
+      ]);
+
+  Widget _end() => reviewing ? _message('glowing_star', 'Ôn xong ${quiz!.ids.length} câu rồi!', [
+        Wrap(spacing: 16, runSpacing: 16, alignment: WrapAlignment.center, children: [
+          BigButton('Ôn tiếp câu khác', key: const ValueKey('more'), art: 'star', autofocus: true, onTap: another),
+          BigButton('Nghe lại các câu này', key: const ValueKey('again'), art: 'magic_wand', color: const Color(0xFFB388FF), onTap: again),
+        ]),
+      ]) : _message('glowing_star', 'Học xong bài số ${lesson.no} rồi!', [
         Wrap(spacing: 16, runSpacing: 16, alignment: WrapAlignment.center, children: [
           BigButton('Dạy lại bài này', key: const ValueKey('again'), art: 'magic_wand', color: const Color(0xFFB388FF), autofocus: true, onTap: again),
           if (widget.past == null) BigButton('Đã học, sang bài mới', key: const ValueKey('learned'), art: 'star', onTap: learned),
@@ -335,7 +367,8 @@ class _Stage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 26),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Art('speech_balloon', 90), const SizedBox(height: 14),
-          Text(s.lines[0], textAlign: TextAlign.center, style: _en.copyWith(fontSize: wide ? 54 : 38)),
+          // Bài ôn: câu tiếng Anh giấu tới khi hiện đáp án, vẫn giữ chỗ để màn không nhảy.
+          Opacity(opacity: s.answer == 0 && (say.cue == Cue.talk || say.cue == Cue.think) ? 0 : 1, child: Text(s.lines[0], textAlign: TextAlign.center, style: _en.copyWith(fontSize: wide ? 54 : 38))),
           const SizedBox(height: 12),
           Text(s.lines[1], textAlign: TextAlign.center, style: _vi),
         ]),
@@ -355,6 +388,7 @@ class _Stage extends StatelessWidget {
     final open = say.cue == Cue.reveal;
     final long = s.lines.any((o) => o.length > 26);
     return Column(mainAxisSize: MainAxisSize.min, children: [
+      if (s.word?.image != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: SizedBox(width: 190, height: 190, child: WordPicture(s.word!))),
       Text(open && s.sub.isNotEmpty ? s.sub : s.title, textAlign: TextAlign.center, style: _en.copyWith(fontSize: wide ? 44 : 31)),
       const SizedBox(height: 20),
       Wrap(spacing: 16, runSpacing: 14, alignment: WrapAlignment.center, children: [

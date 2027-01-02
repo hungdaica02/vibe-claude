@@ -211,7 +211,10 @@ class ReviewScreenState extends State<ReviewScreen> {
                 ]),
                 const SizedBox(height: 20),
                 if (!ok) const Text('Nhập số từ 1 đến $most nhé.', style: TextStyle(fontSize: 16, color: Color(0xFFC62828))),
-                BigButton('Bắt đầu', art: 'star', onTap: ok ? start : null),
+                Wrap(spacing: 14, runSpacing: 14, alignment: WrapAlignment.center, children: [
+                  BigButton('Bắt đầu', art: 'star', onTap: ok ? start : null),
+                  BigButton('Tự ôn tập', art: 'headphone', color: const Color(0xFF2E9E6B), onTap: ok ? () => Navigator.pushNamed(context, '/g/${widget.g.no}/teach/review/$count') : null),
+                ]),
               ]),
             ),
           ),
