@@ -8,6 +8,7 @@ import 'package:be_hoc_tieng_anh/screens/daily.dart';
 import 'package:be_hoc_tieng_anh/screens/home.dart';
 import 'package:be_hoc_tieng_anh/screens/teach.dart';
 import 'package:be_hoc_tieng_anh/state.dart';
+import 'package:be_hoc_tieng_anh/tasks.dart';
 import 'package:be_hoc_tieng_anh/teach.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -121,7 +122,7 @@ void main() {
       t.view.physicalSize = size; t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       for (var g = 1; g <= 9; g++) {
-        for (var k = 0; k < 20; k++) { Daily.open(grades[g]!, Random(k)).markLearned(Random(k + 50)); }
+        for (var k = 0; k < 20; k++) { Daily.open(grades[g]!, Random(k)).markLearned(); }
         final s = await start(t, g);
         for (var i = 0; i < s.steps.length; i++) {
           s.step = i; s.line = s.steps[i].says.length - 2 < 0 ? 0 : s.steps[i].says.length - 2;
@@ -193,7 +194,7 @@ void main() {
     }
     await go();
     expect(find.byKey(const ValueKey('toTeach')), findsOneWidget);
-    for (var k = 0; k < 4; k++) { Daily.open(grades[4]!, Random(k)).markLearned(Random(k + 9)); }
+    for (var k = 0; k < 4; k++) { Daily.open(grades[4]!, Random(k)).markLearned(); }
     final s = await go();
     var sec = 0;
     while (!s.ended && sec < 1200) { await t.pump(const Duration(seconds: 1)); sec++; }
@@ -211,7 +212,7 @@ void main() {
       t.view.physicalSize = size; t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       for (var g = 1; g <= 9; g++) {
-        for (var k = 0; k < 12; k++) { Daily.open(grades[g]!, Random(k)).markLearned(Random(k + 50)); }
+        for (var k = 0; k < 12; k++) { Daily.open(grades[g]!, Random(k)).markLearned(); }
         Remote.touched = true;
         await t.pumpWidget(DefaultAssetBundle(key: UniqueKey(), bundle: _Quiet(), child: MaterialApp(
             theme: ThemeData(fontFamily: 'Baloo', fontFamilyFallback: const ['Andika']), home: TeachScreen(grades[g]!, review: 25))));
@@ -266,7 +267,7 @@ void main() {
 
   test('lịch nhớ: bài đến hạn được hỏi trước, ôn xong thì lùi hạn', () {
     final g = grades[5]!, d = Daily.open(g, Random(1)), t0 = DateTime.now(), day0 = DateTime.utc(t0.year, t0.month, t0.day);
-    for (var i = 0; i < 6; i++) { d.markLearned(Random(i)); }
+    for (var i = 0; i < 6; i++) { d.markLearned(); }
     expect(Srs.due(5, d.learned), isEmpty);
     expect(Srs.due(5, d.learned, day0.add(const Duration(days: 1))).length, 6);
     Srs.done(5, [1, 2, 3, 4], day0.add(const Duration(days: 1)));
@@ -299,7 +300,7 @@ void main() {
   }
 
   testWidgets('học hôm nay: chọn phút, tự chạy hết buổi, bấm Đã học thì về trang lớp', (t) async {
-    Daily.open(grades[3]!, Random(1)).markLearned(Random(2));
+    Daily.open(grades[3]!, Random(1)).markLearned();
     await page(t, '/g/3'); Navigator.of(t.element(find.byType(HomeScreen))).pushNamed('/g/3/day');
     for (var i = 0; i < 20; i++) { await t.pump(const Duration(milliseconds: 50)); }
     await t.tap(find.byKey(const ValueKey('min-10')));
@@ -332,8 +333,8 @@ void main() {
       t.view.physicalSize = size; t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       for (final g in const [1, 2, 6, 9]) {
-        for (var k = 0; k < 14; k++) { Daily.open(grades[g]!, Random(k)).markLearned(Random(k + 5)); }
-        for (final r in ['/g/$g', '/g/$g/day', '/g/$g/parent', if (g < 3) '/g/$g/songs']) {
+        for (var k = 0; k < 14; k++) { Daily.open(grades[g]!, Random(k)).markLearned(); }
+        for (final r in ['/g/$g', '/g/$g/day', '/g/$g/parent', '/g/$g/lessons', if (g < 3) '/g/$g/songs']) {
           await page(t, r);
           expect(t.takeException(), isNull, reason: r);
           final l = find.byType(Scrollable);
@@ -361,6 +362,66 @@ void main() {
     Navigator.of(t.element(find.byType(TeachScreen))).pushNamed('/g/2/today');
     for (var i = 0; i < 20; i++) { await t.pump(const Duration(milliseconds: 50)); }
     expect(find.descendant(of: find.byType(DailyScreen), matching: find.text('Tự dạy bài này')), findsOneWidget);
+    await close(t);
+  });
+
+  test('bấm nghe ở đâu cũng có bản thu, không phụ thuộc giọng của tivi', () {
+    for (final g in grades.values) {
+      final m = Voices.map(g), miss = <String>{};
+      void need(String sound) {
+        if (!sound.startsWith('tts:')) return;
+        final t = sound.substring(4);
+        if (!m.byText.containsKey(t)) { for (final x in sentencesOf(t)) { if (!m.byText.containsKey(x)) miss.add(x); } }
+      }
+      for (final u in g.units) {
+        need('tts:${u.title}'); need(u.letterSound);
+        for (final w in u.words) { need(w.sound); }
+        for (final s in u.sents) { need('tts:${s.$1}'); }
+        for (final x in u.reads) { need('tts:${x.text}'); }
+        for (final t in buildBank(Source.unit(u), g.words, Random(1))) { if (t.sound != null) need(t.sound!); }
+      }
+      expect(miss, isEmpty, reason: 'lớp ${g.no}');
+    }
+  });
+
+  test('danh sách bài: cố định, đủ từ, chọn bài bất kì rồi học tiếp được', () {
+    for (final g in grades.values) {
+      final d = Daily.open(g, Random(3)), w = Stopwatch()..start();
+      final all = [for (var n = 1; n <= d.total; n++) d.lesson(n)];
+      // ignore: avoid_print
+      print('lớp ${g.no}: ${all.length} bài, ${w.elapsedMilliseconds} ms');
+      expect([for (final l in all) l.no], [for (var n = 1; n <= all.length; n++) n]);
+      expect({for (final l in all) ...l.words}, {for (final x in g.words) x.en}, reason: 'lớp ${g.no} sót từ');
+      d.choose(7); expect(d.current.words, all[6].words);
+      d.markLearned(); expect(d.current.no, 8); expect(d.isLearned(7), true); expect(d.isLearned(1), false);
+      final again = Daily.open(g);
+      expect([for (var n = 1; n <= d.total; n++) again.lesson(n).words.join()], [for (final l in all) l.words.join()]);
+      for (var k = 0; k < all.length - 2; k++) { again.markLearned(); }
+      expect({for (final l in again.learned) l.no}.length, all.length - 1);
+      again.markLearned(); expect(again.current.no, all.length + 1);
+    }
+  });
+
+  test('máy đã học từ bản cũ: giữ nguyên bài đã học và bài đang học', () {
+    final g = grades[4]!, r = Random(8), old = <Lesson>[];
+    for (var k = 0; k < 5; k++) { old.add(Daily.compose(g, old, r)); }
+    Progress.instance.write('day/4', {'cur': old[4].json, 'done': [for (final l in old.take(4)) l.json]});
+    final d = Daily.open(g);
+    expect(d.current.json, old[4].json);
+    expect([for (var n = 1; n < 6; n++) d.lesson(n).words.join()], [for (final l in old) l.words.join()]);
+    d.choose(9); d.choose(5);
+    expect(d.current.words, old[4].words);
+  });
+
+  testWidgets('bảng bài học: remote chọn được, bấm ô thì mở đúng bài', (t) async {
+    final d = Daily.open(grades[5]!, Random(1))..markLearned();
+    await page(t, '/g/5/lessons');
+    expect(find.textContaining('Đã học 1/${d.total}'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight); await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    for (var i = 0; i < 20; i++) { await t.pump(const Duration(milliseconds: 50)); }
+    expect(find.text('Bài số 3'), findsOneWidget);
+    expect(Daily.open(grades[5]!).current.no, 3);
     await close(t);
   });
 }

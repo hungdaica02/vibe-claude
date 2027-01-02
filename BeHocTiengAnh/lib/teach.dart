@@ -382,8 +382,13 @@ class VoiceMap {
       for (final x in u.sents) { if (!_rest.containsKey(x.$1)) _add(_rest[x.$1] = rest, w.sentence(x, 0, 1)); }
       for (final x in u.qs) { if (!_rest.containsKey(x[0])) _add(_rest[x[0]] = rest, w.quiz(x, 0, '')); }
       for (final x in u.reads) { if (!_rest.containsKey(x.text)) { for (final s in w.reading(x)) { _add(_rest[x.text] = rest, s); } } }
+      // Tên bài, tên chữ cái và đoạn nghe trong bài tập: để bấm loa ở đâu cũng có bản thu.
+      for (final t in [u.title, u.letter, for (final q in u.qs) if (q[0].contains('=') && q[0].contains('_')) q[0].replaceFirst(RegExp('_+'), q[1]), for (final x in u.sents) ttsOf(x.$1).substring(4), for (final x in u.reads) ...linesOf(x.text)]) {
+        (packs[rest] ??= []).addAll([for (final x in sentencesOf(t)) Say('en', x)]);
+      }
     }
     final shared = {for (final s in packs.values.first) s.id};
+    for (final s in packs.values.first) { if (s.lang == 'en') byText[s.text] = packs.keys.first; }
     for (final e in packs.entries.skip(1)) {
       final had = <String>{};
       e.value.removeWhere((s) => shared.contains(s.id) || !had.add(s.id));

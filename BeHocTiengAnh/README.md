@@ -3,7 +3,7 @@
 Web app Flutter học tiếng Anh lớp 1 đến lớp 9 theo sách Global Success. Mỗi lớp có Bài Học Hôm Nay,
 Ôn Tập Hôm Nay, trò chơi từ vựng, luyện nghe, nói, đọc, viết, cùng sách, phiếu và băng nghe.
 **Tự dạy** (cho tivi): bấm một lần, app tự giảng hết Bài Học Hôm Nay có tiếng; **Tự ôn tập** tự hỏi rồi đọc đáp án từ các bài đã học; cả app dùng được bằng mũi tên, OK, Back của remote.
-**Học hôm nay** chạy cả buổi 10, 20 hoặc 30 phút: ôn bài cũ, dạy bài mới, đố lại. Lớp 1-2 có **Bài hát tự phát**. **Bố mẹ xem** ghi số bài, số từ, ngày học.
+**Học hôm nay** chạy cả buổi 10, 20 hoặc 30 phút: ôn bài cũ, dạy bài mới, đố lại. Lớp 1-2 có **Bài hát tự phát**. **Danh sách bài học** là bảng ô caro: bài đã học tô đậm, chưa học để mờ, bấm ô nào học bài đó. **Bố mẹ xem** ghi số bài, số từ, ngày học.
 Lớp 3-9 có thêm kho đề và phiếu: bấm chọn, gõ vào chỗ trống, chấm điểm câu có đáp án.
 
 Bản web: https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/ (không cần mã)
@@ -63,7 +63,8 @@ Sau đó khoá `book_enc/`. Test `test/teach_test.dart` báo nếu có lời thi
 Giọng: Piper, [VAIS1000](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium) (CC BY 4.0) và LJ Speech (phạm vi công cộng).
 
 Luật soạn bài hằng ngày và lịch ôn (1, 3, 7, 14, 30, 60 ngày) ở `lib/daily.dart`, ngân hàng câu hỏi ở `lib/tasks.dart`.
-Giọng đọc và chấm phát âm dùng tính năng có sẵn của trình duyệt (`lib/speech_web.dart`, `web/index.html`).
+Mọi chỗ bấm nghe đều phát bản thu sẵn trước, thiếu mới nhờ giọng của trình duyệt (nhiều tivi báo có giọng mà đọc không ra tiếng).
+Phát tiếng bằng thẻ audio thường trong `web/index.html`, không dùng Web Audio. Chấm phát âm dùng tính năng của trình duyệt.
 
 Đáp án in sai đã sửa trong `tool/build_tests.py`: đề 1 (a book), đề 3 (câu nghe 1).
 

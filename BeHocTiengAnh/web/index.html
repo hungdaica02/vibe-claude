@@ -57,9 +57,31 @@
         return v.find(x => /en[-_]GB/i.test(x.lang)) || v[0];
       };
       if (S) S.getVoices();
+      // Phát bản thu bằng thẻ audio thường, không qua Web Audio: vài tivi, iPhone gạt im lặng thì Web Audio chạy mà câm.
+      const players = {};
+      const player = k => players[k] || (players[k] = { a: new Audio(), id: 0, url: '' });
+      const BLANK = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+      const open = () => { // lần chạm đầu tiên: mở khoá để sau này app được tự phát tiếng
+        for (const k of ['voice', 'clip', 'sfx']) {
+          const p = player(k);
+          if (!p.id) { p.a.src = BLANK; const r = p.a.play(); if (r) r.catch(() => {}); }
+        }
+      };
+      for (const e of ['pointerup', 'touchend', 'keydown', 'click']) addEventListener(e, open, { capture: true, once: true });
       return {
+        play(k, bytes, type, rate, done) {
+          const p = player(k), id = ++p.id, a = p.a, old = p.url;
+          const end = ok => { if (p.id === id) { p.id++; done(ok); } };
+          a.onended = () => end(true); a.onerror = () => end(false);
+          a.src = p.url = URL.createObjectURL(new Blob([bytes], { type }));
+          if (old) URL.revokeObjectURL(old);
+          a.defaultPlaybackRate = a.playbackRate = rate; a.muted = false; a.volume = 1;
+          const r = a.play(); if (r) r.catch(e => { if (e.name !== 'AbortError') end(false); });
+        },
+        pause(k) { player(k).a.pause(); },
+        resume(k) { const r = player(k).a.play(); if (r) r.catch(() => {}); },
+        stop(k) { const p = player(k); p.id++; p.a.pause(); },
         canListen: !!R,
-        get hasEnglish() { return !!voice(); },
         awake(on) { awake = on; lock(); },
         say(text, rate, done, lang) {
           if (!S) return done();

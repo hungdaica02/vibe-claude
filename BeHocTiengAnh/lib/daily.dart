@@ -27,40 +27,72 @@ class Lesson {
   }
 }
 
-/// Bài học hôm nay của một lớp: bài đang học giữ nguyên cho tới khi bấm "Đã học".
+/// Các bài học của một lớp. Bài đang học giữ nguyên cho tới khi bấm "Đã học" hoặc chọn bài khác trong danh sách.
 class Daily {
   final Grade g;
   Lesson current;
   final List<Lesson> learned;
-  Daily._(this.g, this.current, this.learned);
+  final int _seed, _from; // bài sau số _from + 1 được soạn từ _seed, nên mở lại danh sách vẫn y như cũ
+  final Lesson _first; // bài số _from + 1
+  Daily._(this.g, this.current, this.learned, this._seed, this._from, this._first);
 
   static String _today() => DateTime.now().toIso8601String().substring(0, 10);
 
-  factory Daily.open(Grade g, [Random? r]) {
-    final j = Progress.instance.read('day/${g.no}') as Map<String, dynamic>?;
+  factory Daily.open(Grade g, [Random? random]) {
+    final j = Progress.instance.read('day/${g.no}') as Map<String, dynamic>?, r = random ?? Random();
     final learned = [for (final x in j?['done'] as List? ?? []) Lesson.parse(x as Map<String, dynamic>)];
     final saved = j?['cur'] as Map<String, dynamic>?;
-    if (saved != null) return Daily._(g, Lesson.parse(saved), learned);
-    final d = Daily._(g, compose(g, learned, r ?? Random()), learned);
-    d._save();
-    return d;
+    final cur = saved == null ? compose(g, learned, r) : Lesson.parse(saved);
+    if (j?['seed'] case final int seed) return Daily._(g, cur, learned, seed, j!['from'] as int, Lesson.parse(j['first'] as Map<String, dynamic>));
+    return Daily._(g, cur, learned, r.nextInt(1 << 31), learned.length, cur).._save();
   }
 
-  void _save() => Progress.instance.write('day/${g.no}', {'cur': current.json, 'done': [for (final l in learned) l.json]});
+  void _save() => Progress.instance.write('day/${g.no}',
+      {'cur': current.json, 'done': [for (final l in learned) l.json], 'seed': _seed, 'from': _from, 'first': _first.json});
 
-  /// Đọc lại từ bộ nhớ, sau khi màn khác (Tự dạy) đã chuyển bài.
+  /// Đọc lại từ bộ nhớ, sau khi màn khác (Tự dạy, danh sách bài) đã chuyển bài.
   void reload() {
     final d = Daily.open(g);
     current = d.current;
     learned..clear()..addAll(d.learned);
   }
 
-  void markLearned([Random? r]) {
-    learned.add(current);
+  bool isLearned(int no) => learned.any((l) => l.no == no);
+
+  /// Số bài đủ để học hết từ của lớp; học hết rồi vẫn có thêm bài ôn lại.
+  late final int _enough = () {
+    final words = {for (final w in g.words) w.en}.length;
+    var n = 0;
+    for (var sum = 0; sum < words; n++) { sum += wordCount(g, n); }
+    return n;
+  }();
+  int get total => [_enough, current.no, for (final l in learned) l.no].reduce(max);
+
+  static final _plans = <int, (String, List<Lesson>)>{};
+  Lesson lesson(int no) {
+    for (final l in learned) { if (l.no == no) return l; }
+    if (no == current.no) return current;
+    final key = '$_seed/$_from/${_first.words.join()}';
+    if (_plans[g.no]?.$1 != key) _plans[g.no] = (key, [...([for (final l in learned) if (l.no <= _from) l]..sort((a, b) => a.no.compareTo(b.no))), _first]);
+    final plan = _plans[g.no]!.$2;
+    while (plan.length < no) { plan.add(compose(g, plan, Random(_seed + plan.length))); }
+    return plan[no - 1];
+  }
+
+  /// Chuyển sang học bài số [no].
+  void choose(int no) {
+    if (no == current.no) return;
+    final l = lesson(no);
+    current = Lesson(l.no, _today(), l.words, l.sents, l.qs, l.reads);
+    _save();
+  }
+
+  void markLearned() {
+    if (!isLearned(current.no)) learned.add(current);
     Srs.start(g.no, current.no);
     DayLog.add(g.no, 'learn');
-    current = compose(g, learned, r ?? Random());
-    _save();
+    final left = [for (var n = 1; n <= total; n++) if (!isLearned(n)) n];
+    choose(left.where((n) => n > current.no).firstOrNull ?? left.firstOrNull ?? total + 1);
   }
 
   int get level => levelFor(g.no, learned.length);
@@ -74,10 +106,12 @@ class Daily {
     Progress.instance.write('seen/${g.no}', l.sublist(max(0, l.length - 2000)));
   }
 
+  /// Số từ của bài học sau [n] bài.
+  static int wordCount(Grade g, int n) => min((g.no <= 2 ? 3 : g.no > 5 ? 5 : 4) + n ~/ 4, g.no <= 2 ? 6 : g.no > 5 ? 12 : 10);
+
   /// Soạn bài kế tiếp: rút ngẫu nhiên trong nhóm dễ nhất chưa học, số lượng tăng dần.
   static Lesson compose(Grade g, List<Lesson> learned, Random r) {
     final n = learned.length;
-    final big = g.no > 5;
     Set<String> used(List<String> Function(Lesson) f) => {for (final l in learned) ...f(l)};
 
     List<String> draw(List<(String, double)> all, Set<String> gone, int count, int window) {
@@ -92,7 +126,7 @@ class Daily {
       return [for (final e in out) e.key];
     }
 
-    final count = min((g.no <= 2 ? 3 : big ? 5 : 4) + n ~/ 4, g.no <= 2 ? 6 : big ? 12 : 10);
+    final count = wordCount(g, n);
     final words = draw([
       for (final u in g.units) for (final w in u.words)
         (w.en, u.no * (g.no <= 2 ? 3.0 : 2.0) + w.say.length * .8 + ' '.allMatches(w.say).length * 3 - (w.image == null ? 0 : 3)),

@@ -131,7 +131,7 @@ void main() {
         if (taught.length + l.words.length <= distinct) expect(l.words.where(taught.contains), isEmpty, reason: 'lớp ${g.no} bài ${l.no} lặp từ khi kho còn từ mới');
         taught.addAll(l.words);
         sizes.add(l.words.length); units.add(l.words.map((w) => at[w]!).reduce((x, y) => x + y) / l.words.length);
-        a.markLearned(Random(i));
+        a.markLearned();
         expect(a.current.no, l.no + 1);
       }
       for (var i = 1; i < sizes.length; i++) { expect(sizes[i] - sizes[i - 1], inInclusiveRange(0, 1)); }
@@ -145,7 +145,7 @@ void main() {
 
   test('ôn tập: đúng số câu, chỉ từ bài đã học, lần sau ra câu khác', () {
     final g = grades[3]!, d = Daily.open(g, Random(1));
-    for (var i = 0; i < 3; i++) { d.markLearned(Random(i)); }
+    for (var i = 0; i < 3; i++) { d.markLearned(); }
     final words = {for (final l in d.learned) ...l.words}, sents = {for (final l in d.learned) ...l.sents};
     for (final n in [1, 7, 10, 50, 200]) { expect(reviewTasks(d, n, Random(n)).length, n); }
     final first = reviewTasks(d, 20, Random(1));

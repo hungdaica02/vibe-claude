@@ -1,5 +1,10 @@
+import 'dart:typed_data';
+
 bool get canListen => false;
-bool get hasEnglish => false;
+void play(String player, Uint8List bytes, String type, double rate, void Function(bool ok) done) => done(false);
+void pause(String player) {}
+void resume(String player) {}
+void stop(String player) {}
 void awake(bool on) {}
 void say(String text, double rate, void Function() done, [String lang = 'en']) => done();
 void hush() {}

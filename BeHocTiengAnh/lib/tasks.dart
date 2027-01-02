@@ -36,6 +36,7 @@ class Source {
 }
 
 final _vietnamese = RegExp('[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]', caseSensitive: false);
+Iterable<String> linesOf(String passage) => RegExp(r'[^.!?]+[.!?]').allMatches(passage).map((m) => m[0]!.trim());
 String ttsOf(String s) => 'tts:${s.replaceAll(RegExp('_+'), ' ')}';
 
 /// Chữ thường, bỏ dấu câu, để chấm bài gõ và bài nói.
@@ -115,7 +116,7 @@ List<Task> buildBank(Source s, List<Word> pool, Random r) {
       out.add(Task(Skill.doc, Kind.choose, 2, 'rd|${p.text}|${q[0]}', q[0], q[1], passage: p.text, options: [...q.skip(1)]..shuffle(r)));
       out.add(Task(Skill.nghe, Kind.choose, 3, 'rn|${p.text}|${q[0]}', 'Nghe đoạn văn: ${q[0]}', q[1], sound: 'tts:${p.text}', options: [...q.skip(1)]..shuffle(r), hint: p.text));
     }
-    for (final line in RegExp(r'[^.!?]+[.!?]').allMatches(p.text).map((m) => m[0]!.trim())) {
+    for (final line in linesOf(p.text)) {
       final n = orderTokens(line).length;
       if (n > 3 && n < 13 && s.sents.every((x) => x.$1 != line)) out.add(Task(Skill.noi, Kind.speak, n > 7 ? 3 : 2, 'nd|$line', line, line, sound: ttsOf(line)));
     }

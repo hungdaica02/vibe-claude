@@ -25,7 +25,7 @@ class TeachScreen extends StatefulWidget {
 
 class TeachScreenState extends State<TeachScreen> {
   late final day = Daily.open(widget.g);
-  late final Lesson lesson = widget.past == null ? day.current : day.learned[widget.past! - 1];
+  late final Lesson lesson = widget.past == null ? day.current : day.lesson(widget.past!);
   bool get reviewing => widget.review != null;
   bool get empty => reviewing && day.learned.isEmpty;
   late Review? quiz = _newQuiz();

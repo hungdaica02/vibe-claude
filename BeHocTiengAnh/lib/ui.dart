@@ -77,7 +77,8 @@ class RemoteTap extends StatefulWidget {
   final VoidCallback onTap;
   final double radius;
   final Widget child;
-  const RemoteTap({super.key, required this.onTap, required this.radius, required this.child});
+  final bool autofocus;
+  const RemoteTap({super.key, required this.onTap, required this.radius, required this.child, this.autofocus = false});
   @override
   State<RemoteTap> createState() => _RemoteTapState();
 }
@@ -86,6 +87,7 @@ class _RemoteTapState extends State<RemoteTap> {
   bool lit = false;
   @override
   Widget build(BuildContext context) => FocusableActionDetector(
+        autofocus: widget.autofocus,
         onShowFocusHighlight: (v) { if (mounted) setState(() => lit = v); },
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) { widget.onTap(); return null; }),

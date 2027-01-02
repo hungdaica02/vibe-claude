@@ -66,6 +66,8 @@ class _Header extends StatelessWidget {
             _Quick('Tự ôn tập', 'headphone', const Color(0xFF2E9E6B), '/g/$n/teach/review', tall: true)),
         pair(_Quick('Bài Học Hôm Nay', 'sun_with_face', const Color(0xFFFF8A3D), '/g/$n/today', tall: true),
             _Quick('Ôn Tập Hôm Nay', 'crown', const Color(0xFFF0307F), '/g/$n/review', tall: true)),
+        Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity,
+            child: _Quick('Danh sách bài học', 'trophy', const Color(0xFF2F7DD1), '/g/$n/lessons', tall: true))),
         pair(_Quick('Sticker của bé', 'ribbon', const Color(0xFFB388FF), '/stickers'),
             n == 1 ? const _Quick('Cuốn sách', 'books', Color(0xFF4DB6E8), '/book')
                 : g.audio.isEmpty ? _Quick('Sách và phiếu', 'books', const Color(0xFF4DB6E8), '/g/$n/papers') : _Quick('Băng nghe', 'headphone', const Color(0xFF4DB6E8), '/g/$n/audio')),

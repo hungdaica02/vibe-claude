@@ -5,6 +5,7 @@ import '../daily.dart';
 import '../data.dart';
 import '../state.dart';
 import '../tasks.dart';
+import '../teach.dart';
 import '../ui.dart';
 import 'task.dart';
 
@@ -22,10 +23,17 @@ class DailyScreen extends StatefulWidget {
 class DailyScreenState extends State<DailyScreen> {
   late final day = Daily.open(widget.g);
   final scroll = ScrollController();
-  Lesson get lesson => widget.past == null ? day.current : day.learned[widget.past! - 1];
+  Lesson get lesson => widget.past == null ? day.current : day.lesson(widget.past!);
   bool get old => widget.past != null;
   @override
+  void didChangeDependencies() { super.didChangeDependencies(); _voices(); }
+  @override
   void dispose() { scroll.dispose(); super.dispose(); }
+
+  /// Tải sẵn bản thu của bài, để bấm vào từ là nghe ngay.
+  void _voices() {
+    if (Sound.enabled) Voices.load(DefaultAssetBundle.of(context), Voices.map(widget.g).of(lesson)).catchError((Object e) => debugPrint('Chưa tải được bản thu: $e'));
+  }
 
   Future<void> learned() async {
     final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
@@ -39,6 +47,7 @@ class DailyScreenState extends State<DailyScreen> {
     Sound.stop(); Sound.sfx('win');
     Progress.instance.complete('day/${widget.g.no}/${lesson.no}');
     setState(day.markLearned);
+    _voices();
     if (scroll.hasClients) scroll.jumpTo(0);
   }
 
@@ -63,6 +72,10 @@ class DailyScreenState extends State<DailyScreen> {
               Sound.stop();
               Navigator.pushNamed(context, '/g/${widget.g.no}/teach${old ? '/${l.no}' : ''}').then((_) { if (mounted && !old) setState(day.reload); });
             })),
+            if (!old) Padding(padding: const EdgeInsets.only(top: 14), child: Center(child: BigButton('Chọn bài khác', art: 'books', color: const Color(0xFF4DB6E8), onTap: () {
+              Sound.stop();
+              Navigator.pushNamed(context, '/g/${widget.g.no}/lessons');
+            }))),
             _title('books', '1. Từ mới', 'Chạm vào từ để nghe'),
             LayoutBuilder(builder: (_, b) {
               final cols = b.maxWidth > 560 ? 2 : 1;
