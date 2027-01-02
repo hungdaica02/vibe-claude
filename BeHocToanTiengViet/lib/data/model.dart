@@ -125,3 +125,17 @@ T one<T>(Random r, List<T> l) => l[r.nextInt(l.length)];
 /// Số ngẫu nhiên từ [a] đến [b], tính cả hai đầu.
 int rnd(Random r, int a, int b) => a + r.nextInt(b - a + 1);
 String cap(String s) => s[0].toUpperCase() + s.substring(1);
+
+/// Ngẫu nhiên cho kết quả giống hệt nhau trên mọi máy: file mp3 được tạo sẵn cho đúng các câu này.
+class SameRandom implements Random {
+  int _s;
+  SameRandom(String seed) : _s = seed.codeUnits.fold(7, (a, c) => (a * 131 + c) % 2147483647);
+  SameRandom.at(this._s);
+  int get state => _s;
+  @override
+  int nextInt(int max) { _s = (_s * 48271 + 11) % 2147483647; return (_s ~/ 64) % max; }
+  @override
+  double nextDouble() => nextInt(1 << 24) / (1 << 24);
+  @override
+  bool nextBool() => nextInt(2) == 1;
+}

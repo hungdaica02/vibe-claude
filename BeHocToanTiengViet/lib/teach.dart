@@ -1,20 +1,9 @@
 import 'dart:math';
+import 'data/bank_seeds.dart';
 import 'data/lessons.dart';
 import 'data/model.dart';
 import 'data/teach_talk.dart';
 import 'data/viet_word.dart';
-
-/// Ngẫu nhiên cho kết quả giống hệt nhau trên mọi máy: file mp3 được tạo sẵn cho đúng các câu này.
-class SameRandom implements Random {
-  int _s;
-  SameRandom(String seed) : _s = seed.codeUnits.fold(7, (a, c) => (a * 131 + c) % 2147483647);
-  @override
-  int nextInt(int max) { _s = (_s * 48271 + 11) % 2147483647; return (_s ~/ 64) % max; }
-  @override
-  double nextDouble() => nextInt(1 << 24) / (1 << 24);
-  @override
-  bool nextBool() => nextInt(2) == 1;
-}
 
 enum Part { hello, tip, ask, recap, bye }
 
@@ -60,33 +49,50 @@ String answerSay(Lesson l, Q q) {
 }
 
 /// Các câu làm mẫu của bài: luôn là những câu này, từ dễ đến khó, không hỏi trùng.
-List<Q> sampleQs(Lesson l) {
-  final all = [for (final i in practiceSet(l, 15, SameRandom(l.id), base: true)) i.q], seen = <String>{}, out = <Q>[];
+List<Q> sampleQs(Lesson l) => _bank(l).$2;
+List<Item> _samples(Lesson l) {
+  final all = practiceSet(l, 15, SameRandom(l.id), base: true), seen = <String>{}, out = <Item>[];
   for (var k = 0; k < 5; k++) {
-    for (final q in all.skip(k * all.length ~/ 5).take((all.length / 5).ceil())) {
-      if (seen.add('${q.spoken}|${q.answer}')) { out.add(q); break; }
+    for (final i in all.skip(k * all.length ~/ 5).take((all.length / 5).ceil())) {
+      if (seen.add('${i.q.spoken}|${i.q.answer}')) { out.add(i); break; }
     }
   }
   return out;
 }
 
-final _banks = <String, List<Q>>{};
+final _banks = <String, (List<Q>, List<Q>)>{};
 /// Bài âm, vần: giọng tạm đọc chưa chuẩn âm nên không dùng.
 bool onlyBestVoice(Lesson l) => l.subject == Subject.tv && l.stage <= 6;
 const practiceSize = 30; // số câu một lượt luyện tập
 const exampleSize = 5, exerciseSize = 20; // số ví dụ và bài tập trong một buổi tự dạy
 /// Kho câu có tiếng thu sẵn của bài: khoảng 25 câu gồm cả các câu làm mẫu, từ dễ đến khó.
-List<Q> bankQs(Lesson l) => _banks.putIfAbsent(l.id, () {
-      String id(Q q) => '${q.spoken}|${q.answer}';
-      final base = sampleQs(l), seen = {for (final q in base) id(q)}, parts = base.length;
-      List<List<Q>> cut(List<Item> all, int n) => [for (var k = 0; k < parts; k++) all.skip(k * all.length ~/ parts).take(all.length ~/ parts).map((i) => i.q).where((q) => seen.add(id(q))).take(n).toList()];
+List<Q> bankQs(Lesson l) => _bank(l).$1;
+
+/// (kho câu, các câu làm mẫu). Chọn kho phải thử hàng nghìn câu nên rất chậm trên tivi:
+/// [bankSeeds] ghi sẵn từng câu được chọn, ở đây chỉ dựng lại. Test "công thức kho câu" tạo và kiểm tra file đó.
+(List<Q>, List<Q>) _bank(Lesson l) => _banks.putIfAbsent(l.id, () {
+      final s = bankSeeds[l.id] ?? makeSeeds(l), gens = l.all, all = <Q>[], first = <Q>[];
+      for (var k = 0; k < s.length; k += 2) {
+        final q = gens[s[k].abs() - 1](SameRandom.at(s[k + 1]));
+        all.add(q);
+        if (s[k] < 0) first.add(q);
+      }
+      return (all, first);
+    });
+
+/// Mỗi câu hai số: dạng câu tính từ 1 (âm nếu là câu làm mẫu), trạng thái ngẫu nhiên.
+List<int> makeSeeds(Lesson l) => [for (final (i, sample) in _choose(l)) ...[sample ? -i.gen - 1 : i.gen + 1, i.seed]];
+List<(Item, bool)> _choose(Lesson l) {
+      String id(Item i) => '${i.q.spoken}|${i.q.answer}';
+      final base = _samples(l), seen = {for (final q in base) id(q)}, parts = base.length;
+      List<List<Item>> cut(List<Item> all, int n) => [for (var k = 0; k < parts; k++) all.skip(k * all.length ~/ parts).take(all.length ~/ parts).where((q) => seen.add(id(q))).take(n).toList()];
       final old = cut(practiceSet(l, 60, SameRandom('${l.id}+'), base: true), 2);
       final more = cut(practiceSet(l, 200, SameRandom('${l.id}++')), 99), need = exampleSize + exerciseSize - parts - old.fold(0, (a, x) => a + x.length);
       // Chia đều phần còn thiếu cho các mức khó; mức nào hết câu thì lấy bù ở mức khác.
       final take = List.filled(parts, 0);
       for (var left = need, moved = true; left > 0 && moved;) { moved = false; for (var k = 0; k < parts && left > 0; k++) { if (take[k] < more[k].length) { take[k]++; left--; moved = true; } } }
-      return [for (var k = 0; k < parts; k++) ...[base[k], ...old[k], ...more[k].take(take[k])]];
-    });
+      return [for (var k = 0; k < parts; k++) ...[(base[k], true), for (final q in old[k].followedBy(more[k].take(take[k]))) (q, false)]];
+}
 
 /// Tên các file tiếng đã thu (từ times.json); null là chưa biết, coi như đủ.
 Set<String>? recorded;
@@ -129,13 +135,9 @@ void _ask(List<Beat> out, Page p, Q q, Set<String> told) {
   if (_sameWhy(l, q)) { out.add(Beat(p, 'Bé trả lời đúng không nào?', 2, answer: true)); } else { out.add(Beat(p, teachSay(l, q.why), 2.5, answer: true, show: q.why)); }
 }
 
-/// Kịch bản dạy trọn một bài.
-List<Beat> teachLesson(Lesson l) {
-  final out = <Beat>[], talk = l.talk ?? teachTalk[l.id], n = l.tips.length;
-  final hello = Page(Part.hello, l, 'Bài học hôm nay');
-  out.add(Beat(hello, teachSay(l, 'Chào bé yêu! Hôm nay cô và bé cùng học bài: ${l.title}.'), 1.5, show: 'Chào bé yêu! Hôm nay cô và bé cùng học bài: ${l.title}.'));
-  out.add(Beat(hello, 'Bé ngồi ngay ngắn, nhìn lên màn hình và lắng nghe cô nhé.', 2));
-  final told = <String>{};
+/// Cô giảng từng thẻ.
+void _tips(List<Beat> out, Lesson l, List<String>? talk, Set<String> told) {
+  final n = l.tips.length;
   for (final (i, t) in l.tips.indexed) {
     final p = Page(Part.tip, l, 'Phần ${i + 1} trên $n', tip: t), story = t.fig is StoryFig;
     if (story) told.add((t.fig as StoryFig).title);
@@ -155,6 +157,22 @@ List<Beat> teachLesson(Lesson l) {
     }
     out.add(Beat(p, tipSay(l, t), 3.5, show: story ? 'Bé đọc cùng cô' : 'Bé nhắc theo cô nhé'));
   }
+}
+/// Phần giảng đã thu đủ tiếng chưa. Không dựng cả bài vì bảng bài học hỏi cho hàng chục bài một lúc.
+bool tipsHeard(Lesson l) {
+  final out = <Beat>[];
+  _tips(out, l, l.talk ?? teachTalk[l.id], {});
+  return out.every((b) => heard(b.say));
+}
+
+/// Kịch bản dạy trọn một bài.
+List<Beat> teachLesson(Lesson l) {
+  final out = <Beat>[], talk = l.talk ?? teachTalk[l.id];
+  final hello = Page(Part.hello, l, 'Bài học hôm nay');
+  out.add(Beat(hello, teachSay(l, 'Chào bé yêu! Hôm nay cô và bé cùng học bài: ${l.title}.'), 1.5, show: 'Chào bé yêu! Hôm nay cô và bé cùng học bài: ${l.title}.'));
+  out.add(Beat(hello, 'Bé ngồi ngay ngắn, nhìn lên màn hình và lắng nghe cô nhé.', 2));
+  final told = <String>{};
+  _tips(out, l, talk, told);
   final (show, work) = lessonQs(l);
   // Ví dụ: cô đọc đề rồi giải luôn.
   for (final (i, q) in show.indexed) {

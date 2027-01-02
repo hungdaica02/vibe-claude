@@ -34,7 +34,7 @@ class _PathScreenState extends State<PathScreen> {
 
   /// Bài đã thu đủ lời giảng chưa (trên tivi, bài chưa thu chỉ có chữ và hình).
   final _voice = <String, bool>{};
-  bool _hasVoice(Lesson l) => t.recorded != null && (_voice[l.id] ??= t.teachLesson(l).where((b) => b.page.part == t.Part.tip).every((b) => t.heard(b.say)));
+  bool _hasVoice(Lesson l) => t.recorded != null && (_voice[l.id] ??= t.tipsHeard(l));
 
   String get _name => subjectAt(s, grade);
 

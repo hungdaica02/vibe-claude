@@ -23,13 +23,14 @@ Lesson? pickNext(Subject s, Set<String> learned, int start, Random r) {
 class Item {
   final Lesson lesson;
   final Q q;
-  const Item(this.lesson, this.q);
+  final int gen, seed; // dạng câu (thứ tự trong lesson.all) và trạng thái ngẫu nhiên lúc ra câu: đủ để dựng lại đúng câu này
+  const Item(this.lesson, this.q, [this.gen = 0, this.seed = 0]);
 }
 
-Item? _fresh(Lesson l, Gen Function() gen, Set<String> seen, Random r) {
+Item? _fresh(Lesson l, List<Gen> gens, int Function() gen, Set<String> seen, Random r) {
   for (var i = 0; i < 30; i++) {
-    final q = gen()(r);
-    if (seen.add(q.key)) return Item(l, q);
+    final g = gen(), seed = r is SameRandom ? r.state : 0, q = gens[g](r);
+    if (seen.add(q.key)) return Item(l, q, g, seed);
   }
   return null;
 }
@@ -39,7 +40,7 @@ List<Item> practiceSet(Lesson l, int n, Random r, {bool base = false}) {
   final seen = <String>{}, gens = base ? l.gens : l.all;
   return [
     for (var i = 0; i < n; i++)
-      _fresh(l, () => gens[i * gens.length ~/ n], seen, r) ?? _fresh(l, () => one(r, gens), seen, r),
+      _fresh(l, gens, () => i * gens.length ~/ n, seen, r) ?? _fresh(l, gens, () => r.nextInt(gens.length), seen, r),
   ].nonNulls.toList();
 }
 
@@ -56,7 +57,7 @@ List<Item> reviewSet(List<Lesson> learned, int n, double Function(Lesson) weight
   }
   for (var tries = 0; out.length < n && tries < n * 20; tries++) {
     final l = tries < first.length ? first[tries] : draw();
-    final it = _fresh(l, () => one(r, l.all), seen, r);
+    final gens = l.all, it = _fresh(l, gens, () => r.nextInt(gens.length), seen, r);
     if (it != null) out.add(it);
   }
   // Ít bài đã học mà xin nhiều câu: hết câu mới thì cho lặp lại.
