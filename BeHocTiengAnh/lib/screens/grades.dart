@@ -141,7 +141,7 @@ class _GradeUnitScreenState extends State<GradeUnitScreen> {
                   Squishy(
                     radius: 18, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), label: w.en, onTap: () => Sound.play(w.sound),
                     child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 260), child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (w.image != null) ...[SizedBox(width: 42, height: 42, child: WordPicture(w)), const SizedBox(width: 8)],
+                      if (w.drawing != null) ...[SizedBox(width: 42, height: 42, child: WordPicture(w, hint: true)), const SizedBox(width: 8)],
                       Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(w.en, style: const TextStyle(fontFamily: 'Andika', fontSize: 19, height: 1.2, color: ink)),
                         Text(w.vi, style: const TextStyle(fontSize: 15, height: 1.2, color: Color(0xFF8A6F98))),

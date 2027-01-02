@@ -20,7 +20,11 @@ class Say {
   const Say.vi(String t, {int wait = 600, int mark = -1, Cue cue = Cue.talk}) : this('vi', t, wait: wait, mark: mark, cue: cue);
   const Say.rest(int wait, {int mark = -1, Cue cue = Cue.turn}) : this('', '', wait: wait, mark: mark, cue: cue);
   String get id => clipId(lang, text);
+  /// Ước lượng thời gian đọc và nghỉ, tính bằng mili giây.
+  int get ms => (text.isEmpty ? 0 : (450 + text.length * 72) ~/ rate) + wait;
 }
+
+int stepsMs(List<TeachStep> l) => l.fold(0, (a, s) => a + s.says.fold(0, (b, x) => b + x.ms));
 
 /// Mã của một lời đọc: FNV-1a 32 bit, tính được đúng cả trên web (số nguyên 53 bit).
 String clipId(String lang, String text) {
@@ -228,7 +232,8 @@ class TeachWriter {
       ]);
 
   /// Bài ôn tự chạy: rút [count] câu từ các bài đã học, câu chưa gặp ra trước.
-  Review review(List<Lesson> learned, int count, Set<String> seen, Random r) {
+  /// Bài trong [due] (đến hạn theo lịch nhớ) được hỏi trước.
+  Review review(List<Lesson> learned, int count, Set<String> seen, Random r, {Set<int> due = const {}}) {
     final s = Source.all([for (final l in learned) l.source(g)]);
     final words = s.words.where((w) => _speakable(w.vi)).toList();
     final near = {for (final w in words) w: [for (final o in words) if (o.say.toLowerCase() != w.say.toLowerCase() && spokenVi(o.vi) != spokenVi(w.vi)) o]};
@@ -240,15 +245,45 @@ class TeachWriter {
       for (final x in s.sents) ('s|${x.$1}', x.$1, (i) => recall(x, i)),
       for (final q in s.qs) ('q|${q[0]}', q[0], (i) => quiz(q, i, 'Ôn tập')),
     ]..shuffle(r);
-    // Câu chưa gặp lên trước, rồi tránh hỏi một từ hai lần khi còn từ khác.
+    final from = <String, int>{}; // câu này thuộc bài nào, ưu tiên bài đến hạn
+    for (final l in [...learned.where((l) => !due.contains(l.no)), ...learned.where((l) => due.contains(l.no))]) {
+      for (final k in [...l.words, ...l.sents, ...l.qs]) { from[k] = l.no; }
+    }
+    bool urgent((String, String, TeachStep Function(int)) x) => due.contains(from[x.$2]);
+    // Bài đến hạn trước, rồi câu chưa gặp lên trước, rồi tránh hỏi một từ hai lần khi còn từ khác.
     final asked = <String>{}, first = <(String, String, TeachStep Function(int))>[], later = <(String, String, TeachStep Function(int))>[];
-    for (final x in [...pool.where((x) => !seen.contains(x.$1)), ...pool.where((x) => seen.contains(x.$1))]) { (asked.add(x.$2) ? first : later).add(x); }
+    for (final x in [for (final u in [true, false]) for (final s in [false, true]) ...pool.where((x) => urgent(x) == u && seen.contains(x.$1) == s)]) { (asked.add(x.$2) ? first : later).add(x); }
     final picks = [...first, ...later].take(count).toList()..shuffle(r);
     return Review([
       _title('Ôn tập', 'crown', '${picks.length} câu từ ${learned.length} bài đã học', [Say.vi(_reviewHello), Say.vi(_reviewHow, wait: 900)]),
       for (final (i, x) in picks.indexed) x.$3(i),
       _title('Ôn xong rồi!', 'glowing_star', '${picks.length} câu', [Say.vi(_reviewEnd)]),
-    ], [for (final x in picks) x.$1]);
+    ], [for (final x in picks) x.$1], {for (final x in picks) ?from[x.$2]});
+  }
+
+  static const _quizNow = 'Bây giờ mình đố lại bài vừa học nhé.', _onceMore = 'Mình học lại bài hôm nay một lần nữa nhé.';
+
+  /// Một buổi học liền mạch khoảng [minutes] phút: ôn bài cũ, học bài hôm nay, đố lại bài vừa học.
+  /// Bài hôm nay luôn dạy đủ, kể cả khi dài hơn thời gian đã chọn.
+  Review session(Lesson today, List<Lesson> learned, int minutes, Set<String> seen, Set<int> due, Random r) {
+    final budget = minutes * 60000, lesson = script(today), end = lesson.removeLast();
+    var left = budget - stepsMs(lesson) - stepsMs([end]);
+    final steps = <TeachStep>[];
+    Review? warm;
+    if (learned.isNotEmpty) {
+      warm = review(learned, (left * .6 / 21000).round().clamp(3, 60), seen, r, due: due);
+      steps..add(_title('Ôn bài cũ', 'crown', '${warm.ids.length} câu', [Say.vi(_reviewHello), Say.vi(_reviewHow, wait: 900)]))..addAll(warm.steps.sublist(1, warm.steps.length - 1));
+      left -= stepsMs(steps);
+    }
+    steps.addAll(lesson);
+    List<TeachStep> quizzes(int ms) => (review([today], max(3, (ms / 21000).round()), const {}, r).steps..removeAt(0)..removeLast());
+    final more = quizzes(min(left, 420000));
+    steps..add(_title('Đố lại bài mới', 'magic_wand', '${more.length} câu', const [Say.vi(_quizNow)]))..addAll(more);
+    left -= stepsMs(more);
+    if (left > stepsMs(lesson) * .8) {
+      steps..add(_title('Học lại lần nữa', 'books', 'Bài số ${today.no}', const [Say.vi(_onceMore)]))..addAll(lesson.skip(1));
+    }
+    return Review([...steps, end], warm?.ids ?? const [], warm?.lessons ?? const {});
   }
   /// Hai từ gây nhiễu, không trùng chữ hay nghĩa với nhau.
   static List<Word> _few(List<Word> l, Random r) {
@@ -306,7 +341,7 @@ class TeachWriter {
         Say.vi(_hello(numbered + 1)),
         for (var n = 1; n <= 12; n++) ...[Say.vi(_count('từ mới', n)), Say.vi(_count('mẫu câu', n)), Say.vi('Từ số $n.')],
         for (var i = 0; i <= counted; i++) _no(i),
-        for (final t in [_askWord, _askMeaning, _askSay, _reviewHello, _reviewHow, _reviewEnd]) Say.vi(t),
+        for (final t in [_askWord, _askMeaning, _askSay, _reviewHello, _reviewHow, _reviewEnd, _quizNow, _onceMore]) Say.vi(t),
         for (var i = 0; i < 4; i++) for (final x in const ['từ mới', 'mẫu câu', 'bài đọc', 'luyện tập']) Say.vi(_part(i, x)),
         for (var c = 65; c < 91; c++) Say('en', String.fromCharCode(c)),
         // Lời cố định lấy từ chính các màn đã soạn, trừ phần riêng của từng bài.
@@ -322,7 +357,8 @@ class TeachWriter {
 class Review {
   final List<TeachStep> steps;
   final List<String> ids;
-  const Review(this.steps, this.ids);
+  final Set<int> lessons; // các bài có câu được hỏi
+  const Review(this.steps, this.ids, this.lessons);
 }
 
 /// Các gói giọng: mỗi gói gồm lời của khoảng 40 từ, hoặc của câu, bài đọc, câu hỏi trong một bài.

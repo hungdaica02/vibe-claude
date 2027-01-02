@@ -60,6 +60,8 @@ class _Header extends StatelessWidget {
           ),
           const StarBadge(),
         ]),
+        Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity,
+            child: _Quick('Học hôm nay: tự chạy cả buổi', 'glowing_star', const Color(0xFFD6336C), '/g/$n/day', tall: true))),
         pair(_Quick('Tự dạy', 'microphone', const Color(0xFF8E5BE8), '/g/$n/teach', tall: true),
             _Quick('Tự ôn tập', 'headphone', const Color(0xFF2E9E6B), '/g/$n/teach/review', tall: true)),
         pair(_Quick('Bài Học Hôm Nay', 'sun_with_face', const Color(0xFFFF8A3D), '/g/$n/today', tall: true),
@@ -71,6 +73,8 @@ class _Header extends StatelessWidget {
         else if (n == 2) Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity, child: _Quick('Sách, phiếu bài tập và đề', 'books', const Color(0xFF4DBFA5), '/g/$n/papers')))
         else if (g.audio.isEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity, child: _Quick('Kho đề và phiếu', 'trophy', const Color(0xFF4DBFA5), '/g/$n/exams')))
         else pair(_Quick('Sách và vở', 'books', const Color(0xFF4DBFA5), '/g/$n/papers'), _Quick('Kho đề, phiếu', 'trophy', const Color(0xFFFF9E80), '/g/$n/exams')),
+        if (n <= 2) pair(_Quick('Bài hát tự phát', 'musical_notes', const Color(0xFFEC6EAD), '/g/$n/songs'), _Quick('Bố mẹ xem', 'books', const Color(0xFF6C8AE4), '/g/$n/parent'))
+        else Padding(padding: const EdgeInsets.only(top: 14), child: SizedBox(width: double.infinity, child: _Quick('Bố mẹ xem', 'books', const Color(0xFF6C8AE4), '/g/$n/parent'))),
       ]),
     );
   }

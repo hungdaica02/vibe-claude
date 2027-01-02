@@ -4,10 +4,13 @@ import 'package:flutter/services.dart';
 
 class Word {
   final String en, ipa, vi;
+  final String? hint; // hình gợi ý: chỉ hiện cạnh nghĩa, không dùng để đố
   final String? pic; // hình trong assets/, chỉ cho từ nạp từ data.json
   final bool own; // từ của lớp 1, có sẵn hình và file đọc
-  const Word(this.en, this.ipa, this.vi) : pic = null, own = true;
-  const Word.doc(this.en, this.ipa, this.vi, [this.pic]) : own = false;
+  const Word(this.en, this.ipa, this.vi) : pic = null, hint = null, own = true;
+  const Word.doc(this.en, this.ipa, this.vi, [this.pic, this.hint]) : own = false;
+  /// Hình để xem khi có nghĩa bên cạnh.
+  String? get drawing => image ?? (hint == null ? null : 'assets/$hint');
   String get key => en.replaceAll(' ', '_');
   String? get image => own ? 'assets/book/words/$key.jpg' : pic == null ? null : 'assets/$pic';
 
@@ -313,7 +316,7 @@ class Grade {
         continue;
       }
       list.add(Unit(u['no'] as int, u['title'] as String, u['vi'] as String, u['letter'] as String, u['art'] as String, 0, 0,
-          [for (final s in sents) s.$1], [for (final w in rows(u['words'])) Word.doc(w[0], w[1], w[2], w.length > 3 ? w[3] : null)],
+          [for (final s in sents) s.$1], [for (final w in rows(u['words'])) Word.doc(w[0], w[1], w[2], w.length > 3 && w[3].isNotEmpty ? w[3] : null, w.length > 4 ? w[4] : null)],
           grade: no, sents: sents, qs: rows(u['qs']), reads: reads, tracks: heard['${u['no']}'] ?? const []));
     }
     final docs = <Collection>[];

@@ -78,7 +78,7 @@ class DailyScreenState extends State<DailyScreen> {
             Center(child: BigButton('Làm bài tập', art: 'magic_wand', color: const Color(0xFFB388FF), onTap: () {
               Sound.stop();
               Navigator.push(context, MaterialPageRoute<void>(builder: (_) => TaskScreen(
-                title: 'Luyện tập bài ${l.no}', make: () => lessonTasks(day, l), onFinish: day.markSeen)));
+                title: 'Luyện tập bài ${l.no}', make: () => lessonTasks(day, l), onFinish: (t) { day.markSeen(t); DayLog.add(widget.g.no, 'task', t.length); })));
             })),
             const SizedBox(height: 30),
             if (!old) _box(Colors.white, Column(children: [
@@ -117,7 +117,7 @@ class DailyScreenState extends State<DailyScreen> {
   Widget _word(Word w) => Squishy(
         label: w.en, radius: 22, padding: const EdgeInsets.all(10), onTap: () => Sound.play(w.sound),
         child: Row(children: [
-          if (w.image != null) ...[SizedBox(width: 72, height: 72, child: WordPicture(w)), const SizedBox(width: 12)],
+          if (w.drawing != null) ...[SizedBox(width: 72, height: 72, child: WordPicture(w, hint: true)), const SizedBox(width: 12)],
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(w.en, style: _andika.copyWith(fontSize: 24, height: 1.2)),
             if (w.ipa.isNotEmpty) Text('/${w.ipa.replaceAll('/', '')}/', style: _andika.copyWith(fontSize: 15, color: const Color(0xFFAB8BBB))),
@@ -170,7 +170,7 @@ class ReviewScreenState extends State<ReviewScreen> {
   void dispose() { box.dispose(); super.dispose(); }
 
   void start() => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => TaskScreen(
-      title: 'Ôn Tập Hôm Nay', tint: const Color(0xFFA8E6CF), make: () => reviewTasks(day, count), doneKey: 'review${widget.g.no}/${day.learned.length}', onFinish: day.markSeen)));
+      title: 'Ôn Tập Hôm Nay', tint: const Color(0xFFA8E6CF), make: () => reviewTasks(day, count), doneKey: 'review${widget.g.no}/${day.learned.length}', onFinish: (t) { day.markSeen(t); DayLog.add(widget.g.no, 'task', t.length); })));
 
   @override
   Widget build(BuildContext context) {

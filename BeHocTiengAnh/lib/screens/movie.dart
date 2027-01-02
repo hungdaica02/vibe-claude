@@ -1,13 +1,18 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../data.dart';
+import '../remote.dart';
+import '../speech.dart' as speech;
 import '../state.dart';
 import '../ui.dart';
 
 /// "Phim" hoạt hình dựng trong app: hình từ vựng nhảy múa theo bài vè, bài hát của sách.
 class MovieScreen extends StatefulWidget {
   final Unit u;
-  const MovieScreen(this.u, {super.key});
+  /// Có danh sách này thì tự phát hết bài vè, bài hát của các bài, không cần bấm.
+  final List<Unit>? all;
+  const MovieScreen(this.u, {super.key, this.all});
   @override
   State<MovieScreen> createState() => _MovieScreenState();
 }
@@ -16,7 +21,25 @@ class _MovieScreenState extends State<MovieScreen> with TickerProviderStateMixin
   late final clock = AnimationController.unbounded(vsync: this);
   late final curtain = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
   bool started = false;
-  Unit get u => widget.u;
+  int at = 0; // bài đang phát: chẵn là bài vè, lẻ là bài hát
+  Timer? next;
+  List<Unit>? get all => widget.all;
+  Unit get u => all == null ? widget.u : all![at ~/ 2];
+
+  void _song(int i) {
+    next?.cancel();
+    setState(() => at = i % (all!.length * 2));
+    start(at.isEven ? 1 : 4);
+    // Bài nào không tải được thì bỏ qua, không để màn hình đứng im.
+    next = Timer(const Duration(seconds: 25), () { if (mounted && Sound.playing.value == null) _song(at + 1); });
+  }
+  void _pause() {
+    if (!started) return _song(at);
+    final a = u.trackAt(at.isEven ? 1 : 4);
+    if (Sound.playing.value != a) return _song(at);
+    Sound.toggle(a);
+    setState(() => Sound.paused.value ? clock.stop() : clock.animateTo(600, duration: Duration(milliseconds: ((600 - clock.value) * 1000).round())));
+  }
 
   void start(int offset) {
     setState(() => started = true);
@@ -27,27 +50,39 @@ class _MovieScreenState extends State<MovieScreen> with TickerProviderStateMixin
   }
 
   @override
-  void initState() { super.initState(); Sound.playing.addListener(_ended); }
+  void initState() {
+    super.initState();
+    Sound.playing.addListener(_ended);
+    if (all != null) {
+      speech.awake(true);
+      if (Remote.touched) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _song(0); });
+    }
+  }
   void _ended() {
-    if (Sound.playing.value == null && started && mounted) { clock.stop(); setState(() {}); }
+    if (Sound.playing.value == null && started && mounted) {
+      clock.stop(); setState(() {});
+      if (all != null) { next?.cancel(); next = Timer(const Duration(milliseconds: 2500), () { if (mounted && Sound.playing.value == null) _song(at + 1); }); }
+    }
   }
   @override
   void dispose() {
     Sound.playing.removeListener(_ended);
+    next?.cancel();
+    if (all != null) { Sound.stop(); speech.awake(false); }
     clock.dispose(); curtain.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => Scene(
-        title: 'Rạp phim', tint: u.color,
+        title: all == null ? 'Rạp phim' : '${at.isEven ? 'Bài vè' : 'Bài hát'} bài ${u.no}: ${u.vi}', tint: u.color,
         child: Column(children: [
           Expanded(
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 860, maxHeight: 560),
+                  constraints: all == null ? const BoxConstraints(maxWidth: 860, maxHeight: 560) : const BoxConstraints(maxWidth: 1180),
                   child: ClipRRect(borderRadius: BorderRadius.circular(32), child: _stage()),
                 ),
               ),
@@ -55,7 +90,11 @@ class _MovieScreenState extends State<MovieScreen> with TickerProviderStateMixin
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 22),
-            child: Wrap(spacing: 12, runSpacing: 14, alignment: WrapAlignment.center, children: [
+            child: Wrap(spacing: 12, runSpacing: 14, alignment: WrapAlignment.center, children: all != null ? [
+              Squishy(label: 'Bài trước', radius: 26, padding: const EdgeInsets.all(6), onTap: () => _song((at + all!.length * 2 - 1)), child: const Icon(Icons.skip_previous_rounded, color: pink, size: 38)),
+              ValueListenableBuilder(valueListenable: Sound.paused, builder: (_, p, _) => BigButton(p || !started ? 'Phát tiếp' : 'Tạm dừng', key: const ValueKey('pause'), autofocus: true, onTap: _pause)),
+              Squishy(label: 'Bài sau', radius: 26, padding: const EdgeInsets.all(6), onTap: () => _song(at + 1), child: const Icon(Icons.skip_next_rounded, color: pink, size: 38)),
+            ] : [
               BigButton('Bài vè', art: 'microphone', color: const Color(0xFFB388FF), onTap: () => start(1)),
               BigButton('Bài hát', art: 'musical_notes', color: const Color(0xFF4DB6E8), onTap: () => start(4)),
               BigButton('Xong', art: 'star', onTap: started ? () => celebrate(context, u.key('movie')) : null),
@@ -128,7 +167,7 @@ class _MovieScreenState extends State<MovieScreen> with TickerProviderStateMixin
                       colors: [Color(0xFFFF6FAE), Color(0xFFFF9CC8), Color(0xFFFF6FAE), Color(0xFFFF9CC8), Color(0xFFFF6FAE)]))),
                 ),
               if (!started)
-                Center(child: Squishy(label: 'Xem phim', radius: 90, padding: const EdgeInsets.all(20), onTap: () => start(1),
+                Center(child: Squishy(label: 'Xem phim', radius: 90, padding: const EdgeInsets.all(20), onTap: () => all == null ? start(1) : _song(0),
                     child: const Icon(Icons.play_arrow_rounded, size: 86, color: pink))),
             ]);
           },

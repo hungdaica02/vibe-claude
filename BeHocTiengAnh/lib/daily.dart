@@ -57,6 +57,8 @@ class Daily {
 
   void markLearned([Random? r]) {
     learned.add(current);
+    Srs.start(g.no, current.no);
+    DayLog.add(g.no, 'learn');
     current = compose(g, learned, r ?? Random());
     _save();
   }
@@ -100,5 +102,40 @@ class Daily {
     final reads = n < 2 && g.no == 1 ? const <String>[]
         : draw([for (final u in g.units) for (final x in u.reads) (x.text, u.no * 4.0 + x.text.length * .05)], used((l) => l.reads), 1, 3);
     return Lesson(n + 1, _today(), words, sents, qs, reads);
+  }
+}
+
+String dayText(DateTime d) => d.toIso8601String().substring(0, 10);
+DateTime _now() { final n = DateTime.now(); return DateTime.utc(n.year, n.month, n.day); }
+
+/// Lịch nhớ: bài học xong được ôn lại sau 1, 3, 7, 14, 30 rồi 60 ngày. Lưu {số bài: [lần thứ mấy, ngày đến hạn]}.
+class Srs {
+  static const gaps = [1, 3, 7, 14, 30, 60];
+  static Map<String, dynamic> _all(int g) => {...Progress.instance.read('srs/$g') as Map<String, dynamic>? ?? {}};
+  static void start(int g, int no) => Progress.instance.write('srs/$g', _all(g)..['$no'] = [0, dayText(_now().add(Duration(days: gaps[0])))]);
+
+  /// Các bài đến hạn. Bài học từ trước khi có lịch thì coi như đến hạn ngay.
+  static Set<int> due(int g, List<Lesson> learned, [DateTime? now]) {
+    final m = _all(g), t = dayText(now ?? _now());
+    return {for (final l in learned) if (m['${l.no}'] == null || (m['${l.no}'][1] as String).compareTo(t) <= 0) l.no};
+  }
+
+  static void done(int g, Iterable<int> lessons, [DateTime? now]) {
+    final m = _all(g);
+    for (final no in lessons) {
+      final k = min(((m['$no']?[0] as int?) ?? 0) + 1, gaps.length - 1);
+      m['$no'] = [k, dayText((now ?? _now()).add(Duration(days: gaps[k])))];
+    }
+    Progress.instance.write('srs/$g', m);
+  }
+}
+
+/// Nhật ký theo ngày cho trang bố mẹ: {ngày: {việc: số lần}}.
+class DayLog {
+  static Map<String, dynamic> read(int g) => Progress.instance.read('log/$g') as Map<String, dynamic>? ?? {};
+  static void add(int g, String what, [int n = 1]) {
+    final all = {...read(g)}, t = dayText(_now()), d = {...all[t] as Map<String, dynamic>? ?? {}};
+    d[what] = ((d[what] as num?) ?? 0) + n;
+    Progress.instance.write('log/$g', all..[t] = d);
   }
 }

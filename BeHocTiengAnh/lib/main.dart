@@ -17,6 +17,7 @@ import 'screens/learn.dart';
 import 'screens/movie.dart';
 import 'screens/exams.dart';
 import 'screens/papers.dart';
+import 'screens/parent.dart';
 import 'screens/task.dart';
 import 'screens/teach.dart';
 import 'screens/test.dart';
@@ -104,8 +105,12 @@ Widget _gradePage(Grade g, List<String> p) {
       return DailyScreen(g, past: ok ? n : null);
     case 'teach':
       final ok = n != null && n >= 1 && n <= Daily.open(g).learned.length;
+      if (p.length > 1 && p[1] == 'day') return TeachScreen(g, minutes: (p.length > 2 ? int.tryParse(p[2]) ?? 20 : 20).clamp(5, 60));
       if (p.length > 1 && p[1] == 'review') return TeachScreen(g, review: (p.length > 2 ? int.tryParse(p[2]) ?? 10 : 10).clamp(1, 200));
       return TeachScreen(g, past: ok ? n : null);
+    case 'day': return SessionScreen(g);
+    case 'parent': return ParentScreen(g);
+    case 'songs' when g.units.any((u) => u.hasSongs): return MovieScreen(g.units[0], all: g.units);
     case 'review': return ReviewScreen(g);
     case 'exams' when g.no > 2: return p.length > 1 ? ExamScreen(g.no, p[1]) : ExamsScreen(g.no);
     case 'audio': return AudioScreen('Băng nghe lớp ${g.no}', g.audio);

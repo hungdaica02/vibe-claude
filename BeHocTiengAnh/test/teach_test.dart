@@ -233,6 +233,117 @@ void main() {
     });
   }
 
+  test('buổi học liền mạch: đủ bản thu, đủ các phần, gần đúng số phút', () {
+    final have = <String, Map<String, Uint8List>>{};
+    Map<String, Uint8List> pack(String p) => have[p] ??= readPack(ByteData.sublistView(File('assets/book/v/$p.bin').readAsBytesSync()));
+    final out = <String>[];
+    for (var n = 1; n <= 9; n++) {
+      final g = grades[n]!, m = VoiceMap(g), w = TeachWriter(g), r = Random(n);
+      final done = <Lesson>[];
+      for (var i = 0; i < 31; i++) {
+        final l = Daily.compose(g, done, r);
+        if (const [0, 1, 5, 30].contains(i)) {
+          for (final min in const [10, 20, 30]) {
+            final a = w.session(l, done, min, {}, {for (final x in done) x.no}, r);
+            final clips = <String, Uint8List>{for (final p in m.ofSteps(a.steps)) ...pack(p)};
+            var ms = 0;
+            for (final s in a.steps) { for (final x in s.says) {
+              ms += x.wait;
+              if (x.text.isEmpty) continue;
+              expect(clips, contains(x.id), reason: 'lớp $n: ${x.lang} ${x.text}');
+              ms += clipMs(clips[x.id]!) ~/ x.rate;
+            } }
+            expect([for (final s in a.steps) s.title], containsAll(['Từ mới', 'Đố lại bài mới', 'Học xong rồi!', if (i > 0) 'Ôn bài cũ']));
+            if (i == 30 && n < 6 && min > 10) expect(ms / 60000, inInclusiveRange(min * .7, min * 1.3));
+            if (min == 20) out.add('l$n-b${i + 1}:${(ms / 60000).toStringAsFixed(0)}');
+          }
+        }
+        done.add(l);
+      }
+    }
+    debugPrint('chọn 20 phút thì được: ${out.join(' ')}');
+  });
+
+  test('lịch nhớ: bài đến hạn được hỏi trước, ôn xong thì lùi hạn', () {
+    final g = grades[5]!, d = Daily.open(g, Random(1)), t0 = DateTime.now(), day0 = DateTime.utc(t0.year, t0.month, t0.day);
+    for (var i = 0; i < 6; i++) { d.markLearned(Random(i)); }
+    expect(Srs.due(5, d.learned), isEmpty);
+    expect(Srs.due(5, d.learned, day0.add(const Duration(days: 1))).length, 6);
+    Srs.done(5, [1, 2, 3, 4], day0.add(const Duration(days: 1)));
+    final later = day0.add(const Duration(days: 2));
+    expect(Srs.due(5, d.learned, later), {5, 6});
+    expect(Srs.due(5, d.learned, day0.add(const Duration(days: 4))).length, 6);
+    final a = TeachWriter(g).review(d.learned, 6, {}, Random(2), due: {5, 6});
+    expect(a.lessons.difference({5, 6}), isEmpty);
+    for (var i = 0; i < 9; i++) { Srs.done(5, [1], later); }
+    expect(Srs.due(5, d.learned, later.add(const Duration(days: 59))), isNot(contains(1)));
+    expect(Srs.due(5, d.learned, later.add(const Duration(days: 60))), contains(1));
+  });
+
+  test('hình gợi ý: đủ file, không dùng trong câu đố', () {
+    var n = 0;
+    for (final g in grades.values) { for (final w in g.words) {
+      if (w.drawing != null) { n++; expect(File(w.drawing!).existsSync(), isTrue, reason: w.drawing); }
+      if (w.hint != null) expect(w.image, isNull);
+    } }
+    expect(n, greaterThan(1900));
+  });
+
+  Future<void> page(WidgetTester t, String route) async {
+    Remote.touched = true;
+    await t.pumpWidget(DefaultAssetBundle(key: UniqueKey(), bundle: _Quiet(), child: MaterialApp(
+        theme: ThemeData(fontFamily: 'Baloo', fontFamilyFallback: const ['Andika']),
+        onGenerateRoute: (s) => MaterialPageRoute(settings: s, builder: (_) => pageFor(s.name!)), initialRoute: '/')));
+    t.state<NavigatorState>(find.byType(Navigator)).pushNamed(route);
+    for (var i = 0; i < 40; i++) { await t.pump(const Duration(milliseconds: 30)); }
+  }
+
+  testWidgets('học hôm nay: chọn phút, tự chạy hết buổi, bấm Đã học thì về trang lớp', (t) async {
+    Daily.open(grades[3]!, Random(1)).markLearned(Random(2));
+    await page(t, '/g/3'); Navigator.of(t.element(find.byType(HomeScreen))).pushNamed('/g/3/day');
+    for (var i = 0; i < 20; i++) { await t.pump(const Duration(milliseconds: 50)); }
+    await t.tap(find.byKey(const ValueKey('min-10')));
+    for (var i = 0; i < 40; i++) { await t.pump(const Duration(milliseconds: 50)); }
+    final s = t.state<TeachScreenState>(find.byType(TeachScreen));
+    var sec = 0;
+    while (!s.ended && sec < 2400) { await t.pump(const Duration(seconds: 1)); sec++; }
+    expect(s.ended, isTrue);
+    expect(DayLog.read(3).values.single['teach'], 1);
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.byKey(const ValueKey('learned')));
+    for (var i = 0; i < 20; i++) { await t.pump(const Duration(milliseconds: 50)); }
+    expect(find.byType(TeachScreen), findsNothing); expect(find.byType(HomeScreen), findsOneWidget);
+    expect(Daily.open(grades[3]!).learned.length, 2);
+    await close(t);
+  });
+
+  testWidgets('bài hát tự phát: bài không tải được thì tự qua bài sau', (t) async {
+    await page(t, '/g/2/songs');
+    expect(find.textContaining('Bài vè bài 1'), findsOneWidget);
+    await t.pump(const Duration(seconds: 26)); await t.pump();
+    expect(find.textContaining('Bài hát bài 1'), findsOneWidget);
+    await t.pump(const Duration(seconds: 26)); await t.pump();
+    expect(find.textContaining('Bài vè bài 2'), findsOneWidget);
+    await close(t);
+  });
+
+  for (final size in const [Size(320, 568), Size(568, 320), Size(820, 1180), Size(1280, 720), Size(1920, 1080)]) {
+    testWidgets('trang mới không tràn màn hình $size', (t) async {
+      t.view.physicalSize = size; t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      for (final g in const [1, 2, 6, 9]) {
+        for (var k = 0; k < 14; k++) { Daily.open(grades[g]!, Random(k)).markLearned(Random(k + 5)); }
+        for (final r in ['/g/$g', '/g/$g/day', '/g/$g/parent', if (g < 3) '/g/$g/songs']) {
+          await page(t, r);
+          expect(t.takeException(), isNull, reason: r);
+          final l = find.byType(Scrollable);
+          if (r.endsWith('parent')) { for (var i = 0; i < 6; i++) { await t.drag(l.last, const Offset(0, -400)); await t.pump(const Duration(milliseconds: 100)); } expect(t.takeException(), isNull, reason: r); }
+          await close(t);
+        }
+      }
+    });
+  }
+
   testWidgets('màn tivi phóng to, màn nhỏ giữ nguyên', (t) async {
     addTearDown(t.view.reset); t.view.devicePixelRatio = 1;
     for (final (size, k) in const [(Size(1920, 1080), 1.5), (Size(3840, 2160), 3.0), (Size(1280, 720), 1.0), (Size(390, 844), 1.0)]) {

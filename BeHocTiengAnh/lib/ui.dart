@@ -261,11 +261,12 @@ class WordText extends StatelessWidget {
 
 class WordPicture extends StatelessWidget {
   final Word word;
-  const WordPicture(this.word, {super.key});
+  final bool hint; // cho phép dùng hình gợi ý (khi nghĩa đã hiện bên cạnh)
+  const WordPicture(this.word, {super.key, this.hint = false});
   @override
   Widget build(BuildContext context) => ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: word.image == null ? MeaningCard(word.vi) : Image.asset(word.image!, fit: BoxFit.contain, semanticLabel: word.vi));
+      child: (hint ? word.drawing : word.image) == null ? MeaningCard(word.vi) : Image.asset((hint ? word.drawing : word.image)!, fit: BoxFit.contain, semanticLabel: word.vi));
 }
 
 /// Từ không có hình thì hiện nghĩa tiếng Việt thay cho hình.

@@ -16,7 +16,9 @@ class TeachScreen extends StatefulWidget {
   final Grade g;
   final int? past;
   final int? review;
-  const TeachScreen(this.g, {super.key, this.past, this.review});
+  /// Buổi học liền mạch dài chừng này phút: ôn bài cũ, học bài mới, đố lại.
+  final int? minutes;
+  const TeachScreen(this.g, {super.key, this.past, this.review, this.minutes});
   @override
   State<TeachScreen> createState() => TeachScreenState();
 }
@@ -28,7 +30,23 @@ class TeachScreenState extends State<TeachScreen> {
   bool get empty => reviewing && day.learned.isEmpty;
   late Review? quiz = _newQuiz();
   late List<TeachStep> steps = quiz?.steps ?? (empty ? const [] : TeachWriter(widget.g).script(lesson));
-  Review? _newQuiz() => !reviewing || empty ? null : TeachWriter(widget.g).review(day.learned, widget.review!, {..._seen}, Random());
+  Set<int> get _due => Srs.due(widget.g.no, day.learned);
+  Review? _newQuiz() => empty ? null
+      : widget.minutes != null ? TeachWriter(widget.g).session(lesson, day.learned, widget.minutes!, {..._seen}, _due, Random())
+      : reviewing ? TeachWriter(widget.g).review(day.learned, widget.review!, {..._seen}, Random(), due: _due) : null;
+  final _clock = Stopwatch();
+  void _log() {
+    _clock.stop();
+    final m = _clock.elapsed.inSeconds / 60;
+    if (m >= .5) DayLog.add(widget.g.no, 'm', m.round().clamp(1, 600));
+    _clock.reset();
+  }
+  void _finish() {
+    DayLog.add(widget.g.no, reviewing ? 'review' : 'teach');
+    if (quiz == null) return;
+    _remember();
+    Srs.done(widget.g.no, quiz!.lessons.intersection(_due));
+  }
   String get _seenKey => 'teachSeen/${widget.g.no}';
   List<String> get _seen => List<String>.from(Progress.instance.read(_seenKey) as List? ?? []);
   void _remember() {
@@ -59,14 +77,14 @@ class TeachScreenState extends State<TeachScreen> {
     if (loading && _run == 0 && !empty) { _run = 1; _load(); }
   }
   @override
-  void dispose() { _run++; _cancel(); Sound.stop(); speech.awake(false); super.dispose(); }
+  void dispose() { _log(); _run++; _cancel(); Sound.stop(); speech.awake(false); super.dispose(); }
 
   Future<void> _load() async {
     final b = DefaultAssetBundle.of(context);
     setState(() { loading = true; silent = false; });
     try {
       final m = Voices.map(widget.g);
-      await Voices.load(b, reviewing ? m.ofSteps(steps) : m.of(lesson));
+      await Voices.load(b, quiz != null ? m.ofSteps(steps) : m.of(lesson));
     } catch (e) {
       debugPrint('Chưa tải được giọng giảng: $e');
       silent = true;
@@ -95,6 +113,7 @@ class TeachScreenState extends State<TeachScreen> {
 
   Future<void> _play() async {
     final my = ++_run;
+    _clock.start();
     _cancel();
     paused = waiting = ended = false;
     while (true) {
@@ -107,7 +126,7 @@ class TeachScreenState extends State<TeachScreen> {
       if (my != _run || !mounted) return;
       if (line + 1 < steps[step].says.length) { line++; }
       else if (step + 1 < steps.length) { step++; line = 0; }
-      else { if (reviewing) _remember(); return setState(() => ended = true); }
+      else { _finish(); _log(); return setState(() => ended = true); }
     }
   }
 
@@ -131,6 +150,7 @@ class TeachScreenState extends State<TeachScreen> {
     if (loading) return;
     if (waiting || paused) { _play(); return; }
     _run++; _cancel(); Sound.stop();
+    _clock.stop();
     setState(() => paused = true);
   }
   void go(int d) {
@@ -152,6 +172,7 @@ class TeachScreenState extends State<TeachScreen> {
     Sound.stop(); Sound.sfx('win');
     Progress.instance.complete('day/${widget.g.no}/${lesson.no}');
     day.markLearned();
+    if (widget.minutes != null) { final n = Navigator.of(context); n.canPop() ? n.pop() : n.pushReplacementNamed('/g/${widget.g.no}'); return; }
     Navigator.pushReplacementNamed(context, '/g/${widget.g.no}/teach');
   }
 
@@ -165,7 +186,7 @@ class TeachScreenState extends State<TeachScreen> {
           const SingleActivator(LogicalKeyboardKey.mediaTrackPrevious): () => go(-1),
         },
         child: Scene(
-          title: reviewing ? 'Tự ôn tập' : 'Tự dạy: Bài số ${lesson.no}', tint: reviewing ? const Color(0xFFA8E6CF) : const Color(0xFFFFC98A),
+          title: widget.minutes != null ? 'Học hôm nay' : reviewing ? 'Tự ôn tập' : 'Tự dạy: Bài số ${lesson.no}', tint: reviewing ? const Color(0xFFA8E6CF) : const Color(0xFFFFC98A),
           child: empty ? _nothing() : loading ? _message('headphone', 'Đang chuẩn bị giọng giảng...', const [CircularProgressIndicator(color: pink)])
               : waiting ? _message('sun_with_face', reviewing ? 'Bài ôn đã sẵn sàng' : 'Bài số ${lesson.no} đã sẵn sàng', [BigButton('Bấm OK để bắt đầu', key: const ValueKey('start'), art: 'star', autofocus: true, onTap: _play)])
               : ended ? _end() : _lesson(),
@@ -195,7 +216,7 @@ class TeachScreenState extends State<TeachScreen> {
       ]) : _message('glowing_star', 'Học xong bài số ${lesson.no} rồi!', [
         Wrap(spacing: 16, runSpacing: 16, alignment: WrapAlignment.center, children: [
           BigButton('Dạy lại bài này', key: const ValueKey('again'), art: 'magic_wand', color: const Color(0xFFB388FF), autofocus: true, onTap: again),
-          if (widget.past == null) BigButton('Đã học, sang bài mới', key: const ValueKey('learned'), art: 'star', onTap: learned),
+          if (widget.past == null) BigButton(widget.minutes != null ? 'Đã học xong bài này' : 'Đã học, sang bài mới', key: const ValueKey('learned'), art: 'star', onTap: learned),
         ]),
         if (widget.past == null) const Padding(padding: EdgeInsets.only(top: 14),
             child: Text('Chưa thuộc thì để mai học lại, bài vẫn còn ở đây.', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, color: ink))),
@@ -314,7 +335,7 @@ class _Stage extends StatelessWidget {
 
   Widget _word() {
     final w = s.word!, size = wide ? 330.0 : 230.0;
-    final width = !wide ? 410.0 : w.image == null ? 940.0 : 600.0;
+    final width = !wide ? 410.0 : w.drawing == null ? 940.0 : 600.0;
     final spelling = say.mark >= 0 && say.mark < 100;
     final text = Column(mainAxisSize: MainAxisSize.min, children: [
       SizedBox(width: width, child: FittedBox(fit: BoxFit.scaleDown, child: Text.rich(TextSpan(style: _en.copyWith(fontSize: wide ? 104 : 76), children: [
@@ -336,8 +357,8 @@ class _Stage extends StatelessWidget {
         ),
       ),
     ]);
-    if (w.image == null) return text;
-    final pic = SizedBox(width: size, height: size, child: WordPicture(w));
+    if (w.drawing == null) return text;
+    final pic = SizedBox(width: size, height: size, child: WordPicture(w, hint: true));
     return wide ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [pic, const SizedBox(width: 30), text]) : Column(children: [pic, const SizedBox(height: 8), text]);
   }
 
@@ -350,7 +371,7 @@ class _Stage extends StatelessWidget {
               width: wide ? 236 : 200, height: 104, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(color: i == say.mark ? const Color(0xFFFFE08A) : softPink, borderRadius: BorderRadius.circular(22)),
               child: Row(children: [
-                if (w.image != null) ...[SizedBox(width: 74, height: 74, child: WordPicture(w)), const SizedBox(width: 8)],
+                if (w.drawing != null) ...[SizedBox(width: 74, height: 74, child: WordPicture(w, hint: true)), const SizedBox(width: 8)],
                 Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 230),
                   child: Column(children: [
@@ -388,7 +409,7 @@ class _Stage extends StatelessWidget {
     final open = say.cue == Cue.reveal;
     final long = s.lines.any((o) => o.length > 26);
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      if (s.word?.image != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: SizedBox(width: 190, height: 190, child: WordPicture(s.word!))),
+      if (s.word?.drawing != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: SizedBox(width: 190, height: 190, child: WordPicture(s.word!, hint: true))),
       Text(open && s.sub.isNotEmpty ? s.sub : s.title, textAlign: TextAlign.center, style: _en.copyWith(fontSize: wide ? 44 : 31)),
       const SizedBox(height: 20),
       Wrap(spacing: 16, runSpacing: 14, alignment: WrapAlignment.center, children: [
@@ -407,5 +428,34 @@ class _Stage extends StatelessWidget {
       ]),
       const SizedBox(height: 10),
     ]);
+  }
+}
+
+/// Chọn độ dài buổi học liền mạch; lần sau con trỏ đứng sẵn ở lựa chọn cũ.
+class SessionScreen extends StatelessWidget {
+  final Grade g;
+  const SessionScreen(this.g, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final last = Progress.instance.read('sessionMinutes') as int? ?? 20;
+    return Scene(
+      title: 'Học hôm nay', tint: const Color(0xFFFFC98A),
+      child: Center(child: SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(children: [
+        const Art('glowing_star', 120),
+        const Text('Hôm nay học bao lâu?', textAlign: TextAlign.center, style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: pink)),
+        const Text('Bấm một lần, app tự ôn bài cũ, dạy bài mới rồi đố lại.', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, color: ink)),
+        const SizedBox(height: 22),
+        Wrap(spacing: 18, runSpacing: 18, alignment: WrapAlignment.center, children: [
+          for (final (m, c) in const [(10, Color(0xFF4DBFA5)), (20, Color(0xFFFF8A3D)), (30, Color(0xFF8E5BE8))])
+            Squishy(
+              key: ValueKey('min-$m'), label: '$m phút', color: c, radius: 34, autofocus: m == last, padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 18),
+              onTap: () { Progress.instance.write('sessionMinutes', m); Navigator.pushReplacementNamed(context, '/g/${g.no}/teach/day/$m'); },
+              child: Text('$m phút', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: Colors.white)),
+            ),
+        ]),
+        const SizedBox(height: 16),
+        const Text('Thời gian chỉ là ước chừng. Mấy bài đầu còn ít nội dung nên có thể ngắn hơn.', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: ink)),
+      ]))),
+    );
   }
 }
