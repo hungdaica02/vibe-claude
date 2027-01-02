@@ -19,6 +19,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache')
         self.send_header('Accept-Ranges', 'bytes')
         super().end_headers()
+    def translate_path(self, path):  # giọng giảng nằm ở voice/ của dự án, không chép vào bản build
+        m = re.fullmatch(r'/voice/(\w+\.mp3)', path.split('?')[0])
+        return os.path.join(self.directory, '..', '..', 'voice', m[1]) if m else super().translate_path(path)
     def log_message(self, *a):
         pass
     def list_directory(self, path):

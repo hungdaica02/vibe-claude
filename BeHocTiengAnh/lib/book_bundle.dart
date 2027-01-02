@@ -8,9 +8,9 @@ const _key = String.fromEnvironment('BOOK_KEY');
 const _prefix = 'assets/book/';
 
 const _host = 'hungdaica02.github.io';
-final _heavy = RegExp(r'^(g\d/(a/|p/x)|v/)');
+final _heavy = RegExp(r'^(g\d/[aip]|audio)/');
 
-/// Băng nghe lớp 2-9, trang ảnh của kho đề và giọng giảng của Tự dạy không nằm trên trang web (giới hạn 1 GB) mà đọc thẳng từ repo,
+/// Băng nghe, trang ảnh và hình của kho đề không nằm trên trang web (giới hạn 1 GB) mà đọc thẳng từ repo,
 /// xem bước xoá trong .github/workflows/pages.yml.
 Uri bookUri(Uri base, String name) => base.host == _host && _heavy.hasMatch(name)
     ? Uri.parse('https://raw.githubusercontent.com/hungdaica02/vibe-claude/main/BeHocTiengAnh/book_enc/$name.enc')

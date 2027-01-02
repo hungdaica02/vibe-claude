@@ -57,7 +57,7 @@ tivi thường không có giọng đọc. Đổi lời giảng hoặc từ, câu
 
 ```
 flutter test --no-pub tool/voice_list.dart        # danh sách lời -> build/voice/list.json
-python tool/build_voice.py <thư mục giọng>        # -> assets/book/v/*.bin, cách lấy giọng ghi ở đầu file
+python tool/build_voice.py <thư mục giọng>        # -> voice/*.mp3, cách lấy giọng ghi ở đầu file
 ```
 
 Sau đó khoá `book_enc/`. Test `test/teach_test.dart` báo nếu có lời thiếu bản thu. `book_enc/v/` cũng được tải thẳng từ repo.

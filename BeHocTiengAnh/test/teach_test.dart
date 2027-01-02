@@ -15,10 +15,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Các bản thu đang có, và độ dài: mp3 32 kbps = 4 byte mỗi mili giây.
+final clips = {for (final f in Directory('voice').listSync().whereType<File>()) f.uri.pathSegments.last.replaceAll('.mp3', ''): max(300, f.lengthSync() ~/ 4)};
+
 /// Không tải giọng thật trong test giao diện.
 class _Quiet extends CachingAssetBundle {
   @override
-  Future<ByteData> load(String key) => key.startsWith('assets/book/v/') || key.startsWith('assets/book/say/')
+  Future<ByteData> load(String key) => key.startsWith('assets/book/say/')
       ? Future.value(ByteData.sublistView(Uint8List.fromList([2, 0, 0, 0, 123, 125]))) : rootBundle.load(key);
 }
 
@@ -48,24 +51,20 @@ void main() {
   });
 
   test('mọi lời giảng của mọi bài đều có bản thu trong gói của bài đó', () {
-    final files = <String, Map<String, Uint8List>>{};
-    Map<String, Uint8List> pack(String p) => files[p] ??= readPack(ByteData.sublistView(File('assets/book/v/$p.bin').readAsBytesSync()));
     for (var n = 1; n <= 9; n++) {
-      final g = grades[n]!, m = VoiceMap(g), w = TeachWriter(g), r = Random(n);
+      final g = grades[n]!, w = TeachWriter(g), r = Random(n);
       final done = <Lesson>[];
       for (var i = 0; i < 150; i++) {
         final l = Daily.compose(g, done, r);
         done.add(l);
-        final have = {for (final p in m.of(l)) ...pack(p).keys};
         for (final s in w.script(l)) { for (final x in s.says) {
-          if (x.text.isNotEmpty) expect(have, contains(x.id), reason: 'lớp $n bài ${l.no}: ${x.lang} ${x.text}');
+          if (x.text.isNotEmpty) expect(clips.containsKey(x.id), isTrue, reason: 'lớp $n bài ${l.no}: ${x.lang} ${x.text}');
         } }
       }
-      expect(w.script(Lesson(999, '2027-01-01', [], [], [], [])).first.says.first.id, isIn(pack(m.packs.keys.first)));
+      expect(clips, contains(w.script(Lesson(999, '2027-01-01', [], [], [], [])).first.says.first.id));
     }
-    for (final f in Directory('assets/book/v').listSync().whereType<File>()) {
-      for (final c in pack(f.uri.pathSegments.last.replaceAll('.bin', '')).values) { expect(clipMs(c), inInclusiveRange(300, 20000)); }
-    }
+    for (final ms in clips.values) { expect(ms, inInclusiveRange(300, 20000)); }
+    expect(clips, contains(clipId('vi', TeachWriter.testLine)));
   });
 
   test('cách đọc câu hỏi và nghĩa', () {
@@ -161,20 +160,17 @@ void main() {
   });
 
   test('tự ôn tập: đủ số câu, chỉ từ bài đã học, đủ bản thu, lần sau ra câu khác', () {
-    final have = <String, Set<String>>{};
-    Set<String> pack(String p) => have[p] ??= readPack(ByteData.sublistView(File('assets/book/v/$p.bin').readAsBytesSync())).keys.toSet();
     for (var n = 1; n <= 9; n++) {
-      final g = grades[n]!, m = VoiceMap(g), w = TeachWriter(g), r = Random(n);
+      final g = grades[n]!, w = TeachWriter(g), r = Random(n);
       final done = <Lesson>[];
       for (var i = 0; i < 40; i++) {
         done.add(Daily.compose(g, done, r));
         final a = w.review(done, i == 39 ? 200 : 10, {}, r);
         if (i > 1) expect(a.ids.length, i == 39 ? greaterThan(60) : 10);
         expect(a.ids.toSet().length, a.ids.length);
-        final clips = {for (final p in m.ofSteps(a.steps)) ...pack(p)};
         for (final s in a.steps) {
           if (s.show == Show.quiz) { expect(s.lines.toSet().length, s.lines.length); expect(s.answer, inInclusiveRange(0, s.lines.length - 1)); }
-          for (final x in s.says) { if (x.text.isNotEmpty) expect(clips, contains(x.id), reason: 'lớp $n: ${x.lang} ${x.text}'); }
+          for (final x in s.says) { if (x.text.isNotEmpty) expect(clips.containsKey(x.id), isTrue, reason: 'lớp $n: ${x.lang} ${x.text}'); }
         }
         final known = {for (final l in done) ...[...l.words, ...l.sents, ...l.qs]};
         for (final x in a.ids) { expect(known, contains(x.substring(2))); }
@@ -235,24 +231,21 @@ void main() {
   }
 
   test('buổi học liền mạch: đủ bản thu, đủ các phần, gần đúng số phút', () {
-    final have = <String, Map<String, Uint8List>>{};
-    Map<String, Uint8List> pack(String p) => have[p] ??= readPack(ByteData.sublistView(File('assets/book/v/$p.bin').readAsBytesSync()));
     final out = <String>[];
     for (var n = 1; n <= 9; n++) {
-      final g = grades[n]!, m = VoiceMap(g), w = TeachWriter(g), r = Random(n);
+      final g = grades[n]!, w = TeachWriter(g), r = Random(n);
       final done = <Lesson>[];
       for (var i = 0; i < 31; i++) {
         final l = Daily.compose(g, done, r);
         if (const [0, 1, 5, 30].contains(i)) {
           for (final min in const [20, 30, 40]) {
             final a = w.session(l, done, min, {}, {for (final x in done) x.no}, r);
-            final clips = <String, Uint8List>{for (final p in m.ofSteps(a.steps)) ...pack(p)};
             var ms = 0;
             for (final s in a.steps) { for (final x in s.says) {
               ms += x.wait;
               if (x.text.isEmpty) continue;
-              expect(clips, contains(x.id), reason: 'lớp $n: ${x.lang} ${x.text}');
-              ms += clipMs(clips[x.id]!) ~/ x.rate;
+              expect(clips.containsKey(x.id), isTrue, reason: 'lớp $n: ${x.lang} ${x.text}');
+              ms += clips[x.id]! ~/ x.rate;
             } }
             expect([for (final s in a.steps) s.title], containsAll(['Từ mới', 'Đố lại bài mới', 'Học xong rồi!', if (i > 0) 'Ôn bài cũ']));
             if (i == 30 && n < 6) expect(ms / 60000, inInclusiveRange(min * .7, min * 1.3));

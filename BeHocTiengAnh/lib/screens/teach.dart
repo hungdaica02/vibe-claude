@@ -59,7 +59,7 @@ class TeachScreenState extends State<TeachScreen> {
     quiz = _newQuiz(); steps = quiz!.steps; step = line = 0; ended = false;
     _load();
   }
-  final own = <String, Uint8List>{}; // bản thu có sẵn của từ lớp 1
+  final _fetched = <String>{};
   int step = 0, line = 0, _run = 0;
   bool loading = true, silent = false, paused = false, ended = false;
   late bool waiting = !Remote.touched; // trình duyệt chỉ cho phát tiếng sau lần bấm đầu tiên
@@ -80,21 +80,24 @@ class TeachScreenState extends State<TeachScreen> {
   void dispose() { _log(); _run++; _cancel(); Sound.stop(); speech.awake(false); super.dispose(); }
 
   Future<void> _load() async {
-    final b = DefaultAssetBundle.of(context);
     setState(() { loading = true; silent = false; });
-    try {
-      final m = Voices.map(widget.g);
-      await Voices.load(b, quiz != null ? m.ofSteps(steps) : m.of(lesson));
-    } catch (e) {
-      debugPrint('Chưa tải được giọng giảng: $e');
-      silent = true;
-    }
-    for (final a in {for (final s in steps) for (final x in s.says) ?x.asset}) {
-      try { own[a] = Uint8List.sublistView(await b.load('assets/$a')); } catch (e) { debugPrint('$a: $e'); }
-    }
+    _ahead(0, 0);
+    await Future<void>.value();
     if (!mounted) return;
     setState(() => loading = false);
     if (!waiting) _play();
+  }
+
+  /// Tải sẵn vài lời sắp đọc.
+  void _ahead(int s, int l) {
+    if (!Sound.enabled) return;
+    var n = 0;
+    for (; s < steps.length && n < 4; s++, l = 0) {
+      for (; l < steps[s].says.length && n < 4; l++) {
+        final x = steps[s].says[l];
+        if (x.text.isNotEmpty) { n++; if (_fetched.add(x.id)) speech.fetchAhead(Voices.url(x.id)); }
+      }
+    }
   }
 
   void _cancel() {
@@ -130,17 +133,23 @@ class TeachScreenState extends State<TeachScreen> {
     }
   }
 
-  /// Đọc một lời. Thiếu bản thu thì nhờ giọng của máy, máy im thì vẫn chờ đủ lâu để đọc chữ trên màn hình.
+  /// Đọc một lời. Không phát được bản thu thì nhờ giọng của máy, máy im thì vẫn chờ đủ lâu để đọc chữ trên màn hình.
   Future<void> _speak(Say s) async {
-    final b = own[s.asset] ?? Voices.clip(s.id);
-    final rate = s.rate * (fast ? 1.15 : 1);
-    if (b != null && Sound.enabled) {
-      if (await Sound.clip(b, rate)) return;
-      if (!mounted) return;
+    final rate = s.rate * (fast ? 1.15 : 1), my = _run;
+    if (Sound.enabled) {
+      _ahead(step, line);
+      final ok = await Sound.clip(Voices.url(s.id), rate);
+      if (my != _run || !mounted) return;
+      if (ok) { silent = false; return; }
+      if (speech.blocked) { // trình duyệt đòi bấm một lần rồi mới cho phát tiếng
+        _run++; _clock.stop();
+        setState(() => waiting = true);
+        return;
+      }
+      setState(() => silent = true);
+      speech.say(s.text, .85 * rate, () {}, s.lang);
     }
-    final my = _run, least = 500 + s.text.length * 60;
-    if (b == null && Sound.enabled) speech.say(s.text, .85 * rate, () {}, s.lang);
-    await _rest(b == null && Sound.enabled ? least + s.text.length * 30 : least);
+    await _rest(500 + s.text.length * (Sound.enabled ? 90 : 60));
     if (my == _run && Sound.enabled) speech.hush();
   }
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../daily.dart';
 import '../data.dart';
+import '../state.dart';
+import '../teach.dart';
 import '../ui.dart';
 
 /// Trang cho bố mẹ: đã học những gì, ngày nào học, bài nào đến hạn ôn.
@@ -67,6 +69,7 @@ class ParentScreen extends StatelessWidget {
                   child: SizedBox(width: double.infinity, child: Text('Bài ${l.no}: ${l.words.join(', ')}', style: const TextStyle(fontSize: 17, color: ink)))),
             ),
           ])),
+          box(const SpeakerTest()),
           const Text('Số liệu chỉ tính trên máy này.', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: ink)),
         ]),
       )),
@@ -81,4 +84,36 @@ class ParentScreen extends StatelessWidget {
             border: d == today ? Border.all(color: ink, width: 2) : null),
         child: Text('${d.day}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: on ? Colors.white : later ? const Color(0x555B3A6B) : ink))));
   }
+}
+
+/// Phát cùng một câu bằng bốn cách, để biết tivi nghe được cách nào.
+class SpeakerTest extends StatefulWidget {
+  const SpeakerTest({super.key});
+  @override
+  State<SpeakerTest> createState() => _SpeakerTestState();
+}
+
+class _SpeakerTestState extends State<SpeakerTest> {
+  String note = 'Bấm từng nút. Nút nào không nghe thấy tiếng thì nhớ số của nút đó.';
+  Future<void> _try(int n, String how, double rate) async {
+    setState(() => note = 'Nút $n: đang phát...');
+    final ok = await Sound.clip(Voices.url(clipId('vi', TeachWriter.testLine)), rate, how: how);
+    if (mounted) setState(() => note = ok ? 'Nút $n: máy báo đã phát xong.' : 'Nút $n: máy báo không phát được.');
+  }
+
+  @override
+  void dispose() { Sound.stop(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Thử loa', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: pink)),
+        const SizedBox(height: 4),
+        Text(note, style: const TextStyle(fontSize: 18, color: ink)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 12, runSpacing: 12, children: [
+          for (final (i, x) in const [('Giọng giảng', '', 1.0), ('Giọng giảng chậm', '', .85), ('Bài hát', 'blob', 1.0), ('Bài hát, cách 2', 'wa', 1.0)].indexed)
+            Squishy(label: 'Thử loa ${i + 1}', radius: 18, color: softPink, onTap: () => _try(i + 1, x.$2, x.$3),
+                child: Text('${i + 1}. ${x.$1}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: ink))),
+        ]),
+      ]);
 }

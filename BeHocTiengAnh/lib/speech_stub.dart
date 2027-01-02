@@ -1,7 +1,10 @@
 import 'dart:typed_data';
 
 bool get canListen => false;
-void play(String player, Uint8List bytes, String type, double rate, void Function(bool ok) done) => done(false);
+bool get tv => false;
+bool get blocked => false;
+void fetchAhead(String url) {}
+void play(String player, {String? url, Uint8List? bytes, String how = '', double rate = 1, required void Function(bool ok) done}) => done(false);
 void pause(String player) {}
 void resume(String player) {}
 void stop(String player) {}

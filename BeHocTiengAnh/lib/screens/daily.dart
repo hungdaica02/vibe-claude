@@ -5,7 +5,6 @@ import '../daily.dart';
 import '../data.dart';
 import '../state.dart';
 import '../tasks.dart';
-import '../teach.dart';
 import '../ui.dart';
 import 'task.dart';
 
@@ -26,14 +25,7 @@ class DailyScreenState extends State<DailyScreen> {
   Lesson get lesson => widget.past == null ? day.current : day.lesson(widget.past!);
   bool get old => widget.past != null;
   @override
-  void didChangeDependencies() { super.didChangeDependencies(); _voices(); }
-  @override
   void dispose() { scroll.dispose(); super.dispose(); }
-
-  /// Tải sẵn bản thu của bài, để bấm vào từ là nghe ngay.
-  void _voices() {
-    if (Sound.enabled) Voices.load(DefaultAssetBundle.of(context), Voices.map(widget.g).of(lesson)).catchError((Object e) => debugPrint('Chưa tải được bản thu: $e'));
-  }
 
   Future<void> learned() async {
     final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
@@ -47,7 +39,6 @@ class DailyScreenState extends State<DailyScreen> {
     Sound.stop(); Sound.sfx('win');
     Progress.instance.complete('day/${widget.g.no}/${lesson.no}');
     setState(day.markLearned);
-    _voices();
     if (scroll.hasClients) scroll.jumpTo(0);
   }
 

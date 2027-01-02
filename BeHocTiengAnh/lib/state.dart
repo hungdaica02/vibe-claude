@@ -132,20 +132,22 @@ class Sound {
       playing.value = asset;
       final text = asset.substring(4);
       // Không hỏi máy có giọng hay không: nhiều tivi báo có mà đọc không ra tiếng.
-      final l = currentGrade == null ? null : await Voices.english(bookBundle, currentGrade!, text);
-      if (my != _ticket) return;
+      final l = currentGrade == null ? null : Voices.english(currentGrade!, text);
       var ok = l != null;
-      for (final x in l ?? const <Uint8List>[]) { ok = await _play(x, 1); if (my != _ticket) return; if (!ok) break; }
+      for (final x in l ?? const <String>[]) { ok = await _play(x, 1); if (my != _ticket) return; if (!ok) break; }
       if (ok) return over();
       speech.say(text, (currentGrade?.no ?? 1) < 6 ? .82 : .92, over); // lớp nhỏ đọc chậm hơn
       return;
     }
+    // Bản thu riêng của từ lớp 1 không có link phát thẳng: trên tivi, hoặc khi phát không được, thì dùng giọng đọc của app.
+    final say = currentGrade == null ? null : Voices.textOf(currentGrade!, asset);
+    if (say != null && speech.tv) return play('tts:$say');
     try {
       final b = bookBundle;
       final data = b is BookBundle ? await b.bytes('assets/$asset') : Uint8List.sublistView(await b.load('assets/$asset'));
       if (my != _ticket) return;
       playing.value = asset;
-      speech.play('voice', data, 'audio/mpeg', 1, (_) => over());
+      speech.play('voice', bytes: data, done: (ok) => !ok && say != null && my == _ticket ? play('tts:$say') : over());
     } catch (e) {
       debugPrint('Không phát được $asset: $e');
       over();
@@ -159,22 +161,18 @@ class Sound {
   }
 
   /// Phát một bản thu ngắn, xong khi đọc hết. Trả false nếu không phát được hoặc bị ngắt.
-  static Future<bool> clip(Uint8List mp3, double rate) async {
+  static Future<bool> clip(String url, double rate, {String how = ''}) async {
     if (!enabled) return false;
     _ticket++; // ngắt hẳn tiếng đang phát dở của màn trước
     playing.value = null;
-    return _play(mp3, rate);
+    return _play(url, rate, how);
   }
 
-  static Future<bool> _play(Uint8List mp3, double rate) async {
+  static Future<bool> _play(String url, double rate, [String how = '']) async {
     _clipEnd(false);
     final c = _clipDone = Completer<bool>();
-    // Hẹn giờ dự phòng: trình duyệt quên báo hết thì bài giảng vẫn chạy tiếp.
-    final late = Timer(Duration(milliseconds: (clipMs(mp3) / rate).round() + 4000), () { if (!c.isCompleted) c.complete(true); });
-    speech.play('clip', mp3, 'audio/mpeg', rate, (ok) { if (!c.isCompleted) c.complete(ok); });
-    final ok = await c.future;
-    late.cancel();
-    return ok;
+    speech.play('clip', url: url, how: how, rate: rate, done: (ok) { if (!c.isCompleted) c.complete(ok); });
+    return c.future;
   }
 
   static Future<void> stop() async {
@@ -187,10 +185,6 @@ class Sound {
 
   static Future<void> sfx(String name) async {
     if (!enabled) return;
-    try {
-      speech.play('sfx', Uint8List.sublistView(await rootBundle.load('assets/sfx/$name.wav')), 'audio/wav', 1, (_) {});
-    } catch (e) {
-      debugPrint('sfx $name: $e');
-    }
+    speech.play('sfx', url: '${Uri.base.resolve('assets/assets/sfx/$name.wav')}', done: (_) {});
   }
 }

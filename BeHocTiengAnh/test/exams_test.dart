@@ -103,9 +103,9 @@ void main([List<String>? args, String part = '']) {
   test('file nặng của kho đề đọc từ repo, còn lại đọc trên trang', () {
     final web = Uri.parse('https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/web_app/');
     expect('${bookUri(web, 'g6/a/x1f.mp3')}', 'https://raw.githubusercontent.com/hungdaica02/vibe-claude/main/BeHocTiengAnh/book_enc/g6/a/x1f.mp3.enc');
-    for (final f in ['g3/a/t1.mp3', 'v/c1.bin', 'g7/p/x1_0.webp']) { expect(bookUri(web, f).host, 'raw.githubusercontent.com'); }
-    for (final f in ['g3/p/s1.webp', 'g3/data.json', 'audio/t1.mp3']) { expect(bookUri(web, f).host, web.host); }
-    expect('${bookUri(web, 'g6/i/x1f.webp')}', 'https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/book_enc/g6/i/x1f.webp.enc');
+    for (final f in ['g3/a/t1.mp3', 'g3/p/s1.webp', 'g7/p/x1_0.webp', 'g6/i/x1f.webp', 'audio/t1.mp3']) { expect(bookUri(web, f).host, 'raw.githubusercontent.com'); }
+    for (final f in ['g3/data.json', 'pages/p1.jpg']) { expect(bookUri(web, f).host, web.host); }
+    expect('${bookUri(web, 'g3/data.json')}', 'https://hungdaica02.github.io/vibe-claude/BeHocTiengAnh/book_enc/g3/data.json.enc');
     expect('${bookUri(Uri.parse('http://localhost:8/a/web_app/'), 'g6/a/x1f.mp3')}', 'http://localhost:8/a/book_enc/g6/a/x1f.mp3.enc');
   });
 

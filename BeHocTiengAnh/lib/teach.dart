@@ -1,7 +1,5 @@
 import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
-import 'package:flutter/services.dart';
 import 'daily.dart';
 import 'data.dart';
 import 'tasks.dart';
@@ -130,6 +128,8 @@ class TeachWriter {
   late final ban = g.no > 5 ? 'em' : 'con';
   late final who = g.no > 5 ? 'Em' : 'Con';
   static const numbered = 400;
+  /// Câu để thử loa (lời chào có sẵn của bài 1).
+  static const testLine = 'Chào con! Hôm nay mình học bài số 1 nhé.';
 
   /// [ex]: câu ví dụ, chỉ cho bài soạn kiểu cũ không có mẫu câu theo từ.
   TeachStep word(Word w, int i, int total, [Sentence? ex]) {
@@ -428,49 +428,23 @@ class VoiceMap {
       };
 }
 
-/// Một gói giọng: 4 byte độ dài mục lục, mục lục JSON {mã: [vị trí, độ dài]}, rồi các đoạn mp3 nối nhau.
-Map<String, Uint8List> readPack(ByteData d) {
-  final n = d.getUint32(0, Endian.little);
-  final all = d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes);
-  final index = jsonDecode(utf8.decode(all.sublist(4, 4 + n))) as Map<String, dynamic>;
-  return {for (final e in index.entries) e.key: Uint8List.sublistView(all, 4 + n + (e.value[0] as int), 4 + n + (e.value[0] as int) + (e.value[1] as int))};
-}
-
+/// Giọng giảng thu sẵn: mỗi lời một file mp3 thật ở thư mục voice/, cạnh web_app/.
+/// Phải là link thật, không giải mã rồi phát từ bộ nhớ: nhiều tivi không phát được kiểu đó.
 class Voices {
   static final _maps = <int, VoiceMap>{};
-  static final _packs = <String, Map<String, Uint8List>>{};
   static VoiceMap map(Grade g) => _maps[g.no] ??= VoiceMap(g);
+  static String url(String id) => '${Uri.base.resolve('../voice/$id.mp3')}';
 
-  static Future<void> _load(AssetBundle b, String p) async {
-    if (_packs.containsKey(p)) return;
-    for (var t = 0; ; t++) {
-      try {
-        _packs[p] = readPack(await b.load('assets/book/v/$p.bin').timeout(const Duration(seconds: 40)));
-        return;
-      } catch (_) {
-        if (t == 2) rethrow;
-        await Future<void>.delayed(Duration(seconds: 1 + t));
-      }
-    }
-  }
-
-  static Future<void> load(AssetBundle b, Set<String> packs) => Future.wait([for (final p in packs) _load(b, p)]);
-  static Uint8List? clip(String id) {
-    for (final p in _packs.values) { if (p[id] case final Uint8List x) return x; }
-    return null;
-  }
-
-  /// Tìm bản thu cho một đoạn tiếng Anh bất kỳ (máy không có giọng đọc); thiếu câu nào thì trả null.
-  static Future<List<Uint8List>?> english(AssetBundle b, Grade g, String text) async {
+  /// Các bản thu của một đoạn tiếng Anh bất kỳ; thiếu câu nào thì trả null.
+  static List<String>? english(Grade g, String text) {
     final m = map(g);
     final parts = m.byText.containsKey(text) ? [text] : sentencesOf(text);
     if (parts.isEmpty || parts.any((p) => !m.byText.containsKey(p))) return null;
-    try {
-      await Future.wait([for (final p in parts) _load(b, m.byText[p]!)]);
-    } catch (_) { return null; }
-    final out = [for (final p in parts) ?clip(clipId('en', p))];
-    return out.length == parts.length ? out : null;
+    return [for (final p in parts) url(clipId('en', p))];
   }
-}
 
-int clipMs(Uint8List mp3) => max(300, mp3.length ~/ 4); // mp3 32 kbps = 4 byte mỗi mili giây
+  static final _own = <int, Map<String, String>>{};
+  /// Chữ của một bản thu từ vựng lớp 1.
+  static String? textOf(Grade g, String asset) =>
+      (_own[g.no] ??= {for (final u in g.units) for (final w in u.words) if (w.own) w.sound: w.say})[asset];
+}

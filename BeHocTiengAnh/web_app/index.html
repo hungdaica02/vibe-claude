@@ -57,30 +57,67 @@
         return v.find(x => /en[-_]GB/i.test(x.lang)) || v[0];
       };
       if (S) S.getVoices();
-      // Phát bản thu bằng thẻ audio thường, không qua Web Audio: vài tivi, iPhone gạt im lặng thì Web Audio chạy mà câm.
-      const players = {};
-      const player = k => players[k] || (players[k] = { a: new Audio(), id: 0, url: '' });
-      const BLANK = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
-      const open = () => { // lần chạm đầu tiên: mở khoá để sau này app được tự phát tiếng
-        for (const k of ['voice', 'clip', 'sfx']) {
-          const p = player(k);
-          if (!p.id) { p.a.src = BLANK; const r = p.a.play(); if (r) r.catch(() => {}); }
-        }
+      // Phát tiếng bằng MỘT thẻ audio với link file thật: nhiều tivi không phát được địa chỉ blob: hoặc nhiều thẻ cùng lúc.
+      const TV = /TV|Tizen|Web0S|BRAVIA|AFT|CrKey/i.test(navigator.userAgent) || (!navigator.maxTouchPoints && !matchMedia('(any-pointer: fine)').matches);
+      const players = {}; let ctx = null, blocked = false;
+      const player = k => { k = k === 'sfx' ? k : 'main'; return players[k] || (players[k] = { a: new Audio(), id: 0, url: '', node: null, held: false }); };
+      const quiet = p => { clearInterval(p.watch); if (p.node) { p.node.onended = null; try { p.node.stop(); } catch (e) {} p.node = null; } };
+      // iPhone, iPad: phải mở khoá thẻ audio ngay trong lần chạm đầu tiên. Máy khác không cần, tivi thì tránh.
+      const APPLE = !TV && /Safari/.test(navigator.userAgent) && !/Chrom|Android/.test(navigator.userAgent);
+      const open = () => {
+        const p = player('voice');
+        if (APPLE && !p.id) { p.a.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA=='; const r = p.a.play(); if (r) r.catch(() => {}); }
       };
       for (const e of ['pointerup', 'touchend', 'keydown', 'click']) addEventListener(e, open, { capture: true, once: true });
+      const bytesOf = async s => { if (typeof s !== 'string') return s; const r = await fetch(s); if (!r.ok) throw Error(r.status); return new Uint8Array(await r.arrayBuffer()); };
       return {
-        play(k, bytes, type, rate, done) {
-          const p = player(k), id = ++p.id, a = p.a, old = p.url;
-          const end = ok => { if (p.id === id) { p.id++; done(ok); } };
-          a.onended = () => end(true); a.onerror = () => end(false);
-          a.src = p.url = URL.createObjectURL(new Blob([bytes], { type }));
-          if (old) URL.revokeObjectURL(old);
-          a.defaultPlaybackRate = a.playbackRate = rate; a.muted = false; a.volume = 1;
-          const r = a.play(); if (r) r.catch(e => { if (e.name !== 'AbortError') end(false); });
+        tv: TV,
+        get blocked() { return blocked; },
+        fetchAhead(url) { fetch(url).then(r => r.blob()).catch(() => {}); },
+        // src: link file (phát thẳng) hoặc nội dung file đã giải mã. how: '' tự chọn, 'blob', 'wa' (Web Audio).
+        play(k, src, how, rate, done) {
+          const p = player(k), id = ++p.id, a = p.a, direct = typeof src === 'string' && !how;
+          quiet(p); p.held = blocked = false; a.onended = a.onerror = null;
+          const mine = () => p.id === id;
+          const end = ok => { if (mine()) { quiet(p); p.id++; done(ok); } };
+          const web = async () => {
+            quiet(p); a.onended = a.onerror = null; a.pause();
+            try {
+              ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+              const b = await bytesOf(src), d = await new Promise((y, n) => ctx.decodeAudioData(b.slice().buffer, y, n));
+              if (!mine()) return;
+              if (!p.held) ctx.resume();
+              const n = p.node = ctx.createBufferSource();
+              n.buffer = d; n.playbackRate.value = rate; n.connect(ctx.destination); n.onended = () => end(true); n.start();
+            } catch (e) { end(false); }
+          };
+          const start = url => {
+            const fail = () => { if (mine()) direct ? end(false) : how ? end(false) : web(); };
+            a.onended = () => end(true); a.onerror = fail;
+            a.defaultPlaybackRate = rate; a.src = url; a.playbackRate = rate; a.muted = false; a.volume = 1;
+            const r = a.play();
+            if (r) r.catch(e => { if (!mine() || e.name === 'AbortError') return; if (e.name === 'NotAllowedError') { blocked = true; end(false); } else fail(); });
+            // Không nhúc nhích quá lâu: hết bài mà máy quên báo, hoặc máy không phát được.
+            let at = -1, still = 0;
+            p.watch = setInterval(() => {
+              if (p.held) { still = 0; return; }
+              if (a.currentTime !== at) { at = a.currentTime; still = 0; return; }
+              still++;
+              if (at > 0 && a.duration && at >= a.duration - .15 && still >= 2) end(true);
+              else if (still >= (direct || at > 0 ? 12 : 4)) { clearInterval(p.watch); at > 0 ? end(true) : fail(); }
+            }, 1000);
+          };
+          if (how === 'wa') return void web();
+          if (direct) return start(src);
+          bytesOf(src).then(b => {
+            if (!mine()) return;
+            const old = p.url; p.url = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); start(p.url);
+            if (old) URL.revokeObjectURL(old);
+          }, () => end(false));
         },
-        pause(k) { player(k).a.pause(); },
-        resume(k) { const r = player(k).a.play(); if (r) r.catch(() => {}); },
-        stop(k) { const p = player(k); p.id++; p.a.pause(); },
+        pause(k) { const p = player(k); p.held = true; p.node ? ctx.suspend() : p.a.pause(); },
+        resume(k) { const p = player(k); p.held = false; if (p.node) return void ctx.resume(); const r = p.a.play(); if (r) r.catch(() => {}); },
+        stop(k) { const p = player(k); p.id++; quiet(p); p.a.pause(); },
         canListen: !!R,
         awake(on) { awake = on; lock(); },
         say(text, rate, done, lang) {
@@ -134,6 +171,6 @@
       addEventListener('error', e => { if (!e.target || e.target === window || e.target.tagName === 'SCRIPT') fail(); }, true);
     })();
   </script>
-  <script src="flutter_bootstrap.js?v=405658ee36" async></script>
+  <script src="flutter_bootstrap.js?v=e2cb4d7acf" async></script>
 </body>
 </html>

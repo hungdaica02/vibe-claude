@@ -8,7 +8,10 @@ extension type _Speech(JSObject _) implements JSObject {
   external bool get canListen;
   external void say(String text, double rate, JSFunction done, String lang);
   external void awake(bool on);
-  external void play(String player, JSUint8Array bytes, String type, double rate, JSFunction done);
+  external bool get tv;
+  external bool get blocked;
+  external void fetchAhead(String url);
+  external void play(String player, JSAny src, String how, double rate, JSFunction done);
   external void pause(String player);
   external void resume(String player);
   external void stop(String player);
@@ -19,10 +22,18 @@ extension type _Speech(JSObject _) implements JSObject {
 
 bool get canListen => _speech?.canListen ?? false;
 
-/// Phát một file tiếng. [done] báo true khi phát hết, false khi không phát được; bị ngắt thì không báo.
-void play(String player, Uint8List bytes, String type, double rate, void Function(bool ok) done) {
+/// Chạy trên tivi: ưu tiên bản thu phát được bằng link.
+bool get tv => _speech?.tv ?? false;
+/// Lần phát vừa rồi bị trình duyệt chặn vì chưa có lần bấm nào.
+bool get blocked => _speech?.blocked ?? false;
+/// Tải sẵn để lát nữa phát ngay.
+void fetchAhead(String url) => _speech?.fetchAhead(url);
+
+/// Phát một link ([url]) hoặc nội dung file ([bytes]). [done] báo true khi phát hết, false khi không phát được; bị ngắt thì không báo.
+/// [how]: '' tự chọn, 'blob' hoặc 'wa' để ép cách phát khi thử loa.
+void play(String player, {String? url, Uint8List? bytes, String how = '', double rate = 1, required void Function(bool ok) done}) {
   final s = _speech;
-  s == null ? done(false) : s.play(player, bytes.toJS, type, rate, ((JSBoolean ok) => done(ok.toDart)).toJS);
+  s == null ? done(false) : s.play(player, url?.toJS ?? bytes!.toJS, how, rate, ((JSBoolean ok) => done(ok.toDart)).toJS);
 }
 void pause(String player) => _speech?.pause(player);
 void resume(String player) => _speech?.resume(player);
