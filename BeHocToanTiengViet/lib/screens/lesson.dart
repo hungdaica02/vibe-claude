@@ -22,7 +22,27 @@ class _LessonScreenState extends State<LessonScreen> {
   @override
   void dispose() { Sound.stop(); super.dispose(); }
 
-  void go(int k) { setState(() => i = k); Sound.sfx('pop'); Sound.tell(tipSay(l, l.tips[k])); }
+  /// Sau các thẻ giảng là các ví dụ có lời giải.
+  late final List<Q> examples = lessonQs(l).$1;
+  int get total => l.tips.length + examples.length;
+  void speak() {
+    if (i < l.tips.length) { Sound.tell(tipSay(l, l.tips[i])); return; }
+    final q = examples[i - l.tips.length], parts = [askSay(l, q), answerSay(l, q)];
+    Sound.say(parts.join('. '), parts);
+  }
+  void go(int k) { setState(() => i = k); Sound.sfx('pop'); speak(); }
+
+  Widget _example(Q q, bool low) => Column(key: ValueKey(i), children: [
+        if (q.fig != null) ...[FigView(q.fig!, height: low ? 120 : 170), const SizedBox(height: 10)],
+        Text(q.text, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: low ? 20 : 23, height: 1.35, color: ink)),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+          decoration: BoxDecoration(color: const Color(0xFFD6F7DF), borderRadius: BorderRadius.circular(18), border: Border.all(color: green, width: 2)),
+          child: Text('${q.answer}${q.unit.isEmpty ? '' : ' ${q.unit}'}', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: low ? 21 : 25, height: 1.3, fontWeight: FontWeight.w700, color: ink)),
+        ),
+        if (q.why.isNotEmpty && !q.why.startsWith('Đáp án')) Padding(padding: const EdgeInsets.only(top: 8), child: Text(q.why, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: low ? 17 : 19, height: 1.35, color: ink))),
+      ]);
 
   /// Bỏ dấu đã học (bấm nhầm hoặc bé quên bài): bài này thành bài học hôm nay.
   Future<void> again() async {
@@ -57,7 +77,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final low = MediaQuery.sizeOf(context).height < 820, t = l.tips[i], color = subjectColor[l.subject]!;
+    final low = MediaQuery.sizeOf(context).height < 820, t = i < l.tips.length ? l.tips[i] : null, color = subjectColor[l.subject]!;
     return Scene(
       title: l.title, tint: color,
       child: Center(
@@ -68,11 +88,11 @@ class _LessonScreenState extends State<LessonScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 18), constraints: BoxConstraints(minHeight: low ? 0 : 340),
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: .88), borderRadius: BorderRadius.circular(34)),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text('${i + 1}/${l.tips.length}', style: const TextStyle(fontSize: 16, color: Color(0xFF7A5E88))),
+                Text(t != null ? 'Bài giảng ${i + 1}/${l.tips.length}' : 'Ví dụ ${i - l.tips.length + 1}/${examples.length}', style: const TextStyle(fontSize: 16, color: Color(0xFF7A5E88))),
                 const SizedBox(height: 8),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
-                  child: Column(key: ValueKey(i), children: [
+                  child: t == null ? _example(examples[i - l.tips.length], low) : Column(key: ValueKey(i), children: [
                     FigView(t.fig, height: low ? 150 : 210), const SizedBox(height: 14),
                     Text(t.text, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Andika', fontSize: low ? 21 : 25, height: 1.4, color: ink)),
                   ]),
@@ -80,8 +100,8 @@ class _LessonScreenState extends State<LessonScreen> {
                 const SizedBox(height: 16),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   _arrow('Thẻ trước', Icons.arrow_back_rounded, i == 0 ? null : () => go(i - 1)), const SizedBox(width: 20),
-                  SpeakerButton(onTap: () => Sound.tell(tipSay(l, t)), size: 66), const SizedBox(width: 20),
-                  _arrow('Thẻ sau', Icons.arrow_forward_rounded, i == l.tips.length - 1 ? null : () => go(i + 1)),
+                  SpeakerButton(onTap: speak, size: 66), const SizedBox(width: 20),
+                  _arrow('Thẻ sau', Icons.arrow_forward_rounded, i == total - 1 ? null : () => go(i + 1)),
                 ]),
               ]),
             ),

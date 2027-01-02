@@ -32,13 +32,12 @@ Widget pageFor(String name) {
   switch (p[0]) {
     case 'stickers': return const StickerScreen();
     case 'path': return PathScreen(p.length > 1 && p[1] == 'tv' ? Subject.tv : Subject.toan);
-    case 'teachlist': return PathScreen(p.length > 1 && p[1] == 'tv' ? Subject.tv : Subject.toan, teach: true);
     case 'review': return const ReviewScreen();
     case 'parent': return const ParentScreen();
     case 'nhap': return ParentScreen(code: p.length > 1 ? p[1] : null);
     case 'teach': return TeachScreen(l != null ? [l] : [for (final s in Subject.values) ?Progress.instance.today(s)]);
     case 'lesson' when l != null: return LessonScreen(l);
-    case 'practice' when l != null: return QuizScreen(title: l.title, color: subjectColor[l.subject]!, make: () => _voiced([l], 10) ?? practiceSet(l, 10, Random()));
+    case 'practice' when l != null: return QuizScreen(title: l.title, color: subjectColor[l.subject]!, make: () => _voiced([l], practiceSize) ?? practiceSet(l, practiceSize, Random()));
     case 'selfreview' || 'quiz':
       final subjects = switch (p.length > 1 ? p[1] : '') { 'toan' => {Subject.toan}, 'tv' => {Subject.tv}, _ => {...Subject.values} };
       final n = ((p.length > 2 ? int.tryParse(p[2]) : null) ?? 10).clamp(1, maxReview), g = Progress.instance;

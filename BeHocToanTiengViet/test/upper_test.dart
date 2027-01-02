@@ -29,7 +29,7 @@ void main() {
   test('toán lớp 3–9: tính lại đáp án, đáp án sai không trùng giá trị đúng', () {
     var n = 0; final seen = <String>{}, bad = <String>{};
     for (final l in lessons.where((l) => l.subject == Subject.toan && l.grade >= 3)) {
-      for (final g in l.gens) {
+      for (final g in l.all) {
         for (var k = 0; k < 400; k++) {
           final q = g(Random(k));
           final all = '${l.id}: ${q.text} → ${q.answer} ${q.options} ${q.why}';

@@ -50,7 +50,7 @@ void main() {
   test('đếm hình ghép và xem lịch: tính lại bằng cách khác', () {
     final l = lessonById['m-demhinh']!, c = lessonById['m-tolich']!; var shapes = 0, dates = 0;
     for (var i = 0; i < 300; i++) {
-      for (final g in l.gens) {
+      for (final g in l.all) {
         final q = g(Random(i)), f = q.fig;
         if (f is! LinesFig || f.id.length == 4 && f.id.startsWith('half')) continue;
         // Gộp thử mọi nhóm mảnh: nhóm là tam giác/hình chữ nhật/hình vuông khi diện tích bao lồi bằng tổng diện tích và đúng số góc.
@@ -63,7 +63,7 @@ void main() {
         }
         expect(q.answer, '$n', reason: f.id); shapes++;
       }
-      for (final g in c.gens) {
+      for (final g in c.all) {
         final q = g(Random(i)), f = q.fig as CalFig;
         final first = DateTime.utc(2024, 1, 1 + f.start); // 1/1/2024 là thứ Hai
         int wd(int d) => first.add(Duration(days: d - 1)).weekday - 1;
@@ -86,7 +86,7 @@ void main() {
     final report = <String>[], samples = <String>[];
     for (final l in lessons) {
       final keys = <String>{};
-      for (final (gi, g) in l.gens.indexed) {
+      for (final (gi, g) in l.all.indexed) {
         for (var i = 0; i < 700; i++) {
           final q = g(Random(i * 7 + gi)), why = '${l.id}/$gi: ${q.text} → ${q.answer} ${q.options}';
           if (i < 3) samples.add(why);
@@ -142,7 +142,7 @@ void main() {
 
   test('câu âm vần chỉ có một đáp án đúng', () {
     for (final l in vietLessons) {
-      for (final g in l.gens) {
+      for (final g in l.all) {
         for (var i = 0; i < 400; i++) {
           final q = g(Random(i));
           final m = RegExp(r'^Tiếng nào (có vần|bắt đầu bằng âm|có chữ) “(.+)”\?$').firstMatch(q.text);

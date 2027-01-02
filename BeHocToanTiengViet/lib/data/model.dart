@@ -111,7 +111,9 @@ class Lesson {
   final List<Tip> tips;
   final List<Gen> gens; // xếp từ dễ đến khó
   final List<String>? talk; // lời cô giảng thêm cho từng thẻ; null thì lấy ở teach_talk.dart
-  const Lesson(this.id, this.subject, this.stage, this.title, this.art, this.tips, this.gens, {this.talk});
+  final List<Gen> more; // câu thêm về sau: để riêng để các câu đã thu tiếng từ [gens] không đổi
+  const Lesson(this.id, this.subject, this.stage, this.title, this.art, this.tips, this.gens, {this.talk, this.more = const []});
+  List<Gen> get all => [...gens, ...more];
   int get grade => gradeOf(stage);
 }
 

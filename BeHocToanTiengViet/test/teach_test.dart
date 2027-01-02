@@ -27,13 +27,18 @@ void main() {
       for (final b in t.teachLesson(l)) {
         expect(b.say.trim(), isNotEmpty, reason: l.id);
         report.writeln('${b.answer ? '=' : ' '} ${b.say}');
-        (l.grade < 3 ? say : upper)[t.clipName(b.say)] = b.say;
+        final core = b.page.part != t.Part.ask || t.sampleQs(l).contains(b.page.q);
+        (l.grade < 3 && core ? say : upper)[t.clipName(b.say)] = b.say;
       }
     }
     report.writeln('## KHO'); for (final l in lessons) { for (final q in t.bankQs(l)) { report.writeln('${l.id} | ${t.askSay(l, q)} | ${t.answerSay(l, q)} | ${t.whySay(l, q)}'); } }
-    for (final s in [...t.quizSay, t.teachNext, t.teachEnd, ...t.reviewHello, t.reviewHalf, t.reviewEnd]) { say[t.clipName(s)] = s; }
+    for (final s in [...t.exampleSay, ...t.quizSay, t.teachNext, t.teachEnd, ...t.reviewHello, t.reviewHalf, t.reviewEnd]) { say[t.clipName(s)] = s; }
     // Lớp 3 trở lên đang thu dần: bài chưa có tiếng thì app hiện chữ và chờ đủ lâu để đọc.
-    final must = say.keys.toSet(); upper.forEach((k, v) => say.putIfAbsent(k, () => v));
+    final must = say.keys.toSet();
+    // Bài âm, vần lớp 1 chỉ dùng giọng chuẩn nên thu trước; các bài khác có giọng tạm (tool/make_standin.py).
+    final sounds = {for (final l in lessons) if (t.onlyBestVoice(l)) for (final q in t.bankQs(l)) for (final s in [t.askSay(l, q), t.answerSay(l, q), if (q.why.isNotEmpty) t.whySay(l, q)]) t.clipName(s): s}..removeWhere((k, _) => must.contains(k));
+    sounds.forEach((k, v) => say[k] = v);
+    upper.forEach((k, v) => say.putIfAbsent(k, () => v));
     final early = [...lessons]..sort((a, b) => a.stage - b.stage);
     // Kho câu thêm: xếp để thu trọn từng câu, mỗi bài một câu rồi mới quay vòng. Câu chưa thu xong thì app không dùng.
     for (var k = 0; k < 40; k++) { for (final l in early) { final b = t.bankQs(l); if (k < b.length) { for (final s in [t.askSay(l, b[k]), t.answerSay(l, b[k]), if (b[k].why.isNotEmpty) t.whySay(l, b[k])]) { say[t.clipName(s)] = s; } } } }
@@ -42,6 +47,7 @@ void main() {
     expect(say.length, t.allSay().length);
     File('build/teach.txt')..createSync(recursive: true)..writeAsStringSync('$report');
     File('build/voice.json').writeAsStringSync(jsonEncode(say));
+    File('build/voice_best.json').writeAsStringSync(jsonEncode(sounds.keys.toList()));
     // Đã thu tiếng thì phải đủ.
     final dir = Directory('web_app/voice');
     if (dir.existsSync()) {
@@ -138,15 +144,15 @@ void main() {
     await key(LogicalKeyboardKey.enter); expect(find.byType(TeachScreen), findsNothing); // "Về trang chính" được chọn sẵn
   });
 
-  testWidgets('chọn bài Tự dạy: từ trang chính, và đổi bài khi đang dạy', (w) async {
+  testWidgets('chọn bài: từ trang chính vào bảng, mở bài, tự dạy, rồi đổi bài khi đang dạy', (w) async {
     w.view.physicalSize = const Size(1920, 1080); w.view.devicePixelRatio = 1; addTearDown(w.view.reset);
     await open(w);
     Future<void> key(LogicalKeyboardKey k) async { await w.sendKeyEvent(k); await settle(w); }
     await key(LogicalKeyboardKey.arrowRight); await key(LogicalKeyboardKey.enter);
-    expect(find.text('Chọn bài Tự dạy'), findsOneWidget); expect(find.byType(TeachScreen), findsNothing);
+    expect(find.byKey(const ValueKey('grade-1')), findsOneWidget); expect(find.byType(TeachScreen), findsNothing);
     await tap(w, find.byKey(const ValueKey('grade-5')));
     final id = lessons.firstWhere((l) => l.grade == 5 && l.subject == Subject.toan).id;
-    await tap(w, find.byKey(ValueKey('cell-$id')));
+    await tap(w, find.byKey(ValueKey('cell-$id'))); await key(LogicalKeyboardKey.enter); // nút Tự dạy được chọn sẵn
     expect(teach(w).beats.first.page.lesson.id, id); expect(teach(w).playing, isTrue);
     await key(LogicalKeyboardKey.arrowUp); await key(LogicalKeyboardKey.arrowRight); await key(LogicalKeyboardKey.enter);
     expect(find.byType(TeachScreen), findsNothing); expect(find.byKey(ValueKey('cell-$id')), findsOneWidget); // về đúng bảng cũ, lớp cũ

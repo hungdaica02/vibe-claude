@@ -25,7 +25,7 @@ class HomeScreen extends StatelessWidget {
               ]),
               const SizedBox(height: 16),
               Builder(builder: (_) {
-                const pick = _Quick('Chọn bài Tự dạy', 'rainbow', Color(0xFF6F8FE8), '/teachlist');
+                const pick = _Quick('Các bài học', 'rainbow', Color(0xFF4DBFA5), '/path/toan');
                 if (!Subject.values.any((s) => Progress.instance.today(s) != null)) return pick;
                 const teach = _AutoCard('teach', 'Tự dạy', 'Bấm một lần, cô giảng hết bài hôm nay', '/teach', autofocus: true);
                 return narrow ? const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [teach, SizedBox(height: 14), pick])
@@ -41,11 +41,9 @@ class HomeScreen extends StatelessWidget {
               const _ReviewCard(),
               const SizedBox(height: 20),
               Row(children: [
-                Expanded(child: _Quick('Các bài học', 'rainbow', const Color(0xFF4DBFA5), '/path/toan')), const SizedBox(width: 14),
-                Expanded(child: _Quick('Sticker của bé', 'ribbon', const Color(0xFFFF9E80), '/stickers')),
+                Expanded(child: _Quick('Sticker của bé', 'ribbon', const Color(0xFFFF9E80), '/stickers')), const SizedBox(width: 14),
+                Expanded(child: _Quick('Phụ huynh', 'trophy', const Color(0xFF9C86C9), '/parent')),
               ]),
-              const SizedBox(height: 14),
-              const _Quick('Dành cho phụ huynh', 'trophy', Color(0xFF9C86C9), '/parent'),
             ]);
           }),
         ),

@@ -48,11 +48,11 @@ void walkAll(String name, Size size, int part, int of) {
   testWidgets('mọi màn hình không tràn: $name $part/$of', (t) async {
       t.view.physicalSize = size; t.view.devicePixelRatio = 1; addTearDown(t.view.reset);
       g.markLearned(lessonById['m-dem5']!); g.markLearned(lessonById['v-a']!);
-      for (final r in [null, '/path/toan', '/path/tv', '/teachlist', '/stickers', '/review']) { await open(t, r); expect(t.takeException(), isNull, reason: '$r'); }
+      for (final r in [null, '/path/toan', '/path/tv', '/stickers', '/review']) { await open(t, r); expect(t.takeException(), isNull, reason: '$r'); }
       for (final (k, l) in lessons.indexed) {
         if (k % of != part) continue;
         await open(t, '/lesson/${l.id}');
-        for (var i = 1; i < l.tips.length; i++) { await tap(t, find.byIcon(Icons.arrow_forward_rounded)); }
+        for (var i = 1; i < l.tips.length + 3; i++) { await tap(t, find.byIcon(Icons.arrow_forward_rounded)); expect(t.takeException(), isNull, reason: '${l.id} thẻ $i'); }
         expect(t.takeException(), isNull, reason: l.id);
         await open(t, '/practice/${l.id}');
         final n = quiz(t).items.length;

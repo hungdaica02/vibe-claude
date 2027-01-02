@@ -165,13 +165,13 @@ class TeachScreenState extends State<TeachScreen> {
     keepAwake(true);
     _play();
   }
-  /// Mở bảng mọi bài để chọn bài khác cho cô dạy; đang mở từ bảng thì quay về bảng đó.
+  /// Mở bảng mọi bài để chọn bài khác; đang mở từ bảng thì quay về bảng đó.
   void pick() {
     final n = Navigator.of(context), s = beats.isEmpty ? Subject.toan : beats[i].page.lesson.subject;
     var found = false;
     _halt();
-    n.popUntil((r) => r.isFirst || (found = r.settings.name?.startsWith('/teachlist') ?? false));
-    if (!found) n.pushNamed('/teachlist/${s.name}');
+    n.popUntil((r) => r.isFirst || (found = r.settings.name?.startsWith('/path') ?? false));
+    if (!found) n.pushNamed('/path/${s.name}');
   }
   void learned() {
     for (final l in widget.lessons) { Progress.instance.markLearned(l); }

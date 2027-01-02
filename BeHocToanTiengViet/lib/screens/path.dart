@@ -8,8 +8,7 @@ import '../ui.dart';
 /// Bảng bài học theo lớp: ô caro, bài đã học tô đậm, bài chưa học để mờ. Chọn ô nào thì mở bài đó.
 class PathScreen extends StatefulWidget {
   final Subject subject;
-  final bool teach; // chọn bài để cô tự dạy thay vì mở bài
-  const PathScreen(this.subject, {super.key, this.teach = false});
+  const PathScreen(this.subject, {super.key});
   @override
   State<PathScreen> createState() => _PathScreenState();
 }
@@ -21,7 +20,7 @@ class _PathScreenState extends State<PathScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.teach) Sound.marksReady?.then((_) { if (mounted) setState(() {}); }); // danh sách tiếng có thể tải xong sau khi mở bảng
+    Sound.marksReady?.then((_) { if (mounted) setState(() {}); }); // danh sách tiếng có thể tải xong sau khi mở bảng
   }
 
   Future<void> _follow() async {
@@ -45,7 +44,7 @@ class _PathScreenState extends State<PathScreen> {
 
   @override
   Widget build(BuildContext context) => Scene(
-        title: widget.teach ? 'Chọn bài Tự dạy' : 'Các bài học', tint: subjectColor[s]!,
+        title: 'Các bài học', tint: subjectColor[s]!,
         child: ListenableBuilder(listenable: Progress.instance, builder: (context, _) {
           final g = Progress.instance, all = lessonsOf(s).where((l) => l.grade == grade).toList()..sort((a, b) => a.stage - b.stage), done = all.where((l) => g.isLearned(l.id)).length;
           return Center(child: ConstrainedBox(
@@ -59,7 +58,7 @@ class _PathScreenState extends State<PathScreen> {
                 for (final x in Subject.values) _tab('tab-${x.name}', subjectAt(x, grade), x == s, () => setState(() => s = x), size: 20, pad: const EdgeInsets.symmetric(horizontal: 26, vertical: 9)),
               ]),
               const SizedBox(height: 14),
-              Text('$_name lớp $grade: đã học $done/${all.length} bài${widget.teach ? '. Bấm vào bài nào cô dạy bài đó' : ''}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: ink)),
+              Text('$_name lớp $grade: đã học $done/${all.length} bài', textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: ink)),
               const SizedBox(height: 10),
               LayoutBuilder(builder: (_, b) {
                 final cols = b.maxWidth < 460 ? 2 : b.maxWidth < 700 ? 3 : b.maxWidth < 900 ? 4 : 5;
@@ -75,11 +74,12 @@ class _PathScreenState extends State<PathScreen> {
                 );
               }),
               const SizedBox(height: 16),
-              if (widget.teach) const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(Icons.volume_up_rounded, size: 22, color: ink), SizedBox(width: 6),
                 Flexible(child: Text('Bài có hình loa là đã có tiếng cô giảng', style: TextStyle(fontSize: 17, color: ink))),
-              ])
-              else if (gradeOf(g.startOf(s)) == grade) Text('Bài học hôm nay đang lấy từ lớp này', textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, color: ink))
+              ]),
+              const SizedBox(height: 12),
+              if (gradeOf(g.startOf(s)) == grade) Text('Bài học hôm nay đang lấy từ lớp này', textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, color: ink))
               else Center(child: _tab('follow', 'Học lớp $grade từ hôm nay', false, _follow)),
             ]),
           ));
@@ -92,7 +92,7 @@ class _PathScreenState extends State<PathScreen> {
     final g = Progress.instance, learned = g.isLearned(l.id), today = g.isToday(l), color = learned ? Colors.white : const Color(0xFF756C80);
     return Squishy(
       key: ValueKey('cell-${l.id}'), label: '${l.title}, ${learned ? 'đã học' : 'chưa học'}', radius: 0, flat: true, padding: EdgeInsets.zero, color: _shade(learned, even),
-      onTap: () => Navigator.pushNamed(context, '/${widget.teach ? 'teach' : 'lesson'}/${l.id}'),
+      onTap: () => Navigator.pushNamed(context, '/lesson/${l.id}'),
       child: Container(
         height: 104, width: double.infinity, padding: const EdgeInsets.all(8),
         decoration: today ? BoxDecoration(border: Border.all(color: const Color(0xFFF09A1A), width: 4)) : null,
@@ -100,7 +100,7 @@ class _PathScreenState extends State<PathScreen> {
           Row(children: [
             Text('$no', style: TextStyle(fontSize: 15, height: 1.2, fontWeight: FontWeight.w700, color: color)), const Spacer(),
             if (today) const Text('Hôm nay', style: TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF9A5200))),
-            if (widget.teach && _hasVoice(l)) Icon(Icons.volume_up_rounded, size: 18, color: color),
+            if (_hasVoice(l)) Icon(Icons.volume_up_rounded, size: 18, color: color),
             if (learned) const Art('star', 19),
           ]),
           Expanded(child: Center(child: Text(l.title, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, height: 1.2, fontWeight: learned ? FontWeight.w800 : FontWeight.w500, color: color)))),

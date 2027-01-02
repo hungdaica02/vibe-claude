@@ -8,9 +8,10 @@ Giọng HoaiMy của Microsoft Edge, cần mạng. Chỉ gửi đi lời bài gi
 """
 import asyncio, json, os, re, sys, time
 import edge_tts
+from voice_guess import guess
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-OUT, TIMES = 'web_app/voice', 'web_app/voice/times.json'
+OUT, TIMES, MARK = 'web_app/voice', 'web_app/voice/times.json', 'tool/standin.json'
 os.makedirs(OUT, exist_ok=True)
 say = json.load(open('build/voice.json', encoding='utf-8'))
 times = json.load(open(TIMES)) if os.path.exists(TIMES) else {}
@@ -18,13 +19,17 @@ times = {k: v for k, v in times.items() if k in say}
 have = {f[:-4] for f in os.listdir(OUT) if f.endswith('.mp3')}
 for k in have - say.keys():
     os.remove(f'{OUT}/{k}.mp3')
-todo = [k for k in say if k not in have]
+standin = {k for k in json.load(open(MARK)) if k in say} if os.path.exists(MARK) else set()  # đang dùng tiếng tạm (make_standin.py)
+todo = [k for k in say if k not in have] + [k for k in say if k in have and k in standin]
 bad, odd, last = [], [], time.time()
 
 def save():
     with open(TIMES + '.tmp', 'w') as h:
         json.dump(dict(sorted(times.items())), h, separators=(',', ':'))
     os.replace(TIMES + '.tmp', TIMES)
+    with open(MARK + '.tmp', 'w') as h:
+        json.dump(sorted(standin), h, separators=(',', ':'))
+    os.replace(MARK + '.tmp', MARK)
 
 def align(text, marks):
     """Mốc bắt đầu (phần trăm giây) của từng từ, từ cách nhau bởi khoảng trắng."""
@@ -43,18 +48,6 @@ def align(text, marks):
     for i, x in enumerate(at):
         prev = at[i] = prev if x is None else max(prev, x)
     return at, hit / max(1, len(words))
-
-def guess(text, size):
-    """Mốc ước lượng từ độ dài file (48 kbit/s) khi không có mốc thật: mỗi tiếng một nhịp, dấu câu nghỉ thêm."""
-    words, at, t = text.split(), [], 0
-    for w in words:
-        at.append(t)
-        t += (1 + .06 * len(w)) * (len(w) if w.strip('.,?!').isdigit() and len(w.strip('.,?!')) > 1 else 1) + (PAUSE_DOT if w[-1] in '.?!:' else PAUSE if w[-1] in ',;' else 0)
-    total = size / 60 - HEAD - TAIL
-    t -= PAUSE_DOT if words[-1][-1] in '.?!:' else 0
-    return [round(HEAD + x * total / t) for x in at]
-
-HEAD, TAIL, PAUSE, PAUSE_DOT = 10, 105, 1.5, 3  # chỉnh theo 68 file có mốc thật: lệch trung bình 0,11 giây
 
 async def worker(q):
     global last, calm
@@ -88,6 +81,7 @@ async def worker(q):
         with open(f'{OUT}/{k}.mp3.tmp', 'wb') as h:
             h.write(audio)
         os.replace(f'{OUT}/{k}.mp3.tmp', f'{OUT}/{k}.mp3')
+        standin.discard(k)
         times[k], fit = align(text, marks)
         if fit < .6:
             odd.append((text, fit))
@@ -104,7 +98,7 @@ async def main():
 
 if __name__ == '__main__':
     for k in have & say.keys() - times.keys():
-        times[k] = guess(say[k], os.path.getsize(f'{OUT}/{k}.mp3'))
+        times[k] = guess(say[k], os.path.getsize(f'{OUT}/{k}.mp3') / 60, 10, 105)  # 48 kbit/s
     save()
     asyncio.run(main())
     save()

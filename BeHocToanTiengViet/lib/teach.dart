@@ -61,7 +61,7 @@ String answerSay(Lesson l, Q q) {
 
 /// Các câu làm mẫu của bài: luôn là những câu này, từ dễ đến khó, không hỏi trùng.
 List<Q> sampleQs(Lesson l) {
-  final all = [for (final i in practiceSet(l, 15, SameRandom(l.id))) i.q], seen = <String>{}, out = <Q>[];
+  final all = [for (final i in practiceSet(l, 15, SameRandom(l.id), base: true)) i.q], seen = <String>{}, out = <Q>[];
   for (var k = 0; k < 5; k++) {
     for (final q in all.skip(k * all.length ~/ 5).take((all.length / 5).ceil())) {
       if (seen.add('${q.spoken}|${q.answer}')) { out.add(q); break; }
@@ -71,11 +71,21 @@ List<Q> sampleQs(Lesson l) {
 }
 
 final _banks = <String, List<Q>>{};
-/// Kho câu có tiếng thu sẵn của bài: khoảng 15 câu gồm cả các câu làm mẫu, từ dễ đến khó.
+/// Bài âm, vần: giọng tạm đọc chưa chuẩn âm nên không dùng.
+bool onlyBestVoice(Lesson l) => l.subject == Subject.tv && l.stage <= 6;
+const practiceSize = 30; // số câu một lượt luyện tập
+const exampleSize = 5, exerciseSize = 20; // số ví dụ và bài tập trong một buổi tự dạy
+/// Kho câu có tiếng thu sẵn của bài: khoảng 25 câu gồm cả các câu làm mẫu, từ dễ đến khó.
 List<Q> bankQs(Lesson l) => _banks.putIfAbsent(l.id, () {
       String id(Q q) => '${q.spoken}|${q.answer}';
-      final base = sampleQs(l), seen = {for (final q in base) id(q)}, all = [for (final i in practiceSet(l, 60, SameRandom('${l.id}+'))) i.q];
-      return [for (final (k, q) in base.indexed) ...[q, ...all.skip(k * all.length ~/ base.length).take(all.length ~/ base.length).where((q) => seen.add(id(q))).take(2)]];
+      final base = sampleQs(l), seen = {for (final q in base) id(q)}, parts = base.length;
+      List<List<Q>> cut(List<Item> all, int n) => [for (var k = 0; k < parts; k++) all.skip(k * all.length ~/ parts).take(all.length ~/ parts).map((i) => i.q).where((q) => seen.add(id(q))).take(n).toList()];
+      final old = cut(practiceSet(l, 60, SameRandom('${l.id}+'), base: true), 2);
+      final more = cut(practiceSet(l, 200, SameRandom('${l.id}++')), 99), need = exampleSize + exerciseSize - parts - old.fold(0, (a, x) => a + x.length);
+      // Chia đều phần còn thiếu cho các mức khó; mức nào hết câu thì lấy bù ở mức khác.
+      final take = List.filled(parts, 0);
+      for (var left = need, moved = true; left > 0 && moved;) { moved = false; for (var k = 0; k < parts && left > 0; k++) { if (take[k] < more[k].length) { take[k]++; left--; moved = true; } } }
+      return [for (var k = 0; k < parts; k++) ...[base[k], ...old[k], ...more[k].take(take[k])]];
     });
 
 /// Tên các file tiếng đã thu (từ times.json); null là chưa biết, coi như đủ.
@@ -91,7 +101,7 @@ bool voicedQ(Lesson l, Q q) {
 /// Câu hỏi có đủ tiếng của một bài: kho câu, cộng câu mới ra ngẫu nhiên mà lời đọc trùng với lời đã thu.
 List<Q> voicedQs(Lesson l, Random r) {
   final seen = <String>{};
-  final out = [...bankQs(l), if (recorded != null) for (final i in practiceSet(l, 60, r)) i.q].where((q) => voicedQ(l, q) && seen.add('${q.key}|${q.answer}')).toList();
+  final out = [...bankQs(l), if (recorded != null) for (final i in practiceSet(l, 80, r)) i.q].where((q) => voicedQ(l, q) && seen.add('${q.key}|${q.answer}')).toList();
   return out.isEmpty ? [...bankQs(l)] : out; // bài chưa thu tiếng: vẫn hỏi, chỉ có chữ
 }
 
@@ -102,16 +112,21 @@ String whySay(Lesson l, Q q) => teachSay(l, q.why);
 String endSay(Lesson l, Q q) => heard(whySay(l, q)) ? whySay(l, q) : answerSay(l, q);
 const quizSay = ['Đúng rồi!', 'Chưa đúng, bé thử lại nhé', 'Tuyệt vời!', 'Bé làm xong rồi!', 'Bé giỏi quá!'];
 
+/// Bài đọc đi kèm câu hỏi chỉ đọc lần đầu gặp.
+void _tell(List<Beat> out, Page p, Q q, Set<String> told) {
+  if (q.fig case StoryFig f when told.add(f.title)) out.add(Beat(p, teachSay(p.lesson, '${f.title}. ${f.text}'), 1.5, show: 'Bé nghe cô đọc bài'));
+}
+bool _sameWhy(Lesson l, Q q) => q.why.isEmpty || q.why.startsWith('Đáp án') || teachSay(l, q.why).replaceAll('.', '') == teachSay(l, q.answer).replaceAll('.', '');
+
 /// Một câu hỏi: đọc câu, chờ bé nghĩ, rồi đọc đáp án. Bài đọc chỉ đọc lần đầu gặp ([told]).
 void _ask(List<Beat> out, Page p, Q q, Set<String> told) {
-  final l = p.lesson, fig = q.fig;
-  if (fig is StoryFig && told.add(fig.title)) out.add(Beat(p, teachSay(l, '${fig.title}. ${fig.text}'), 1.5, show: 'Bé nghe cô đọc bài'));
+  final l = p.lesson;
+  _tell(out, p, q, told);
   out.add(Beat(p, teachSay(l, q.say ?? q.text), .5, show: 'Bé nghe câu hỏi nhé'));
   out.add(Beat(p, 'Bé suy nghĩ rồi trả lời nhé.', 6, think: true));
   out.add(Beat(p, answerSay(l, q), 1, answer: true, show: 'Đáp án đây rồi'));
   // Lời giải chỉ lặp lại đáp án thì không đọc nữa.
-  final why = teachSay(l, q.why), same = q.why.isEmpty || q.why.startsWith('Đáp án') || why.replaceAll('.', '') == teachSay(l, q.answer).replaceAll('.', '');
-  if (same) { out.add(Beat(p, 'Bé trả lời đúng không nào?', 2, answer: true)); } else { out.add(Beat(p, why, 2.5, answer: true, show: q.why)); }
+  if (_sameWhy(l, q)) { out.add(Beat(p, 'Bé trả lời đúng không nào?', 2, answer: true)); } else { out.add(Beat(p, teachSay(l, q.why), 2.5, answer: true, show: q.why)); }
 }
 
 /// Kịch bản dạy trọn một bài.
@@ -140,21 +155,57 @@ List<Beat> teachLesson(Lesson l) {
     }
     out.add(Beat(p, tipSay(l, t), 3.5, show: story ? 'Bé đọc cùng cô' : 'Bé nhắc theo cô nhé'));
   }
-  final qs = sampleQs(l);
-  for (final (i, q) in qs.indexed) {
-    final p = Page(Part.ask, l, 'Câu ${i + 1} trên ${qs.length}', q: q);
-    if (i == 0) out.add(Beat(p, 'Bây giờ cô và bé cùng làm thử vài câu nhé.', 1));
+  final (show, work) = lessonQs(l);
+  // Ví dụ: cô đọc đề rồi giải luôn.
+  for (final (i, q) in show.indexed) {
+    final p = Page(Part.ask, l, 'Ví dụ ${i + 1} trên ${show.length}', q: q);
+    if (i == 0) out.add(Beat(p, exampleSay[0], 1));
+    _tell(out, p, q, told);
+    out.add(Beat(p, teachSay(l, q.say ?? q.text), .5, show: 'Cô làm mẫu, bé xem nhé'));
+    out.add(Beat(p, exampleSay[1], 2));
+    if (!_sameWhy(l, q)) out.add(Beat(p, teachSay(l, q.why), 1.5, answer: true, show: q.why));
+    out.add(Beat(p, answerSay(l, q), 2.5, answer: true, show: 'Đáp án đây rồi'));
+  }
+  _recap(out, l, 'Nhớ lại', exampleSay[2]);
+  // Bài tập: hỏi, chờ bé nghĩ, rồi chữa.
+  for (final (i, q) in work.indexed) {
+    final p = Page(Part.ask, l, 'Bài tập ${i + 1} trên ${work.length}', q: q);
+    if (i == 0) out.add(Beat(p, exampleSay[3], 1));
+    if (work.length >= 8 && i == work.length ~/ 2) out.add(Beat(p, reviewHalf, 2));
     _ask(out, p, q, told);
   }
-  // Ôn lại: bài đọc thì chỉ nhắc tên, đọc lại cả bài sẽ quá dài.
-  for (final (i, t) in l.tips.indexed) {
-    if (t.fig is StoryFig) break;
-    final p = Page(Part.recap, l, 'Ôn lại ${i + 1} trên $n', tip: t);
-    if (i == 0) out.add(Beat(p, 'Mình cùng ôn lại những điều vừa học nhé.', 1));
-    out.add(Beat(p, tipSay(l, t), 2, show: 'Mình cùng ôn lại nhé'));
+  // Làm lại các ví dụ lúc đầu, lần này bé tự trả lời.
+  for (final (i, q) in show.indexed) {
+    final p = Page(Part.ask, l, 'Làm lại ${i + 1} trên ${show.length}', q: q);
+    if (i == 0) out.add(Beat(p, exampleSay[4], 1));
+    _ask(out, p, q, told);
   }
+  _recap(out, l, 'Ôn lại', 'Mình cùng ôn lại những điều vừa học nhé.');
   out.add(Beat(Page(Part.bye, l, 'Hết bài'), 'Bé đã học hết bài rồi. Bé giỏi lắm! Cô khen bé nào!', 3));
   return out;
+}
+
+/// Ôn các thẻ của bài; bài đọc thì bỏ qua, đọc lại cả bài sẽ quá dài.
+void _recap(List<Beat> out, Lesson l, String label, String open) {
+  final tips = [for (final t in l.tips) if (t.fig is! StoryFig) t];
+  for (final (i, t) in tips.indexed) {
+    final p = Page(Part.recap, l, '$label ${i + 1} trên ${tips.length}', tip: t);
+    if (i == 0) out.add(Beat(p, open, 1));
+    out.add(Beat(p, tipSay(l, t), 2, show: open));
+  }
+}
+
+const exampleSay = [
+  'Bây giờ cô làm mẫu vài ví dụ. Bé xem cô làm nhé.', 'Bé xem cô giải nhé.', 'Trước khi làm bài tập, mình cùng nhớ lại bài nhé.',
+  'Đến lượt bé làm bài tập rồi. Bé trả lời thật to nhé.', 'Mình cùng làm lại các ví dụ lúc đầu nhé. Lần này bé tự trả lời.',
+];
+
+/// Ví dụ và bài tập của bài: ưu tiên câu đã đủ tiếng, từ dễ đến khó.
+(List<Q>, List<Q>) lessonQs(Lesson l) {
+  final ok = [for (final q in bankQs(l)) if (voicedQ(l, q)) q], all = ok.length < 3 ? bankQs(l) : ok, first = {for (final q in sampleQs(l)) q};
+  final show = [for (final q in all) if (first.contains(q)) q].take(exampleSize).toList();
+  if (show.isEmpty) show.addAll(all.take(3));
+  return (show, [for (final q in all) if (!show.contains(q)) q].take(exerciseSize).toList());
 }
 
 const _count = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'];
@@ -222,7 +273,7 @@ List<Beat> teachReview(List<Lesson> learned, int n, double Function(Lesson) weig
 List<Beat> _bankBeats(Lesson l) { final out = <Beat>[], told = <String>{}; for (final q in bankQs(l)) { _ask(out, Page(Part.ask, l, '', q: q), q, told); } return out; }
 
 /// Mọi lời cần thu thành mp3.
-Set<String> allSay() => {for (final l in lessons) ...[for (final b in teachLesson(l)) b.say, for (final b in _bankBeats(l)) b.say, for (final q in bankQs(l)) if (q.why.isNotEmpty) whySay(l, q)], ...quizSay, teachNext, teachEnd, ...reviewHello, reviewHalf, reviewEnd};
+Set<String> allSay() => {...exampleSay, reviewHalf, for (final l in lessons) ...[for (final b in teachLesson(l)) b.say, for (final b in _bankBeats(l)) b.say, for (final q in bankQs(l)) if (q.why.isNotEmpty) whySay(l, q)], ...quizSay, teachNext, teachEnd, ...reviewHello, reviewEnd};
 
 /// Tên file mp3 tính từ lời đọc: đổi lời thì đổi tên nên không bao giờ nghe nhầm bản cũ.
 String clipName(String text) {

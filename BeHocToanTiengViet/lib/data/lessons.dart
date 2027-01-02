@@ -6,7 +6,7 @@ import 'model.dart';
 import 'upper_math.dart';
 import 'viet.dart';
 
-final lessons = [...mathLessons, ...moreMath, ...bookMath, ...upperMath, ...vietLessons, ...upperViet];
+final lessons = [...mathLessons, ...moreMath, ...bookMath, ...upperMath, ...vietLessons.map(enrich), ...upperViet.map(enrich)];
 final lessonById = {for (final l in lessons) l.id: l};
 List<Lesson> lessonsOf(Subject s) => lessons.where((l) => l.subject == s).toList();
 int lastStage(Subject s) => lessonsOf(s).map((l) => l.stage).reduce(max);
@@ -34,12 +34,12 @@ Item? _fresh(Lesson l, Gen Function() gen, Set<String> seen, Random r) {
   return null;
 }
 
-/// Luyện tập một bài: đi lần lượt từ dạng dễ đến dạng khó, không trùng câu.
-List<Item> practiceSet(Lesson l, int n, Random r) {
-  final seen = <String>{};
+/// Luyện tập một bài: đi lần lượt từ dạng dễ đến dạng khó, không trùng câu. [base]: chỉ lấy các dạng gốc.
+List<Item> practiceSet(Lesson l, int n, Random r, {bool base = false}) {
+  final seen = <String>{}, gens = base ? l.gens : l.all;
   return [
     for (var i = 0; i < n; i++)
-      _fresh(l, () => l.gens[i * l.gens.length ~/ n], seen, r) ?? _fresh(l, () => one(r, l.gens), seen, r),
+      _fresh(l, () => gens[i * gens.length ~/ n], seen, r) ?? _fresh(l, () => one(r, gens), seen, r),
   ].nonNulls.toList();
 }
 
@@ -56,11 +56,11 @@ List<Item> reviewSet(List<Lesson> learned, int n, double Function(Lesson) weight
   }
   for (var tries = 0; out.length < n && tries < n * 20; tries++) {
     final l = tries < first.length ? first[tries] : draw();
-    final it = _fresh(l, () => one(r, l.gens), seen, r);
+    final it = _fresh(l, () => one(r, l.all), seen, r);
     if (it != null) out.add(it);
   }
   // Ít bài đã học mà xin nhiều câu: hết câu mới thì cho lặp lại.
-  while (out.length < n) { final l = draw(); out.add(Item(l, one(r, l.gens)(r))); }
+  while (out.length < n) { final l = draw(); out.add(Item(l, one(r, l.all)(r))); }
   out.shuffle(r);
   final order = {for (final (i, x) in out.indexed) x: i};
   return out..sort((a, b) => a.lesson.stage != b.lesson.stage ? a.lesson.stage - b.lesson.stage : order[a]! - order[b]!);
