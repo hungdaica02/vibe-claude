@@ -117,6 +117,23 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <p id="wait" style="position:fixed;inset:0;margin:auto;height:2em;text-align:center;font:700 24px sans-serif;color:#5b3a6b">Đang mở app...</p>
+  <script>
+    // Mạng ngắt khi đang mở app thì tự tải lại, tối đa 5 lần.
+    (() => {
+      const box = document.getElementById('wait'); let up = false, due = false;
+      const fail = () => {
+        if (up || due) return;
+        due = true;
+        const n = +(sessionStorage.getItem('retry') || 0);
+        if (n >= 5) { sessionStorage.removeItem('retry'); box.textContent = 'Không tải được app. Kiểm tra mạng rồi bấm OK để thử lại.'; addEventListener('keydown', () => location.reload()); addEventListener('click', () => location.reload()); return; }
+        sessionStorage.setItem('retry', n + 1); box.textContent = 'Mạng yếu, đang thử lại...'; setTimeout(() => location.reload(), 2000);
+      };
+      addEventListener('flutter-first-frame', () => { up = true; box.remove(); sessionStorage.removeItem('retry'); });
+      addEventListener('unhandledrejection', fail);
+      addEventListener('error', e => { if (!e.target || e.target === window || e.target.tagName === 'SCRIPT') fail(); }, true);
+    })();
+  </script>
   <script src="flutter_bootstrap.js?v=47aa6b4a0c" async></script>
 </body>
 </html>
